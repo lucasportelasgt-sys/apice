@@ -1,0 +1,41 @@
+{
+ "data": "2027-01-05",
+ "semana": 1,
+ "dia": "Ter",
+ "forca": {
+  "letra": "B",
+  "nome": "Inferior A",
+  "cor": "#1B5FD1",
+  "sessao": 1,
+  "vez": 1,
+  "volume": false
+ },
+ "cond": null,
+ "corrida": null,
+ "mob": false,
+ "fase": "Adaptação anatômica",
+ "faseForca": {
+  "fase": "aa",
+  "de": 1,
+  "ate": 2,
+  "nome": "Adaptação anatômica",
+  "repsP": "12–15",
+  "repsA": "12–15",
+  "rir": "3",
+  "series": "Base −1 série",
+  "pausa": "60 s",
+  "foco": "Técnica, tendões e equilíbrio entre os músculos; pode ser em circuito"
+ },
+ "prog": {
+  "semana": 1,
+  "fase": "Adaptação anatômica",
+  "series": "Base −1 série",
+  "rir": "3",
+  "aerobio": "70 min",
+  "nota": "Principais 12–15 rep. · acessórios 12–15 · pausa 60 s. Técnica, tendões e equilíbrio entre os músculos; pode ser em circuito."
+ },
+ "faseCorrida": "Base aeróbia",
+ "deload": false,
+ "reavaliacao": false,
+ "descanso": false
+}

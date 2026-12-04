@@ -1,0 +1,20 @@
+# Dados reais de alunos: NUNCA vão para o GitHub
+dados/
+
+# Chaves e segredos
+.env
+.env.*
+!.env.exemplo
+
+# Gerados
+node_modules/
+dist/
+site/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# Sistema
+.DS_Store
+Thumbs.db

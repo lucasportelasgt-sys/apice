@@ -1,0 +1,9 @@
+dados/
+referencia/
+apps/timer/
+packages/motor/src/engine.js
+packages/motor/test/
+node_modules/
+dist/
+site/
+package-lock.json

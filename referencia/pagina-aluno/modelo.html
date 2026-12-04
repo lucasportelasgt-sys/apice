@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu treino · Portela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: treinador direto, sem enfeite; o aluno abre no celular, na academia, com pressa.
+   IDEA: a ficha de treino de papel da academia, com cada dia carimbado quando feito.
+   PICTURE: o treino do dia em destaque (anilha colorida com a letra) e o cartão de carimbos do ciclo.
+   COLOUR and TYPE: cores das anilhas olímpicas (vermelho, azul, amarelo) sobre branco e faixa azul-noite; Barlow Condensed nos títulos, Atkinson Hyperlegible no texto.
+   LAYOUT: uma coluna de até 680 px: cabeçalho, semana, treino do dia, cartão do ciclo, enviar ao professor, ritmos. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F4F6FB,#0D1322);--card:light-dark(#FFFFFF,#161E33);--card2:light-dark(#EEF1F8,#1D2740);
+--ink:light-dark(#121A2F,#EAF0FB);--mut:light-dark(#56607C,#A3ADC6);--line:light-dark(#DCE1EC,#2A3552);
+--noite:#121A2F;--red:#D7263D;--blue:#1B5FD1;--yel:#E0A100;--teal:#0E8F9B;--gray:#5B6683;--ok:light-dark(#14935F,#3DC48E);
+--accent:light-dark(#D7263D,#FF6B7A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;letter-spacing:.2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 14px}
+header{background:var(--noite);color:#fff;padding:0 0 18px}
+.anilhas{display:flex;height:6px}.anilhas i{flex:1}
+.marca{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-top:12px;font-size:13px;color:#C9D2E8}
+.marca b{font-family:'Barlow Condensed',sans-serif;font-size:19px;color:#fff;letter-spacing:1px}
+header h1{font-size:clamp(32px,9vw,46px);line-height:1.02;margin:8px 0 4px;font-weight:800;text-wrap:balance}
+header p{margin:0;color:#C9D2E8;font-size:14px}
+.semana{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr)) 40px;gap:4px;align-items:stretch;margin:14px 0 4px}
+.nav{border:0;background:transparent;color:var(--ink);font-size:24px;border-radius:10px;min-height:44px;cursor:pointer}
+.nav:disabled{opacity:.25}
+header .nav{color:#fff}
+.dia{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;border-radius:12px;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font:inherit;min-height:84px;position:relative}
+.dia small{font-size:11px;color:#AEB9D6;text-transform:lowercase}
+.dia .n{font-size:15px;font-weight:700}
+.dia[aria-pressed=true]{background:#fff;color:var(--noite);border-color:#fff}
+.dia[aria-pressed=true] small{color:#56607C}
+.dia.hoje .n{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.dia:disabled{opacity:.3;cursor:default}
+.placa{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 15px 'Barlow Condensed',sans-serif;color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.28),inset 0 0 0 7px rgba(0,0,0,.1)}
+.placa.y{color:#121A2F}
+.dia .vazio{width:30px;height:30px;display:grid;place-items:center;color:#8A96B6;font-size:20px}
+.dia .feito{position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:50%;background:#3DC48E;color:#08241A;font-size:11px;font-weight:700;display:grid;place-items:center}
+main{padding:16px 0 40px}
+.titulo-dia{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:2px 0 12px}
+.titulo-dia h2{font-size:30px;margin:0;line-height:1.05;font-weight:800}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--card2);color:var(--mut)}
+.tag.forte{background:var(--accent);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(18,26,47,.05),0 8px 22px rgba(18,26,47,.06)}
+.cab{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.cab .placa{width:54px;height:54px;font-size:28px;flex:none}
+.cab h3{margin:0;font-size:26px;line-height:1.05;font-weight:800}
+.cab p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.aviso{background:var(--card2);border-radius:12px;padding:10px 12px;font-size:15px;margin:8px 0 12px}
+.aviso b{color:var(--ink)}
+details.extra{border-top:1px solid var(--line);padding:8px 0}
+details.extra summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+details.extra ul{margin:4px 0 4px;padding-left:20px;color:var(--mut)}
+.bloco h4{font:700 15px/1.3 'Atkinson Hyperlegible',sans-serif;margin:14px 0 6px;color:var(--mut)}
+.ex{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:start}
+.ex.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--card))}
+.num{width:26px;height:26px;border-radius:8px;background:var(--card2);display:grid;place-items:center;font-weight:700;font-size:14px;margin-top:2px}
+.ex .nome{font-weight:700;line-height:1.3}
+.ex .presc{font-size:14px;color:var(--mut)}
+.ex .presc b{color:var(--ink);font-size:15px}
+.ex .ult{font-size:13px;color:var(--blue)}
+.chk{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:transparent;color:transparent;font-size:20px;cursor:pointer;display:grid;place-items:center}
+.ex.ok .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.ex .campos{grid-column:2/4;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:8px;margin-top:4px}
+label.mini{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mut);font-weight:700}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%}
+textarea{min-height:64px;resize:vertical}
+::placeholder{color:var(--mut);opacity:.7}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
+.ex details{grid-column:2/4;font-size:14px;color:var(--mut)}
+.ex details summary{cursor:pointer;color:var(--blue);min-height:28px}
+.ex a{color:var(--blue)}
+.pse{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:6px 0 2px}
+.pse button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px 'Atkinson Hyperlegible',sans-serif;cursor:pointer}
+.pse button[aria-pressed=true]{background:var(--noite);color:#fff;border-color:var(--noite)}
+:root[data-theme=dark] .pse button[aria-pressed=true]{background:#EAF0FB;color:#121A2F}
+.pse-leg{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.grade2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 18px;border-radius:14px;border:0;font:700 17px 'Atkinson Hyperlegible',sans-serif;cursor:pointer;text-decoration:none;width:100%}
+.btn.prim{background:var(--red);color:#fff}
+.btn.feito{background:var(--ok);color:#fff}
+.btn.sec{background:var(--card2);color:var(--ink)}
+.btn.zap{background:#1DA851;color:#fff}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.partes{margin:6px 0 10px;padding-left:20px}
+.partes li{margin:3px 0}
+.desc{color:var(--mut);margin:4px 0 0}
+.ciclo{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));gap:5px;align-items:center}
+.ciclo .sl{font:700 13px 'Barlow Condensed',sans-serif;color:var(--mut)}
+.pt{aspect-ratio:1;border-radius:50%;border:2px solid var(--c,var(--line));background:transparent;cursor:pointer;padding:0;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;max-width:38px;width:100%;justify-self:center}
+.pt.nada{border:0;background:transparent;cursor:pointer}
+.pt.nada::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--line)}
+.pt.feito{background:var(--c)}
+.pt.perdido{border-style:dashed;opacity:.55}
+.pt.sel{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.pt.fora{visibility:hidden}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:10px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.legenda i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.barra{height:12px;border-radius:999px;background:var(--card2);overflow:hidden;margin:6px 0 4px}
+.barra i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.prev{white-space:pre-wrap;font-size:14px;background:var(--card2);border-radius:12px;padding:10px 12px;margin:8px 0 0;max-height:280px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.r{white-space:nowrap;font-weight:700}
+.ag{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:56px}
+.ag:first-of-type{border-top:0}
+.ag b{display:block}.ag small{color:var(--mut);font-size:13px}
+.ag .mais{width:36px;height:36px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--blue)}
+.msg{font-size:14px;color:var(--ok);min-height:20px;margin:6px 0 0}
+.muted{color:var(--mut);font-size:14px}
+h2.sec{font-size:26px;margin:26px 0 10px;font-weight:800}
+@media (prefers-reduced-motion:no-preference){.ex,.pt,.btn{transition:background .2s,border-color .2s}}
+@media (max-width:420px){.semana{grid-template-columns:30px repeat(7,minmax(0,1fr)) 30px;gap:3px}.dia{min-height:76px}.placa{width:26px;height:26px;font-size:13px}.pse{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="anilhas" aria-hidden="true"><i style="background:#D7263D"></i><i style="background:#1B5FD1"></i><i style="background:#E0A100"></i><i style="background:#14935F"></i><i style="background:#EAF0FB"></i></div>
+  <div class="wrap">
+    <div class="marca"><b>PORTELA</b><span id="prof"></span></div>
+    <h1 id="nome"></h1>
+    <p id="ciclo-info"></p>
+    <div class="semana" id="semana" aria-label="Dias da semana"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="dia"></div>
+
+  <h2 class="sec">Seu ciclo</h2>
+  <div class="card">
+    <p class="muted" style="margin:0 0 4px" id="prog-txt"></p>
+    <div class="barra" aria-hidden="true"><i id="prog-bar" style="width:0"></i></div>
+    <div class="ciclo" id="ciclo" style="margin-top:12px"></div>
+    <div class="legenda" id="legenda"></div>
+  </div>
+
+  <h2 class="sec">Enviar ao professor</h2>
+  <div class="card" id="envio"></div>
+
+  <h2 class="sec">Colocar na agenda</h2>
+  <div class="card" id="agenda"></div>
+
+  <h2 class="sec">Ritmos da corrida</h2>
+  <div class="card" id="ritmos"></div>
+
+  <p class="muted">Seus registros ficam guardados neste celular, neste navegador. Abra sempre pelo mesmo link e envie o resumo ao professor ao terminar cada treino: é o resumo que fica salvo na ficha.</p>
+</main>
+<script>
+{
+const D = /*DADOS*/null;
+const DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const DIAC = ['dom','seg','ter','qua','qui','sex','sáb'];
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const COR_CORRIDA = '#0E8F9B', COR_MOB = '#5B6683';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n) => String(n).padStart(2, '0');
+const isoLocal = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const dt = (iso) => new Date(iso + 'T12:00:00');
+const addD = (iso, n) => { const d = dt(iso); d.setDate(d.getDate() + n); return isoLocal(d); };
+const br = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+const num = (s) => String(s).replace('.', ',');
+const HOJE = isoLocal(new Date());
+const porData = Object.fromEntries(D.dias.map((x) => [x.d, x]));
+const KEY = 'ptp_aluno_' + D.id;
+
+// ---------- armazenamento (pode faltar: a página funciona sem ele) ----------
+let S = { regs: {}, enviado: {} }, temStorage = true;
+const JA = new Set(D.feitos || []);
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { temStorage = false; }
+let tGrava = null;
+function gravar() { clearTimeout(tGrava); tGrava = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { temStorage = false; } }, 250); }
+
+let sel = HOJE < D.inicio ? D.inicio : HOJE > D.fim ? D.fim : HOJE;
+
+// ---------- prescrição da semana ----------
+function ajusta(base, it, sem, circuito) {
+  const s = (D.semanas[sem - 1] || {}).series || 'Base';
+  if (/[−-]1/.test(s)) return Math.max(1, base - 1);
+  if (/\+1/.test(s)) return circuito || it.papel === 'P' ? base + 1 : base;
+  if (/metade/i.test(s)) return Math.max(1, Math.ceil(base / 2));
+  return base;
+}
+const corSessao = (i) => D.sessoes[i].cor;
+const amarela = (c) => /E0A100/i.test(c);
+const placa = (txt, cor, cls) => `<span class="placa${amarela(cor) ? ' y' : ''} ${cls || ''}" style="background:${esc(cor)}">${esc(txt)}</span>`;
+function chaves(x) {
+  const k = [];
+  if (x.f != null) k.push({ k: x.d + '|' + D.sessoes[x.f].letra, tipo: 'forca', letra: D.sessoes[x.f].letra, cor: corSessao(x.f) });
+  if (x.c) k.push({ k: x.d + '|corrida', tipo: 'corrida', letra: x.c.tipo, cor: COR_CORRIDA });
+  if (x.m && D.mob) k.push({ k: x.d + '|mob', tipo: 'mob', letra: 'M', cor: COR_MOB });
+  return k;
+}
+const feito = (k) => !!(S.regs[k] && S.regs[k].feito) || (JA.has(k) && !(S.regs[k] && S.regs[k].desfeito));
+function reg(k, base) { if (!S.regs[k]) S.regs[k] = Object.assign({ itens: {}, feito: false, pse: '', obs: '' }, base); return S.regs[k]; }
+function toca(r) { r.mod = Date.now(); gravar(); renderEnvio(); }
+
+// ---------- cabeçalho e semana ----------
+function renderTopo() {
+  document.getElementById('nome').textContent = 'Treino de ' + D.aluno;
+  document.getElementById('prof').textContent = 'Prof. ' + D.prof;
+  document.getElementById('ciclo-info').textContent = `${D.objetivo} · ciclo de ${D.semanasN} semanas, de ${br(D.inicio)} a ${br(D.fim)}`;
+  const d0 = dt(sel); const seg = addD(sel, -((d0.getDay() + 6) % 7));
+  const cel = [];
+  cel.push(`<button class="nav" data-sem="-7" aria-label="Semana anterior" ${addD(seg, -1) < D.inicio ? 'disabled' : ''}>‹</button>`);
+  for (let k = 0; k < 7; k++) {
+    const iso = addD(seg, k), x = porData[iso], d = dt(iso);
+    const ks = x ? chaves(x) : [];
+    const p = ks.length ? placa(ks[0].letra, ks[0].cor) : `<span class="vazio">·</span>`;
+    const ok = ks.length && ks.every((c) => feito(c.k));
+    cel.push(`<button class="dia${iso === HOJE ? ' hoje' : ''}" data-d="${iso}" aria-pressed="${iso === sel}" ${x ? '' : 'disabled'} aria-label="${DIAS[d.getDay()]} ${d.getDate()}${ok ? ', feito' : ''}"><small>${DIAC[d.getDay()]}</small><span class="n">${d.getDate()}</span>${p}${ok ? '<span class="feito" aria-hidden="true">✓</span>' : ''}</button>`);
+  }
+  cel.push(`<button class="nav" data-sem="7" aria-label="Próxima semana" ${addD(seg, 7) > D.fim ? 'disabled' : ''}>›</button>`);
+  document.getElementById('semana').innerHTML = cel.join('');
+}
+
+// ---------- o dia ----------
+function pseHtml(k, r) {
+  return `<p style="margin:12px 0 0;font-weight:700">Esforço do treino (0 a 10)</p><div class="pse" role="group" aria-label="Esforço de 1 a 10">${[1,2,3,4,5,6,7,8,9,10].map((n) => `<button data-pse="${n}" data-k="${esc(k)}" aria-pressed="${String(r.pse) === String(n)}">${n}</button>`).join('')}</div><div class="pse-leg"><span>leve</span><span>moderado</span><span>máximo</span></div>
+  <label class="mini" style="margin-top:10px">Observações (dor, ajustes, como se sentiu)<textarea data-obs="${esc(k)}">${esc(r.obs || '')}</textarea></label>`;
+}
+function botaoFeito(k) {
+  return feito(k) ? `<button class="btn feito" data-feito="${esc(k)}" style="margin-top:12px">✓ Treino feito · tocar para desfazer</button>` : `<button class="btn prim" data-feito="${esc(k)}" style="margin-top:12px">Marcar treino como feito</button>`;
+}
+function forcaHtml(x, c) {
+  const s = D.sessoes[x.f], w = x.w, sem = D.semanas[w - 1] || {}, r = S.regs[c.k] || { itens: {} };
+  let n = 0;
+  const blocos = s.blocos.map((b) => {
+    const circ = b.tipo === 'circuito';
+    const voltas = circ && b.voltas ? ajusta(b.voltas, {}, w, true) : null;
+    const tit = circ && voltas ? b.titulo.replace(/\d+ voltas/, voltas + ' voltas') : b.titulo;
+    return `<div class="bloco"><h4>${esc(tit)}</h4>${b.itens.map((it) => {
+      n++;
+      const ri = (r.itens || {})[it.id] || {};
+      const u = D.ultimas[it.id];
+      const presc = circ ? `<b>${esc(it.reps)}</b>` : `<b>${ajusta(it.series, it, w, false)} × ${esc(it.reps)}</b>${it.pausa ? ' · pausa ' + (it.pausa >= 60 ? (it.pausa / 60 + ' min').replace('.', ',') : it.pausa + ' s') : ''}`;
+      const vid = 'https://www.youtube.com/results?search_query=' + encodeURIComponent('como fazer ' + it.nome.replace(/\(.*?\)/g, '') + ' execução');
+      return `<div class="ex${ri.ok ? ' ok' : ''}" data-ex="${esc(it.id)}"><span class="num">${n}</span><div><div class="nome">${esc(it.nome)}</div><div class="presc">${presc}${it.esforco ? ' · ' + esc(it.esforco) : ''}</div>${u ? `<div class="ult">Última vez (${br(u.d)}): ${u.kg ? esc(num(u.kg)) + ' kg × ' : ''}${esc(u.reps)}</div>` : ''}</div>
+        <button class="chk" data-ok="${esc(c.k)}" data-id="${esc(it.id)}" aria-label="Marcar ${esc(it.nome)} como feito" aria-pressed="${!!ri.ok}">✓</button>
+        <div class="campos"><label class="mini">Carga (kg)<input inputmode="decimal" data-k="${esc(c.k)}" data-id="${esc(it.id)}" data-campo="kg" value="${esc(ri.kg || '')}"></label><label class="mini">${circ ? 'Repetições ou segundos por volta' : 'Repetições por série'}<input inputmode="text" data-k="${esc(c.k)}" data-id="${esc(it.id)}" data-campo="reps" value="${esc(ri.reps || '')}" placeholder="ex.: 12, 12, 11"></label></div>
+        <details><summary>Como fazer</summary>${esc(it.dica)} <a href="${vid}" target="_blank" rel="noopener">Ver vídeo</a></details></div>`;
+    }).join('')}</div>`;
+  }).join('');
+  return `<section class="card" aria-label="Treino ${esc(s.letra)}"><div class="cab">${placa(s.letra, s.cor)}<div><h3>Treino ${esc(s.letra)} — ${esc(s.nome)}</h3><p>Musculação · cerca de ${s.minutos} min</p></div></div>
+    <div class="aviso"><b>Semana ${w}: ${esc(sem.fase || '')}</b> · RIR ${esc(sem.rir || '')} (repetições que ainda daria para fazer no fim de cada série)${x.v ? '<br><b>2ª vez deste treino na semana:</b> dia de volume.' : ''}${s.nota ? '<br>' + esc(s.nota) : ''}</div>
+    <details class="extra"><summary>Aquecimento (8 min)</summary><ul>${s.aquecimento.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
+    ${blocos}
+    ${s.cardio ? `<p class="desc">Aeróbio no fim (opcional nas semanas com corrida): ${esc(s.cardio)}.</p>` : ''}
+    <details class="extra"><summary>Volta à calma</summary><ul>${s.voltaCalma.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></details>
+    ${pseHtml(c.k, r)}${botaoFeito(c.k)}</section>`;
+}
+function corridaHtml(x, c) {
+  const co = x.c, r = S.regs[c.k] || {}, cs = D.corridaSem[x.w - 1] || {};
+  return `<section class="card" aria-label="Corrida"><div class="cab">${placa(co.tipo, COR_CORRIDA)}<div><h3>Corrida: ${esc(co.titulo)}</h3><p>${num(co.km)} km · cerca de ${co.min} min</p></div></div>
+    <div class="aviso"><b>Semana ${x.w}: ${esc(cs.fase || '')}</b>${cs.nota ? ' · ' + esc(cs.nota) : ''}${cs.km ? ' · ' + num(cs.km) + ' km na semana' : ''}</div>
+    <ul class="partes">${co.partes.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+    <div class="grade2"><label class="mini">Distância feita (km)<input inputmode="decimal" data-k="${esc(c.k)}" data-campo="km" value="${esc(r.km || '')}" placeholder="previsto: ${num(co.km)}"></label><label class="mini">Tempo total (min:seg)<input inputmode="text" data-k="${esc(c.k)}" data-campo="tempo" value="${esc(r.tempo || '')}" placeholder="ex.: 52:30"></label></div>
+    ${pseHtml(c.k, r)}${botaoFeito(c.k)}</section>`;
+}
+function mobHtml(x, c) {
+  const m = D.mob, r = S.regs[c.k] || {};
+  return `<section class="card" aria-label="Mobilidade"><div class="cab">${placa('M', COR_MOB)}<div><h3>${esc(m.titulo)}</h3><p>${esc(m.duracao)}</p></div></div>
+    <p class="desc">${esc(m.nota)}</p><ul class="partes">${m.itens.map((i) => `<li><b>${esc(i.nome)}</b> · ${esc(i.dose)}</li>`).join('')}</ul>
+    <label class="mini">Observações<textarea data-obs="${esc(c.k)}">${esc(r.obs || '')}</textarea></label>${botaoFeito(c.k)}</section>`;
+}
+function renderDia() {
+  const x = porData[sel], d = dt(sel);
+  const titulo = `${DIAS[d.getDay()][0].toUpperCase() + DIAS[d.getDay()].slice(1)}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
+  const sem = D.semanas[x.w - 1] || {};
+  const ks = chaves(x);
+  const tags = [`Semana ${x.w} de ${D.semanasN}`, sem.fase].filter(Boolean).map((t) => `<span class="tag">${esc(t)}</span>`).join('') + (sel === HOJE ? '<span class="tag forte">Hoje</span>' : '');
+  const corpo = ks.length ? ks.map((c) => c.tipo === 'forca' ? forcaHtml(x, c) : c.tipo === 'corrida' ? corridaHtml(x, c) : mobHtml(x, c)).join('')
+    : `<section class="card"><div class="cab">${placa('·', '#8A96B6')}<div><h3>Descanso</h3><p>Recuperar também é treino: durma bem, hidrate-se e, se quiser, faça uma caminhada leve.</p></div></div></section>`;
+  document.getElementById('dia').innerHTML = `<div class="titulo-dia"><h2>${esc(titulo)}</h2><div class="tags">${tags}</div></div>${corpo}`;
+}
+
+// ---------- cartão do ciclo ----------
+function renderCiclo() {
+  const linhas = ['<span></span>'];
+  for (let k = 0; k < 7; k++) linhas.push(`<span class="sl" style="text-align:center">${DIAC[dt(addD(D.inicio, k)).getDay()]}</span>`);
+  let prev = 0, ok = 0;
+  for (let w = 1; w <= D.semanasN; w++) {
+    linhas.push(`<span class="sl">S${w}</span>`);
+    for (let k = 0; k < 7; k++) {
+      const iso = addD(D.inicio, (w - 1) * 7 + k), x = porData[iso];
+      if (!x) { linhas.push('<span class="pt fora"></span>'); continue; }
+      const ks = chaves(x).filter((c) => c.tipo !== 'mob');
+      const c0 = ks[0];
+      if (iso < HOJE) { prev += ks.length; ok += ks.filter((c) => feito(c.k)).length; }
+      const d = dt(iso);
+      const label = `${DIAS[d.getDay()]} ${br(iso)}`;
+      if (!c0) { const m = chaves(x)[0]; linhas.push(`<button class="pt nada${iso === sel ? ' sel' : ''}" data-d="${iso}" aria-label="${label}: ${m ? 'mobilidade' : 'descanso'}"></button>`); continue; }
+      const f = ks.every((c) => feito(c.k));
+      const cls = f ? 'feito' : iso < HOJE ? 'perdido' : '';
+      linhas.push(`<button class="pt ${cls}${iso === sel ? ' sel' : ''}" style="--c:${esc(c0.cor)}" data-d="${iso}" aria-label="${label}: ${f ? 'feito' : 'previsto'}">${f ? '✓' : ''}</button>`);
+    }
+  }
+  document.getElementById('ciclo').innerHTML = linhas.join('');
+  const pct = prev ? Math.round(ok / prev * 100) : 0;
+  document.getElementById('prog-txt').textContent = prev ? `${ok} de ${prev} treinos feitos até ontem (${pct}%)` : 'O ciclo começa agora. Cada treino feito vira um carimbo aqui.';
+  document.getElementById('prog-bar').style.width = pct + '%';
+  const leg = D.sessoes.map((s) => [`Treino ${s.letra}`, s.cor]).concat(D.dias.some((x) => x.c) ? [['Corrida', COR_CORRIDA]] : []);
+  document.getElementById('legenda').innerHTML = leg.map(([n, c]) => `<span><i style="background:${esc(c)}"></i>${esc(n)}</span>`).join('') + '<span><i style="border:2px dashed var(--mut)"></i>Não marcado</span>';
+}
+
+// ---------- resumo para o professor ----------
+function linhasReg(k, r) {
+  const [data, q] = k.split('|');
+  const d = dt(data);
+  const cab = `${br(data)} (${DIAC[d.getDay()]})`;
+  const pse = r.pse ? ` · PSE ${r.pse}` : '';
+  const out = [];
+  if (q === 'corrida') out.push(`${cab} · Corrida${r.km ? ' · ' + num(r.km) + ' km' : ''}${r.tempo ? ' em ' + r.tempo : ''}${pse}${r.feito ? '' : ' (incompleto)'}`);
+  else if (q === 'mob') out.push(`${cab} · Mobilidade${r.feito ? '' : ' (incompleto)'}`);
+  else {
+    out.push(`${cab} · Treino ${q}${pse}${r.feito ? '' : ' (incompleto)'}`);
+    const s = D.sessoes.find((x) => x.letra === q);
+    (s ? s.blocos.flatMap((b) => b.itens) : []).forEach((it) => {
+      const ri = (r.itens || {})[it.id]; if (!ri || !(ri.kg || ri.reps || ri.ok)) return;
+      out.push(`- ${it.nome}: ${ri.kg ? num(ri.kg) + ' kg' + (ri.reps ? ' x ' : '') : ''}${ri.reps || (ri.kg ? '' : 'feito')}`);
+    });
+  }
+  if (r.obs) out.push('Obs: ' + r.obs.replace(/\s+/g, ' ').trim());
+  return out.join('\n');
+}
+function pendentes() {
+  return Object.keys(S.regs).filter((k) => { const r = S.regs[k]; const tem = r.feito || r.pse || r.obs || r.km || r.tempo || Object.keys(r.itens || {}).length; return tem && S.enviado[k] !== r.mod; }).sort();
+}
+function textoResumo(ks) {
+  return [`*Portela Treino* · ${D.aluno}`, ...ks.map((k) => linhasReg(k, S.regs[k]))].join('\n\n');
+}
+function renderEnvio() {
+  const ks = pendentes();
+  const el = document.getElementById('envio');
+  const txt = textoResumo(ks);
+  const href = 'https://wa.me/' + D.whats + '?text=' + encodeURIComponent(txt);
+  el.innerHTML = `${ks.length ? `<p style="margin:0 0 10px"><b>${ks.length} registro(s) novo(s)</b> para enviar a ${esc(D.prof)}.</p>` : `<p style="margin:0 0 10px">Tudo enviado. Quando registrar um treino, ele aparece aqui.</p>`}
+    <a class="btn zap" id="zap" href="${esc(href)}" target="_blank" rel="noopener" aria-disabled="${!ks.length}">Enviar resumo pelo WhatsApp</a>
+    <div class="grade2" style="margin-top:8px"><button class="btn sec" id="copiar" ${ks.length ? '' : 'disabled'}>Copiar resumo</button><button class="btn sec" id="reenviar">Reenviar a semana</button></div>
+    <p class="msg" id="msg" role="status"></p>
+    ${ks.length ? `<details class="extra"><summary>Ver o resumo</summary><div class="prev">${esc(txt)}</div></details>` : ''}
+    <p class="muted" style="margin:8px 0 0">Se o WhatsApp não abrir, toque em Copiar e cole na conversa com o professor (${esc('(' + D.whats.slice(2, 4) + ') ' + D.whats.slice(4, 9) + '-' + D.whats.slice(9))}).</p>
+    ${temStorage ? '' : '<p class="muted" style="color:var(--accent)">Este navegador não está guardando os registros. Envie o resumo antes de fechar a página.</p>'}`;
+}
+function marcarEnviado(ks) { ks.forEach((k) => { S.enviado[k] = S.regs[k].mod; }); gravar(); }
+
+// ---------- renderização e eventos ----------
+function render() { renderTopo(); renderDia(); renderCiclo(); renderEnvio(); }
+function irPara(iso) { if (!porData[iso]) return; sel = iso; render(); }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button, a'); if (!b) return;
+  if (b.dataset.sem) { const d0 = dt(sel); const seg = addD(sel, -((d0.getDay() + 6) % 7)); let alvo = addD(seg, +b.dataset.sem); if (alvo < D.inicio) alvo = D.inicio; if (alvo > D.fim) alvo = D.fim; irPara(alvo); return; }
+  if (b.dataset.d) { irPara(b.dataset.d); if (b.classList.contains('pt')) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (b.dataset.pse) { const r = reg(b.dataset.k, base(b.dataset.k)); r.pse = r.pse === b.dataset.pse ? '' : b.dataset.pse; toca(r); b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.pse === r.pse))); return; }
+  if (b.dataset.ok) { const r = reg(b.dataset.ok, base(b.dataset.ok)); const it = r.itens[b.dataset.id] = r.itens[b.dataset.id] || {}; it.ok = !it.ok; toca(r); const ex = b.closest('.ex'); ex.classList.toggle('ok', it.ok); b.setAttribute('aria-pressed', String(it.ok)); return; }
+  if (b.dataset.feito) { const r = reg(b.dataset.feito, base(b.dataset.feito)); const era = feito(b.dataset.feito); r.feito = !era; r.desfeito = era && JA.has(b.dataset.feito); toca(r); render(); if (r.feito) { const m = document.getElementById('msg'); if (m) m.textContent = 'Treino marcado como feito. Envie o resumo ao professor quando puder.'; } return; }
+  if (b.id === 'zap') { marcarEnviado(pendentes()); setTimeout(() => { renderEnvio(); const m = document.getElementById('msg'); if (m) m.textContent = 'Resumo aberto no WhatsApp. Se não chegou a enviar, toque em Reenviar a semana.'; }, 400); return; }
+  if (b.id === 'copiar') { const ks = pendentes(); const txt = textoResumo(ks); copiar(txt, () => { marcarEnviado(ks); renderEnvio(); document.getElementById('msg').textContent = 'Resumo copiado. Cole na conversa com o professor.'; }); return; }
+  if (b.id === 'reenviar') {
+    const d0 = dt(sel); const seg = addD(sel, -((d0.getDay() + 6) % 7)); const fimS = addD(seg, 6);
+    const ks = Object.keys(S.regs).filter((k) => { const d = k.split('|')[0]; return d >= seg && d <= fimS; }).sort();
+    if (!ks.length) { document.getElementById('msg').textContent = 'Nenhum registro nesta semana.'; return; }
+    ks.forEach((k) => { delete S.enviado[k]; }); gravar(); renderEnvio(); document.getElementById('msg').textContent = 'Os registros da semana voltaram para o envio. Toque em Enviar.'; return;
+  }
+});
+function base(k) { const [data, q] = k.split('|'); return q === 'corrida' ? { data, tipo: 'corrida' } : q === 'mob' ? { data, tipo: 'mob' } : { data, tipo: 'forca', letra: q }; }
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.obs) { const r = reg(t.dataset.obs, base(t.dataset.obs)); r.obs = t.value; toca(r); return; }
+  if (t.dataset.campo && t.dataset.k) {
+    const r = reg(t.dataset.k, base(t.dataset.k));
+    if (t.dataset.id) { const it = r.itens[t.dataset.id] = r.itens[t.dataset.id] || {}; it[t.dataset.campo] = t.value.trim(); }
+    else r[t.dataset.campo] = t.value.trim();
+    toca(r);
+  }
+});
+function copiar(txt, ok) {
+  const fallback = () => { const m = document.getElementById('msg'); m.textContent = ''; const ta = document.createElement('textarea'); ta.value = txt; ta.rows = 8; ta.setAttribute('aria-label', 'Resumo para copiar'); m.after(ta); ta.select(); m.textContent = 'Selecione o texto abaixo e copie.'; };
+  try { navigator.clipboard.writeText(txt).then(ok, fallback); } catch (err) { fallback(); }
+}
+// agenda: um evento semanal por treino, aberto no Google Agenda (não precisa baixar arquivo)
+{
+  const grupos = new Map();
+  D.dias.forEach((x) => {
+    const wd = dt(x.d).getDay();
+    chaves(x).forEach((c) => {
+      const id = c.tipo === 'forca' ? 'f' + c.letra + wd : c.tipo + wd;
+      if (!grupos.has(id)) grupos.set(id, { wd, c, x, datas: [] });
+      grupos.get(id).datas.push(x.d);
+    });
+  });
+  const ymd = (iso) => iso.replace(/-/g, '');
+  const linhas = [...grupos.values()].sort((a, b) => ((a.wd + 6) % 7) - ((b.wd + 6) % 7)).map((g) => {
+    const futuras = g.datas.filter((d) => d >= HOJE);
+    const ini = futuras[0] || g.datas[0];
+    let titulo, det;
+    if (g.c.tipo === 'forca') {
+      const s = D.sessoes.find((y) => y.letra === g.c.letra);
+      titulo = `Treino ${s.letra} — ${s.nome}`;
+      det = s.blocos.flatMap((b) => b.itens).map((it) => '• ' + it.nome).join('\n') + '\n\nVoltas, repetições e esforço da semana: ' + D.url;
+    } else if (g.c.tipo === 'corrida') { titulo = 'Corrida'; det = 'Distância e ritmo mudam a cada semana. Veja o treino do dia e registre: ' + D.url; }
+    else { titulo = 'Mobilidade e alongamento'; det = 'Veja os exercícios e marque como feito: ' + D.url; }
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: titulo + ' · Portela', dates: ymd(ini) + '/' + ymd(addD(ini, 1)), details: det, recur: 'RRULE:FREQ=WEEKLY;UNTIL=' + ymd(D.fim) });
+    const href = 'https://calendar.google.com/calendar/render?' + q.toString();
+    return `<a class="ag" href="${esc(href)}" target="_blank" rel="noopener">${placa(g.c.letra, g.c.cor)}<span><b>${esc(titulo)}</b><small>${g.wd === 0 || g.wd === 6 ? 'todo' : 'toda'} ${esc(DIAS[g.wd])}, até ${br(D.fim)}</small></span><span class="mais" aria-hidden="true">+</span></a>`;
+  });
+  document.getElementById('agenda').innerHTML = `<p style="margin:0 0 10px">Toque em cada treino para criar um evento semanal no seu Google Agenda, com o link desta página dentro.</p>${linhas.join('')}<p class="muted" style="margin:8px 0 0">Abre o Google Agenda no navegador ou no app; confira o dia e toque em Salvar.</p>`;
+}
+// ritmos
+document.getElementById('ritmos').innerHTML = D.ritmos.length ? `<table><thead><tr><th>Ritmo</th><th>Por km</th><th>Para quê</th></tr></thead><tbody>${D.ritmos.map((r) => `<tr><td><b>${esc(r.k)}</b> · ${esc(r.nome)}</td><td class="r">${esc(r.ritmo.replace(/ \/km.*/, '').replace(/\s*\(.*\)/, ''))}</td><td>${esc(r.uso)}</td></tr>`).join('')}</tbody></table>${D.fcZonas ? `<p class="muted" style="margin:10px 0 0">Frequência cardíaca: fácil ${esc(D.fcZonas.E.replace('FC ', ''))}; limiar ${esc(D.fcZonas.T.replace('FC ', ''))}.</p>` : ''}` : '<p class="muted">Sem corrida neste ciclo.</p>';
+render();
+}
+</script>
+</body>
+</html>

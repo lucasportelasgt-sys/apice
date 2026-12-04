@@ -1,0 +1,45 @@
+{
+  "name": "apice",
+  "private": true,
+  "type": "module",
+  "description": "Ápice: apps de treino personalizado (instrutor, aluno e timer).",
+  "workspaces": [
+    "packages/motor",
+    "packages/timer-core",
+    "packages/core",
+    "packages/ui",
+    "apps/timer",
+    "apps/instrutor",
+    "apps/aluno"
+  ],
+  "scripts": {
+    "dev:instrutor": "npm run dev -w apps/instrutor",
+    "dev:aluno": "npm run dev -w apps/aluno",
+    "build": "npm run build --workspaces --if-present && node scripts/montar-site.mjs",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test",
+    "lint": "eslint . && npm run typecheck",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "format": "prettier --write .",
+    "importar": "tsx scripts/importar-backup.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
