@@ -15,7 +15,13 @@ import path from 'node:path';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
-import { gravarPostgres, montarImportacao, ORDEM, type Importacao, type Linhas } from './importacao';
+import {
+  gravarPostgres,
+  montarImportacao,
+  ORDEM,
+  type Importacao,
+  type Linhas,
+} from './importacao';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -38,10 +44,15 @@ function acharBackup(): string {
   if (dado) return path.resolve(dado);
   const pasta = path.join(raiz, 'dados');
   const arquivos = fs.existsSync(pasta)
-    ? fs.readdirSync(pasta).filter((f) => /^backup-portela-.*\.json$/.test(f)).sort()
+    ? fs
+        .readdirSync(pasta)
+        .filter((f) => /^backup-portela-.*\.json$/.test(f))
+        .sort()
     : [];
   if (!arquivos.length) {
-    throw new Error('Não achei dados/backup-portela-AAAA-MM-DD.json. Exporte o backup no app atual e salve em dados/.');
+    throw new Error(
+      'Não achei dados/backup-portela-AAAA-MM-DD.json. Exporte o backup no app atual e salve em dados/.',
+    );
   }
   return path.join(pasta, arquivos[arquivos.length - 1]);
 }
@@ -70,20 +81,31 @@ async function testarLocal(imp: Importacao, instrutorId: string) {
   const db = new PGlite();
   const ler = (p: string) => fs.readFileSync(path.join(raiz, 'supabase', p), 'utf8');
   await db.exec(ler('testes/supabase-falso.sql'));
-  for (const m of fs.readdirSync(path.join(raiz, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort()) {
+  for (const m of fs
+    .readdirSync(path.join(raiz, 'supabase/migrations'))
+    .filter((f) => f.endsWith('.sql'))
+    .sort()) {
     await db.exec(ler('migrations/' + m));
   }
-  await db.query(`insert into auth.users (id, email) values ($1, 'instrutor@teste.invalid')`, [instrutorId]);
-  await db.query(`insert into public.instrutores (id, nome) values ($1, 'Instrutor de teste')`, [instrutorId]);
+  await db.query(`insert into auth.users (id, email) values ($1, 'instrutor@teste.invalid')`, [
+    instrutorId,
+  ]);
+  await db.query(`insert into public.instrutores (id, nome) values ($1, 'Instrutor de teste')`, [
+    instrutorId,
+  ]);
   await gravarPostgres(db, imp.linhas);
   await db.exec(`
     select set_config('request.jwt.claims', '{"sub":"${instrutorId}","role":"authenticated"}', false);
     set role authenticated;`);
   const vistos = await db.query<{ n: number }>('select count(*)::int as n from public.alunos');
-  const ativas = await db.query<{ n: number }>('select count(*)::int as n from public.fichas where ativa');
+  const ativas = await db.query<{ n: number }>(
+    'select count(*)::int as n from public.fichas where ativa',
+  );
   await db.exec('reset role');
   await db.close();
-  console.log(`\n✔ Teste local: tudo coube no banco. O instrutor enxerga ${vistos.rows[0].n} aluno(s) e ${ativas.rows[0].n} ficha(s) ativa(s).`);
+  console.log(
+    `\n✔ Teste local: tudo coube no banco. O instrutor enxerga ${vistos.rows[0].n} aluno(s) e ${ativas.rows[0].n} ficha(s) ativa(s).`,
+  );
 }
 
 // ---------------- Supabase de verdade ----------------
@@ -92,7 +114,9 @@ async function gravarSupabase(backup: unknown) {
   const chave = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const email = process.env.IMPORTAR_EMAIL_INSTRUTOR?.trim().toLowerCase();
   if (!url || !chave || !email) {
-    throw new Error('Preencha no .env: VITE_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY e IMPORTAR_EMAIL_INSTRUTOR (veja docs/supabase.md).');
+    throw new Error(
+      'Preencha no .env: VITE_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY e IMPORTAR_EMAIL_INSTRUTOR (veja docs/supabase.md).',
+    );
   }
   const sb = createClient(url, chave, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -104,14 +128,22 @@ async function gravarSupabase(backup: unknown) {
     instrutorId = data.users.find((u) => u.email?.toLowerCase() === email)?.id ?? null;
     if (data.users.length < 200) break;
   }
-  if (!instrutorId) throw new Error(`Não achei o usuário ${email} no Supabase (docs/supabase.md, passo 7).`);
-  const { data: inst } = await sb.from('instrutores').select('id, nome').eq('id', instrutorId).maybeSingle();
-  if (!inst) throw new Error(`O usuário ${email} ainda não é instrutor (docs/supabase.md, passo 7).`);
+  if (!instrutorId)
+    throw new Error(`Não achei o usuário ${email} no Supabase (docs/supabase.md, passo 7).`);
+  const { data: inst } = await sb
+    .from('instrutores')
+    .select('id, nome')
+    .eq('id', instrutorId)
+    .maybeSingle();
+  if (!inst)
+    throw new Error(`O usuário ${email} ainda não é instrutor (docs/supabase.md, passo 7).`);
 
   // Refaz a conversão com o id certo do instrutor
   const final = montarImportacao(backup, instrutorId);
   console.log(`\nInstrutor: ${inst.nome} (${email})`);
-  console.log('Se este backup já foi importado antes, os dados vindos dele são atualizados (nada é duplicado).');
+  console.log(
+    'Se este backup já foi importado antes, os dados vindos dele são atualizados (nada é duplicado).',
+  );
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const resposta = (await rl.question('\nDigite SIM para gravar no Supabase: ')).trim();
@@ -135,7 +167,11 @@ async function gravarSupabase(backup: unknown) {
   // Registros antigos não devem virar alerta novo para o instrutor.
   const ids = final.linhas.registros.map((r) => r.id as string);
   if (ids.length) {
-    await sb.from('alertas').update({ resolvido_em: new Date().toISOString() }).in('registro_id', ids).is('resolvido_em', null);
+    await sb
+      .from('alertas')
+      .update({ resolvido_em: new Date().toISOString() })
+      .in('registro_id', ids)
+      .is('resolvido_em', null);
   }
   console.log('\nPronto! Abra o app do instrutor para conferir.');
 }

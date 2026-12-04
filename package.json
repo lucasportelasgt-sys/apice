@@ -2,7 +2,7 @@
   "name": "apice",
   "private": true,
   "type": "module",
-  "description": "ÃƒÂpice: apps de treino personalizado (instrutor, aluno e timer).",
+  "description": "ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Âpice: apps de treino personalizado (instrutor, aluno e timer).",
   "workspaces": [
     "packages/motor",
     "packages/timer-core",
@@ -19,8 +19,8 @@
     "dev:aluno": "npm run dev -w apps/aluno",
     "build": "npm run build --workspaces --if-present && node scripts/montar-site.mjs",
     "test": "npm run test --workspaces --if-present",
-    "test:e2e": "playwright test",
-    "lint": "eslint . && npm run typecheck",
+    "test:e2e": "node scripts/e2e.mjs",
+    "lint": "eslint . && prettier --check . && npm run typecheck",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "format": "prettier --write .",
     "importar": "npm run importar -w scripts --"

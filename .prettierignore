@@ -7,3 +7,10 @@ node_modules/
 dist/
 site/
 package-lock.json
+CLAUDE.md
+LEIA-ME.md
+prompts/
+packages/motor/API.md
+packages/core/src/tema/tema.css
+supabase/testes/rls.sql
+.github/

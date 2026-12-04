@@ -8,8 +8,18 @@
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = [
-  'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
 ];
 
 const doisDigitos = (n: number) => String(n).padStart(2, '0');
@@ -40,14 +50,17 @@ export function somarDias(iso: string, dias: number): string {
 /** '2027-01-05' -> '05/01/2027'. Aceita também Date ou texto com hora. */
 export function formatarData(valor: string | Date | null | undefined): string {
   if (!valor) return '';
-  const d = typeof valor === 'string' ? (valor.length === 10 ? deISO(valor) : new Date(valor)) : valor;
+  const d =
+    typeof valor === 'string' ? (valor.length === 10 ? deISO(valor) : new Date(valor)) : valor;
   if (Number.isNaN(d.getTime())) return '';
   return `${doisDigitos(d.getDate())}/${doisDigitos(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
 /** '05/01/2027' -> '2027-01-05' (null se inválida). */
 export function lerData(texto: string): string | null {
-  const m = String(texto || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  const m = String(texto || '')
+    .trim()
+    .match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (!m) return null;
   const [d, mes, a] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const data = new Date(a, mes - 1, d, 12);
@@ -77,7 +90,9 @@ export function formatarNumero(n: number | null | undefined, casas = 1): string 
 /** '12,5' ou '12.5' -> 12.5 (null se não for número). */
 export function lerNumero(texto: unknown): number | null {
   if (typeof texto === 'number') return Number.isFinite(texto) ? texto : null;
-  const t = String(texto ?? '').trim().replace(/\s/g, '');
+  const t = String(texto ?? '')
+    .trim()
+    .replace(/\s/g, '');
   if (!t) return null;
   // "1.234,5" (milhar com ponto) ou "12,5" ou "12.5"
   const normal = /,/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t;

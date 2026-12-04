@@ -8,7 +8,8 @@
 // ---------------- Básicos ----------------
 export type DataISO = string; // 'AAAA-MM-DD'
 export type DiaSemana = 'Seg' | 'Ter' | 'Qua' | 'Qui' | 'Sex' | 'Sáb' | 'Dom';
-export type RegiaoDor = 'lombar' | 'joelho' | 'ombro' | 'quadril' | 'punho' | 'tornozelo' | 'cervical';
+export type RegiaoDor =
+  'lombar' | 'joelho' | 'ombro' | 'quadril' | 'punho' | 'tornozelo' | 'cervical';
 export type Objetivo =
   | 'hipertrofia'
   | 'forca'
@@ -418,11 +419,23 @@ export interface Exercicio {
 export function gerar(anamnese: Anamnese): { plano: Plano; ctx: Contexto };
 export function analisar(anamnese: Anamnese): Contexto;
 export function treinoDoDia(plano: Plano, data: DataISO): TreinoDoDia | null;
-export function sugestaoCarga(item: Pick<Item, 'reps'> & { nome?: string }, ultimo: UltimoRegistro | null | undefined): SugestaoCarga | null;
+export function sugestaoCarga(
+  item: Pick<Item, 'reps'> & { nome?: string },
+  ultimo: UltimoRegistro | null | undefined,
+): SugestaoCarga | null;
 export function permitido(exercicio: Exercicio, ctx: Contexto, relaxar?: boolean): boolean;
 export function substitutos(exId: string, ctx: Contexto, limite?: number): Exercicio[];
-export function montarItem(exercicio: Exercicio, papel: Papel, ctx: Contexto, nSessoes: number, zona?: string | null): Item;
-export function volumeSemanal(sessoes: Sessao[], pesos?: number[] | null): Partial<Record<CodigoMusculo, number>>;
+export function montarItem(
+  exercicio: Exercicio,
+  papel: Papel,
+  ctx: Contexto,
+  nSessoes: number,
+  zona?: string | null,
+): Item;
+export function volumeSemanal(
+  sessoes: Sessao[],
+  pesos?: number[] | null,
+): Partial<Record<CodigoMusculo, number>>;
 export function planoCorrida(anamnese: Anamnese, ctx: Contexto): PlanoCorrida | null;
 export function detalharCorrida(c: PlanoCorrida, semana: DiaModelo[]): void;
 export function vdotDe(metros: number, minutos: number): number | null;
@@ -459,7 +472,13 @@ export const NIVEL_NOME: Record<string, string>;
 export const TEMPLATES: Record<string, { nome: string; slots: unknown[] }>;
 export const DIAS_SEM: DiaSemana[];
 export const FASES_FORCA: Record<string, FaseForca>;
-export const DRA_ETAPAS: { n: number; nome: string; objetivo: string; criterio: string; [campo: string]: unknown }[];
+export const DRA_ETAPAS: {
+  n: number;
+  nome: string;
+  objetivo: string;
+  criterio: string;
+  [campo: string]: unknown;
+}[];
 export const CARGA: Partial<Record<RegiaoDor, Record<string, number>>>;
 export const SEV: Record<1 | 2 | 3, { nome: string; max: number; orient: string }>;
 

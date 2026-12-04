@@ -1,0 +1,194 @@
+/* Componentes do Ápice. Usa só as variáveis do tema (packages/core/src/tema/tema.css). */
+
+.ap-pagina {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ap-topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-s);
+  padding: var(--espaco-m) var(--espaco-l);
+  padding-top: max(var(--espaco-m), env(safe-area-inset-top));
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+.ap-topo__marca {
+  color: var(--cor-primaria);
+  font-size: var(--tamanho-titulo);
+  line-height: 1;
+}
+.ap-topo__titulo {
+  font-weight: 700;
+  font-size: var(--tamanho-base);
+}
+.ap-topo__acoes {
+  margin-left: auto;
+  display: flex;
+  gap: var(--espaco-s);
+}
+
+.ap-conteudo {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--espaco-l);
+  padding-bottom: max(var(--espaco-xl), env(safe-area-inset-bottom));
+}
+
+.ap-titulo {
+  font-size: var(--tamanho-grande);
+  line-height: 1.2;
+  margin: var(--espaco-s) 0 var(--espaco-m);
+}
+.ap-suave {
+  color: var(--cor-texto-suave);
+  margin: 0 0 var(--espaco-l);
+}
+
+.ap-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-l);
+}
+
+.ap-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-xs);
+}
+.ap-campo label {
+  font-weight: 600;
+}
+.ap-campo input {
+  min-height: var(--toque-minimo);
+  padding: var(--espaco-s) var(--espaco-m);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-s);
+  background: var(--cor-superficie);
+}
+.ap-campo input[aria-invalid='true'] {
+  border-color: var(--cor-perigo);
+}
+.ap-campo__erro {
+  color: var(--cor-perigo);
+  margin: 0;
+  font-size: var(--tamanho-pequeno);
+}
+
+.ap-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-s);
+  width: 100%;
+  min-height: var(--toque-minimo);
+  padding: var(--espaco-s) var(--espaco-l);
+  border-radius: var(--raio-m);
+  border: 2px solid transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ap-botao:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.ap-botao--principal {
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+.ap-botao--secundario {
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  border-color: var(--cor-borda);
+}
+.ap-botao--perigo {
+  background: var(--cor-superficie);
+  color: var(--cor-perigo);
+  border-color: var(--cor-perigo);
+}
+.ap-topo .ap-botao {
+  width: auto;
+}
+
+.ap-ou {
+  text-align: center;
+  color: var(--cor-texto-suave);
+  margin: var(--espaco-l) 0;
+}
+
+.ap-cartao {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+  padding: var(--espaco-l);
+  margin-bottom: var(--espaco-l);
+}
+.ap-cartao__titulo {
+  font-size: var(--tamanho-base);
+  margin: 0 0 var(--espaco-m);
+}
+
+.ap-mensagem {
+  border-radius: var(--raio-s);
+  padding: var(--espaco-m);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-superficie-alta);
+}
+.ap-mensagem--erro {
+  border-color: var(--cor-perigo);
+  color: var(--cor-perigo);
+}
+.ap-mensagem--sucesso {
+  border-color: var(--cor-sucesso);
+  color: var(--cor-sucesso);
+}
+
+.ap-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ap-lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-m);
+  min-height: var(--toque-minimo);
+  padding: var(--espaco-s) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+.ap-lista li:last-child {
+  border-bottom: 0;
+}
+.ap-etiqueta {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-suave);
+}
+
+.ap-carregando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-m);
+  min-height: 50dvh;
+  color: var(--cor-texto-suave);
+}
+.ap-carregando__roda {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--cor-borda);
+  border-top-color: var(--cor-primaria);
+  border-radius: 50%;
+  animation: ap-girar 0.8s linear infinite;
+}
+@keyframes ap-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

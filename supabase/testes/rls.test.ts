@@ -35,7 +35,9 @@ describe('regras de acesso (RLS) e gatilhos', () => {
     expect(linhas.length).toBeGreaterThan(30);
   });
   it('todas passaram', () => {
-    const falhas = linhas.filter((l) => l.n > 0 && !l.ok).map((l) => `${l.teste} (${l.detalhe ?? ''})`);
+    const falhas = linhas
+      .filter((l) => l.n > 0 && !l.ok)
+      .map((l) => `${l.teste} (${l.detalhe ?? ''})`);
     expect(falhas).toEqual([]);
   });
 });

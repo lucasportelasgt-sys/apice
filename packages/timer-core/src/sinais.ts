@@ -31,9 +31,7 @@ export function frase(f: Fase, treino: TreinoTimer): string {
 }
 
 export type Sinal =
-  | { tipo: 'troca'; fase: TipoFase | 'fim'; frase: string }
-  | { tipo: 'bipe' }
-  | null;
+  { tipo: 'troca'; fase: TipoFase | 'fim'; frase: string } | { tipo: 'bipe' } | null;
 
 /** Memória entre um quadro e outro (o app chama a cada ~100 ms). */
 export interface MemoriaSinais {
@@ -162,7 +160,13 @@ export function criarSinais(armazenamento: Storage | null = globalThis.localStor
     religar();
     return ctx;
   }
-  function nota(freq: number, dur: number, atraso = 0, volume = 0.25, forma: OscillatorType = 'square') {
+  function nota(
+    freq: number,
+    dur: number,
+    atraso = 0,
+    volume = 0.25,
+    forma: OscillatorType = 'square',
+  ) {
     try {
       const a = audio();
       if (!a) return;
@@ -259,8 +263,7 @@ export function criarSinais(armazenamento: Storage | null = globalThis.localStor
     const r = vozPara(opcoes.vozGenero);
     vozPt = r ? r.voz : null;
     const generoReal = r ? generoDaVoz(r.voz.name) || 'feminina' : opcoes.vozGenero;
-    tomVoz =
-      generoReal === opcoes.vozGenero ? 1 : opcoes.vozGenero === 'masculina' ? 0.7 : 1.25;
+    tomVoz = generoReal === opcoes.vozGenero ? 1 : opcoes.vozGenero === 'masculina' ? 0.7 : 1.25;
   }
   if (temVoz) {
     escolherVoz();

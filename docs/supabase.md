@@ -9,6 +9,7 @@ Tudo aqui é no **plano gratuito**.
 ---
 
 ## 1. Criar o projeto (região São Paulo)
+
 1. Entre em **supabase.com** → **Start your project** → entre com o GitHub.
 2. Clique em **New project**.
    - **Organization**: a sua (é criada na primeira vez).
@@ -19,6 +20,7 @@ Tudo aqui é no **plano gratuito**.
 3. Clique em **Create new project** e espere uns 2 minutos.
 
 ## 2. Aplicar as migrações (criar as tabelas e as regras)
+
 "Migração" é um arquivo SQL que cria ou muda o banco. São 3, e a ordem importa.
 
 1. No menu da esquerda, abra **SQL Editor** → **New query**.
@@ -35,6 +37,7 @@ Tudo aqui é no **plano gratuito**.
 > ⚠️ **Não** rode `supabase/testes/supabase-falso.sql` no Supabase. Ele é só para o teste no computador.
 
 ## 3. Pegar as chaves e colocar no `.env`
+
 1. Menu da esquerda → **Project Settings** (engrenagem) → **Data API** (ou **API**).
 2. Copie o **Project URL** (algo como `https://abcdefgh.supabase.co`).
 3. Em **API Keys**, copie a chave pública: **anon / public**, ou **publishable** (começa com `sb_publishable_`) nos projetos novos.
@@ -55,6 +58,7 @@ Tudo aqui é no **plano gratuito**.
    Ela **não** pode começar com `VITE_`, porque o que começa com `VITE_` vai parar dentro do app publicado.
 
 ## 4. Login por e-mail e senha
+
 1. Menu → **Authentication** → **Sign In / Providers**.
 2. **Email** deve estar ligado (já vem assim).
 3. Deixe **Confirm email** ligado: o aluno confirma o e-mail antes de entrar.
@@ -62,9 +66,11 @@ Tudo aqui é no **plano gratuito**.
 > O e-mail que o Supabase manda de graça tem limite baixo, de poucos e-mails por hora. Para o beta serve. Antes de vender, a Fase 4 configura um envio próprio (SMTP).
 
 ## 5. Login com Google
+
 Você vai criar uma "credencial" no Google, que é a permissão para o Ápice usar o "Entrar com Google".
 
 **No Google Cloud** (console.cloud.google.com), com a sua conta Google:
+
 1. No topo, clique no seletor de projetos → **Novo projeto** → nome `Apice` → **Criar**.
 2. Menu → **APIs e serviços** → **Tela de permissão OAuth** (ou **Google Auth Platform**) → **Começar**:
    - nome do app: `Ápice`;
@@ -85,6 +91,7 @@ Você vai criar uma "credencial" no Google, que é a permissão para o Ápice us
    A chave secreta do Google fica **só** no Supabase.
 
 ## 6. URLs de redirecionamento (GitHub Pages)
+
 Elas dizem ao Supabase para onde ele pode mandar a pessoa depois do login.
 
 1. **Authentication** → **URL Configuration**.
@@ -96,6 +103,7 @@ Elas dizem ao Supabase para onde ele pode mandar a pessoa depois do login.
 4. **Save**.
 
 ## 7. Virar instrutor no Ápice
+
 Por segurança, ninguém vira instrutor sozinho. Você entra como instrutor assim:
 
 1. **Authentication** → **Users** → **Add user** → **Create new user**:
@@ -112,4 +120,5 @@ Por segurança, ninguém vira instrutor sozinho. Você entra como instrutor assi
 Pronto. Ao entrar no app do instrutor com esse e-mail, aparece "Olá, Lucas".
 
 ## Mudanças futuras no banco
+
 Cada mudança vira um arquivo novo em `supabase/migrations/`, com data no nome. Rode só os arquivos novos, na ordem, e depois o `rls.sql` de novo.

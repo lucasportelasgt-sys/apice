@@ -157,7 +157,9 @@ export function textoWhatsApp(treino: unknown, base: string, assinatura: string)
         (b.passagens === 1 ? ' passagem' : ' passagens') +
         ')',
     );
-    b.exercicios.forEach((e, j) => linhas.push('• ' + nomeExercicio(e, j) + ' ' + e.execucao + 's'));
+    b.exercicios.forEach((e, j) =>
+      linhas.push('• ' + nomeExercicio(e, j) + ' ' + e.execucao + 's'),
+    );
   });
   linhas.push('', '▶️ Abra no timer:', gerarLink(t, base), '', '_' + assinatura + '_');
   return linhas.join('\n');

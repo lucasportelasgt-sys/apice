@@ -32,7 +32,8 @@ export function configurarSupabase({ url, chave }: ConfigSupabase): SupabaseClie
 }
 
 export function supabase(): SupabaseClient {
-  if (!cliente) throw new Error('Supabase não configurado: preencha o .env (veja docs/supabase.md).');
+  if (!cliente)
+    throw new Error('Supabase não configurado: preencha o .env (veja docs/supabase.md).');
   return cliente;
 }
 

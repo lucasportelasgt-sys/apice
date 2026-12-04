@@ -85,7 +85,12 @@ export class FilaOffline<T extends LinhaSincronizavel> {
   /** Grava no aparelho na hora. Marca `atualizado_em` com a hora atual. */
   async salvar(dados: Omit<T, 'atualizado_em'> & { atualizado_em?: string }): Promise<T> {
     const linha = { ...dados, atualizado_em: this.agora().toISOString() } as T;
-    await this.db.linhas.put({ tabela: this.tabela, id: linha.id, dados: linha, estado: 'pendente' });
+    await this.db.linhas.put({
+      tabela: this.tabela,
+      id: linha.id,
+      dados: linha,
+      estado: 'pendente',
+    });
     return linha;
   }
 
@@ -132,7 +137,12 @@ export class FilaOffline<T extends LinhaSincronizavel> {
         const servidor = porId.get(enviado.id);
         if (!servidor) continue; // não chegou: tenta de novo depois
         if (resolverConflito(enviado, servidor) === 'remoto') {
-          await this.db.linhas.put({ tabela: this.tabela, id: enviado.id, dados: servidor, estado: 'enviado' });
+          await this.db.linhas.put({
+            tabela: this.tabela,
+            id: enviado.id,
+            dados: servidor,
+            estado: 'enviado',
+          });
           enviados++;
         }
       }
@@ -150,12 +160,23 @@ export class FilaOffline<T extends LinhaSincronizavel> {
     let maisNovo = ultimo;
     await this.db.transaction('rw', this.db.linhas, this.db.meta, async () => {
       for (const servidor of linhas) {
-        if (!maisNovo || tempo(servidor.atualizado_em) > tempo(maisNovo)) maisNovo = servidor.atualizado_em;
+        if (!maisNovo || tempo(servidor.atualizado_em) > tempo(maisNovo))
+          maisNovo = servidor.atualizado_em;
         const local = await this.db.linhas.get([this.tabela, servidor.id]);
-        if (local?.estado === 'pendente' && resolverConflito(local.dados, servidor) === 'local') continue;
-        if (local && tempo(local.dados.atualizado_em) === tempo(servidor.atualizado_em) && local.estado === 'enviado')
+        if (local?.estado === 'pendente' && resolverConflito(local.dados, servidor) === 'local')
           continue;
-        await this.db.linhas.put({ tabela: this.tabela, id: servidor.id, dados: servidor, estado: 'enviado' });
+        if (
+          local &&
+          tempo(local.dados.atualizado_em) === tempo(servidor.atualizado_em) &&
+          local.estado === 'enviado'
+        )
+          continue;
+        await this.db.linhas.put({
+          tabela: this.tabela,
+          id: servidor.id,
+          dados: servidor,
+          estado: 'enviado',
+        });
         recebidos++;
       }
       if (maisNovo) await this.db.meta.put({ chave, valor: maisNovo });

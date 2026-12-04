@@ -1,22 +1,88 @@
 # Estado do projeto Ápice
 
-_Atualizado em 04/12/2026, durante a Fase 0 (Fundação)._
+_Atualizado em 04/12/2026, no fim da Fase 0 (Fundação)._
+
+## Resumo
+
+A base está pronta e testada no computador. **Falta a parte que só você pode fazer:** criar o Supabase e o repositório no GitHub (lista abaixo). Depois disso, o app do instrutor publicado mostra "Olá, Lucas" com os seus alunos importados.
+
+## Fase 0: o que está pronto
+
+- [x] **1. Monorepo**: npm workspaces, TypeScript 6, ESLint, Prettier e Vitest. `npm run lint` confere tudo.
+- [x] **2. Timer**:
+  - cópia do Forja Timer em `apps/timer`, idêntica ao original exceto o nome do cache offline (veja `docs/timer.md`);
+  - lógica separada em `packages/timer-core` (TypeScript), comparada com o original em 2.000 treinos sorteados;
+  - documentação em `docs/timer.md`.
+- [x] **3. Motor** (`packages/motor`):
+  - ESM, sem mudar a lógica, com tipos `.d.ts`;
+  - os 4 testes originais passam (312.470 + 299 verificações, sem falha);
+  - teste novo prova que gera o mesmo plano e o mesmo treino do dia que o motor original.
+- [x] **4. Banco** (`supabase/`):
+  - 14 tabelas e RLS em todas;
+  - gatilho que gera alerta de dor (em destaque com 7/10 ou mais) e de PSE de 9 ou mais;
+  - conflito offline resolvido pelo `atualizado_em`;
+  - uma ficha ativa por aluno;
+  - convite de aluno;
+  - **49 verificações de acesso** (`supabase/testes/rls.sql`), que rodam no `npm test` (Postgres local, PGlite) e no SQL Editor do Supabase;
+  - passo a passo em `docs/supabase.md`.
+- [x] **5. `packages/core`**:
+  - cliente do Supabase com login por e-mail e por Google (PKCE);
+  - perfil instrutor ou aluno;
+  - tipos das tabelas;
+  - datas e números em pt-BR;
+  - fila offline com Dexie e testes de conflito;
+  - tema claro e escuro com contraste testado (WCAG AA);
+  - `NOME_APP` num lugar só.
+- [x] **6. Importação** (`npm run importar`):
+  - mostra o resumo, pede "SIM" e grava;
+  - `--testar-local` já foi rodado com o seu backup real: 6 alunos, 7 fichas (5 ativas), 3 registros e 10 avaliações cabem no banco;
+  - importar de novo não duplica.
+- [x] **7. Apps e publicação**:
+  - `apps/instrutor` mostra login e depois "Olá, {nome}" com a lista de alunos;
+  - `apps/aluno` pede login;
+  - os dois são PWA com HashRouter;
+  - Playwright testa os 3 apps em 390×844;
+  - GitHub Actions testa e publica em `/instrutor/`, `/aluno/` e `/timer/` (`docs/publicar.md`).
+
+## Falta fazer (você)
+
+1. **Supabase** (`docs/supabase.md`):
+   - criar o projeto em São Paulo e aplicar as 3 migrações;
+   - rodar `rls.sql` e conferir "49 de 49";
+   - configurar o login (e-mail e Google) e as URLs de redirecionamento;
+   - criar o seu usuário de instrutor (passo 7).
+2. **`.env`**: copiar `.env.exemplo` para `.env` e preencher. Depois, `npm run importar`.
+3. **GitHub** (`docs/publicar.md`): criar o repositório `apice` (público), fazer `git push`, ligar o Pages (GitHub Actions) e criar as 2 variáveis.
+4. **Marca**: mandar as cores e o logo do Ápice. Hoje as cores e o ícone (um pico de montanha) são **provisórios**:
+   - troca das cores: `packages/core/src/tema/tokens.ts`;
+   - troca dos ícones: `apps/*/public/icones/`.
+
+## Pontos de atenção
+
+- **Forja Timer original**: o `sw.js` dele apaga os caches offline de todos os apps do mesmo endereço `github.io`, inclusive os do Ápice. Corrigir lá: veja `docs/timer.md`.
+- **Pressão "11 por 7"**:
+  - duas avaliações do backup estão em cmHg; a importação converte para 110/70 mmHg e avisa;
+  - a **anamnese** guarda o valor como foi digitado, e o motor recebe isso como hoje;
+  - revisar na Fase 1 se o motor deve converter também.
+- **Termo de consentimento**: sem um termo publicado na tabela `termos`, o aluno **não consegue** preencher a anamnese (regra de LGPD no banco). O texto do termo entra na Fase 1 ou 2; a revisão com advogado fica para a Fase 4.
+- **`npm audit`**: 4 alertas moderados no `workbox-build`, que o gerador de PWA usa só durante o build. Não afetam o app publicado. A correção sugerida quebra o plugin, então esperar uma versão nova.
+- **E-mails do Supabase grátis**: o limite por hora é baixo. Serve para o beta; um SMTP próprio fica para a Fase 4.
 
 ## Decisões tomadas
-- Projeto em `C:\Users\lucas\Projetos\apice`, fora do OneDrive (o OneDrive atrapalha o `node_modules`). A pasta original no OneDrive ficou intacta.
-- Timer de origem: `Projetos Claude\timer-circuito` (Forja Timer). Copiado, nunca alterado.
-- Marca: cores provisórias do `CLAUDE.md` e o nome "Ápice" escrito no lugar do logo, até o Lucas mandar as definitivas.
-- TypeScript 6.0 (o 7.0 ainda não é compatível com o ESLint).
-- Commits com o e-mail `lucasportelasgt-sys@users.noreply.github.com`, para o seu e-mail não ficar público no GitHub.
 
-## Fase 0
-- [x] 1. Repositório e monorepo
-- [ ] 2. Timer
-- [ ] 3. Motor
-- [ ] 4. Supabase
-- [ ] 5. packages/core
-- [ ] 6. Importação
-- [ ] 7. Apps mínimos e publicação
+- Projeto em `C:\Users\lucas\Projetos\apice`, fora do OneDrive. A pasta original continua intacta.
+- Timer de origem: `Projetos Claude\timer-circuito` (Forja Timer).
+- TypeScript 6.0, porque o 7.0 ainda não funciona com o ESLint.
+- Ajustes no banco:
+  - sem `alunos.anamnese` (fica só na tabela `anamneses`);
+  - `anamneses.status` ganhou `rascunho`;
+  - `alertas.destaque`, `instrutores.logo_url` e `alunos.extras` são novos;
+  - funções do RLS no esquema `privado`;
+  - instrutor novo só pelo administrador.
+- Apps com `base: './'`: funcionam em qualquer endereço do GitHub Pages.
+- Commits com o e-mail `lucasportelasgt-sys@users.noreply.github.com`, para o seu e-mail não ficar público.
 
 ## Próximos passos
-- Etapa 2: copiar o timer e separar a lógica em `packages/timer-core`.
+
+- Terminar a lista "Falta fazer" acima e testar no celular.
+- Depois: **Fase 1** (`prompts/01-instrutor.md`), numa conversa nova.
