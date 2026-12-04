@@ -21,7 +21,7 @@ begin
 end;
 $$;
 
-create trigger registros_antes_de_gravar
+create or replace trigger registros_antes_de_gravar
   before insert or update on public.registros
   for each row execute function privado.registros_antes_de_gravar();
 
@@ -85,7 +85,7 @@ begin
 end;
 $$;
 
-create trigger registros_gerar_alertas
+create or replace trigger registros_gerar_alertas
   after insert or update on public.registros
   for each row execute function privado.registros_gerar_alertas();
 
@@ -102,7 +102,7 @@ begin
 end;
 $$;
 
-create trigger fichas_uma_ativa
+create or replace trigger fichas_uma_ativa
   before insert or update on public.fichas
   for each row execute function privado.fichas_uma_ativa();
 
@@ -115,7 +115,7 @@ begin
 end;
 $$;
 
-create trigger anamneses_atualizado_em
+create or replace trigger anamneses_atualizado_em
   before update on public.anamneses
   for each row execute function privado.tocar_atualizado_em();
 
