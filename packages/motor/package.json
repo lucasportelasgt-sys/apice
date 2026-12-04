@@ -1,0 +1,16 @@
+{
+  "name": "@apice/motor",
+  "private": true,
+  "type": "module",
+  "description": "Motor de prescrição (cópia de referencia/motor/engine.js, exportado como ESM, lógica sem alteração).",
+  "exports": {
+    ".": {
+      "types": "./src/engine.d.ts",
+      "default": "./src/engine.js"
+    }
+  },
+  "scripts": {
+    "test": "node test/rodar-testes.mjs && vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

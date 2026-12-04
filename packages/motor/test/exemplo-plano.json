@@ -1,0 +1,1355 @@
+{
+ "versao": 1,
+ "geradoEm": "2026-12-04T13:39:42.916Z",
+ "aluno": "Aluna Exemplo",
+ "idade": 34,
+ "sexo": "F",
+ "objetivo": "hipertrofia",
+ "objetivoNome": "Hipertrofia (ganho de massa muscular)",
+ "nivel": "intermediario",
+ "nivelNome": "Intermediário",
+ "local": "academia",
+ "localNome": "Academia completa",
+ "dias": 4,
+ "duracao": 60,
+ "semanas": 12,
+ "inicio": "2027-01-04",
+ "perfis": [],
+ "alertas": [],
+ "regras": [
+  {
+   "texto": "Corrida junto com a musculação (2× por semana, plano por fases); o HIIT da academia sai, porque a intensidade vem do limiar e do intervalado.",
+   "ref": "Seção 5"
+  },
+  {
+   "texto": "Estrutura AB repetida: 2 treinos (A, B) em 4 dias; cada músculo continua treinando 2 vezes por semana, o que mais pesa para hipertrofia.",
+   "ref": "Seção 3"
+  },
+  {
+   "texto": "Periodização por fases (Bompa) em 12 semanas: Adaptação anatômica (sem. 1–2) → Hipertrofia (sem. 3–7) → Deload (sem. 8) → Força máxima (sem. 9–10) → Manutenção (sem. 11) → Deload (sem. 12).",
+   "ref": "Seção 4"
+  },
+  {
+   "texto": "Divisão escolhida para 4 dia(s): Superior A, Inferior A, Superior A, Inferior A.",
+   "ref": "Seção 3"
+  },
+  {
+   "texto": "Nível intermediário: volume de 10–16 séries por grupo por semana para hipertrofia (ganho de massa muscular).",
+   "ref": "Seção 19"
+  },
+  {
+   "texto": "Deload a cada 5 semanas, reduzindo séries em vez de parar.",
+   "ref": "Seção 4"
+  }
+ ],
+ "bloqueado": false,
+ "pendente": false,
+ "imc": 23.5,
+ "fcMax": 184,
+ "zonaMod": [
+  118,
+  140
+ ],
+ "zonaVig": [
+  142,
+  166
+ ],
+ "zonaMetodo": "% da FCmáx (208 − 0,7 × idade)",
+ "rm": {},
+ "modalidade": "ambos",
+ "metodo": "tradicional",
+ "sessoes": [
+  {
+   "tipo": "SUP_A",
+   "nome": "Superior A",
+   "zona": null,
+   "blocos": [
+    {
+     "tipo": "forca",
+     "titulo": "Força",
+     "itens": [
+      {
+       "id": "supino_barra",
+       "nome": "Supino reto com barra",
+       "p": "emp_h",
+       "papel": "P",
+       "series": 3,
+       "reps": "6–10",
+       "esforco": "RIR 2–3",
+       "pausa": 120,
+       "pct": null,
+       "kg": null,
+       "dica": "Pés firmes, escápulas encaixadas; barra desce até o meio do peito.",
+       "m": [
+        "pe",
+        "tr"
+       ],
+       "s": [
+        "om"
+       ]
+      },
+      {
+       "id": "puxada",
+       "nome": "Puxada frontal (pulldown)",
+       "p": "pux_v",
+       "papel": "P",
+       "series": 3,
+       "reps": "6–10",
+       "esforco": "RIR 2–3",
+       "pausa": 120,
+       "pct": null,
+       "kg": null,
+       "dica": "Puxe a barra até o alto do peito sem jogar o tronco para trás.",
+       "m": [
+        "co"
+       ],
+       "s": [
+        "bi"
+       ]
+      },
+      {
+       "id": "desenv_halter",
+       "nome": "Desenvolvimento com halteres sentado",
+       "p": "emp_v",
+       "papel": "A",
+       "series": 3,
+       "reps": "10–15",
+       "esforco": "RIR 2–3",
+       "pausa": 90,
+       "pct": null,
+       "kg": null,
+       "dica": "Costas apoiadas; suba os pesos sem arquear a lombar.",
+       "m": [
+        "om"
+       ],
+       "s": [
+        "tr"
+       ]
+      },
+      {
+       "id": "remada_baixa",
+       "nome": "Remada baixa (cabo ou máquina)",
+       "p": "pux_h",
+       "papel": "A",
+       "series": 3,
+       "reps": "10–15",
+       "esforco": "RIR 2–3",
+       "pausa": 90,
+       "pct": null,
+       "kg": null,
+       "dica": "Peito alto; leve os cotovelos para trás e aproxime as escápulas.",
+       "m": [
+        "co"
+       ],
+       "s": [
+        "bi",
+        "om"
+       ]
+      },
+      {
+       "id": "elev_lateral",
+       "nome": "Elevação lateral com halteres",
+       "p": "ombro_iso",
+       "papel": "A",
+       "series": 3,
+       "reps": "10–15",
+       "esforco": "RIR 2–3",
+       "pausa": 90,
+       "pct": null,
+       "kg": null,
+       "dica": "Suba até a linha dos ombros com cotovelos levemente dobrados.",
+       "m": [
+        "om"
+       ],
+       "s": []
+      }
+     ]
+    }
+   ],
+   "padroes": [
+    "emp_h",
+    "pux_v",
+    "emp_v",
+    "pux_h",
+    "ombro_iso",
+    "biceps",
+    "triceps"
+   ],
+   "letra": "A",
+   "cor": "#D7263D",
+   "titulo": "Treino A — Superior A",
+   "aquecimento": [
+    "Aeróbio leve 3–5 min (caminhada inclinada na esteira)",
+    "Círculos de braço e abertura de peito (10)",
+    "Rotação torácica em 4 apoios (6 cada lado)",
+    "Gato-camelo (8)",
+    "1–2 séries leves do primeiro exercício (cerca de 50% da carga)"
+   ],
+   "voltaCalma": [
+    "Caminhada leve 2–3 min",
+    "Respiração diafragmática 1 min",
+    "Alongamento leve de flexores do quadril e peitoral (30 s cada)",
+    "Postura da criança (30–60 s)"
+   ],
+   "cardio": {
+    "tipo": "mod",
+    "nome": "Caminhada inclinada na esteira",
+    "min": "10 min",
+    "intensidade": "PSE 5–6/10, consegue conversar · FC 118–140 bpm"
+   },
+   "minutos": 61,
+   "repeticao": "Este treino se repete na semana: no 2º dia, tente a mesma carga com 1 repetição a mais.",
+   "notaFases": "As repetições, o RIR e as pausas mudam a cada fase: veja \"Fases da musculação\" e o calendário."
+  },
+  {
+   "tipo": "INF_A",
+   "nome": "Inferior A",
+   "zona": null,
+   "blocos": [
+    {
+     "tipo": "forca",
+     "titulo": "Força",
+     "itens": [
+      {
+       "id": "agach_barra",
+       "nome": "Agachamento livre com barra",
+       "p": "agachar",
+       "papel": "P",
+       "series": 3,
+       "reps": "6–10",
+       "esforco": "RIR 2–3",
+       "pausa": 120,
+       "pct": null,
+       "kg": null,
+       "dica": "Barra no trapézio, pés na largura dos ombros; desça com controle e suba soltando o ar.",
+       "m": [
+        "qu",
+        "gl"
+       ],
+       "s": [
+        "po",
+        "ab"
+       ]
+      },
+      {
+       "id": "rdl_barra",
+       "nome": "Levantamento terra romeno com barra",
+       "p": "quadril",
+       "papel": "P",
+       "series": 3,
+       "reps": "6–10",
+       "esforco": "RIR 2–3",
+       "pausa": 120,
+       "pct": null,
+       "kg": null,
+       "dica": "Barra rente às coxas e coluna neutra; desça até sentir alongar o posterior.",
+       "m": [
+        "po",
+        "gl"
+       ],
+       "s": [
+        "co"
+       ]
+      },
+      {
+       "id": "afundo_halter",
+       "nome": "Afundo com halteres",
+       "p": "unilateral",
+       "papel": "A",
+       "series": 3,
+       "reps": "10–15",
+       "esforco": "RIR 2–3",
+       "pausa": 90,
+       "pct": null,
+       "kg": null,
+       "dica": "Pesos ao lado do corpo; desça na vertical.",
+       "m": [
+        "qu",
+        "gl"
+       ],
+       "s": []
+      },
+      {
+       "id": "cadeira_ext",
+       "nome": "Cadeira extensora",
+       "p": "quad_iso",
+       "papel": "A",
+       "series": 3,
+       "reps": "10–15",
+       "esforco": "RIR 2–3",
+       "pausa": 90,
+       "pct": null,
+       "kg": null,
+       "dica": "Com dor no joelho, use só a amplitude sem dor.",
+       "m": [
+        "qu"
+       ],
+       "s": []
+      }
+     ]
+    },
+    {
+     "tipo": "core",
+     "titulo": "Core",
+     "itens": [
+      {
+       "id": "prancha",
+       "nome": "Prancha frontal (antebraços)",
+       "p": "core_ae",
+       "papel": "C",
+       "series": 2,
+       "reps": "30–45 s",
+       "esforco": "Contração firme, sem perder a postura",
+       "pausa": 45,
+       "pct": null,
+       "kg": null,
+       "dica": "Cotovelos sob os ombros e glúteos contraídos; não deixe o quadril cair.",
+       "m": [
+        "ab"
+       ],
+       "s": []
+      }
+     ]
+    }
+   ],
+   "padroes": [
+    "agachar",
+    "quadril",
+    "unilateral",
+    "quad_iso",
+    "panturrilha",
+    "core_ae"
+   ],
+   "letra": "B",
+   "cor": "#1B5FD1",
+   "titulo": "Treino B — Inferior A",
+   "aquecimento": [
+    "Aeróbio leve 3–5 min (caminhada inclinada na esteira)",
+    "Balanço de perna à frente e ao lado (10 cada)",
+    "Bom-dia sem carga (8)",
+    "Mobilidade de tornozelo com joelho na parede (8 cada)",
+    "Gato-camelo (8)",
+    "1–2 séries leves do primeiro exercício (cerca de 50% da carga)"
+   ],
+   "voltaCalma": [
+    "Caminhada leve 2–3 min",
+    "Respiração diafragmática 1 min",
+    "Alongamento leve de flexores do quadril e peitoral (30 s cada)",
+    "Postura da criança (30–60 s)"
+   ],
+   "cardio": {
+    "tipo": "mod",
+    "nome": "Caminhada inclinada na esteira",
+    "min": "10 min",
+    "intensidade": "PSE 5–6/10, consegue conversar · FC 118–140 bpm"
+   },
+   "minutos": 59,
+   "repeticao": "Este treino se repete na semana: no 2º dia, tente a mesma carga com 1 repetição a mais.",
+   "notaFases": "As repetições, o RIR e as pausas mudam a cada fase: veja \"Fases da musculação\" e o calendário."
+  }
+ ],
+ "condicionamento": [],
+ "aerobio": {
+  "alvo": 90,
+  "inicial": 70,
+  "modalidade": "Caminhada inclinada na esteira",
+  "hiit": null,
+  "intensidade": "PSE 5–6/10, consegue conversar · FC 118–140 bpm",
+  "entregue": 20,
+  "complemento": 0,
+  "complementoTxt": "As corridas da semana entram na meta de aeróbio; nos dias de musculação, o aeróbio no fim da sessão é opcional."
+ },
+ "parametros": {
+  "volume": "10–16 séries por grupo muscular por semana",
+  "reps": "6–10 nos principais",
+  "esforco": "RIR 2 na base",
+  "pausa": "120 s nos principais, 90 s nos demais",
+  "aerobio": "70 → 90 min por semana"
+ },
+ "semana": [
+  {
+   "dia": "Seg",
+   "treino": {
+    "rotulo": "A",
+    "nome": "Superior A",
+    "cor": "#D7263D"
+   }
+  },
+  {
+   "dia": "Ter",
+   "treino": {
+    "rotulo": "B",
+    "nome": "Inferior A",
+    "cor": "#1B5FD1"
+   }
+  },
+  {
+   "dia": "Qua",
+   "treino": null,
+   "corrida": {
+    "rotulo": "Q",
+    "nome": "Principal",
+    "cor": "#0E9AA7",
+    "papel": "Q1"
+   }
+  },
+  {
+   "dia": "Qui",
+   "treino": {
+    "rotulo": "A",
+    "nome": "Superior A",
+    "cor": "#D7263D"
+   }
+  },
+  {
+   "dia": "Sex",
+   "treino": {
+    "rotulo": "B",
+    "nome": "Inferior A",
+    "cor": "#1B5FD1"
+   }
+  },
+  {
+   "dia": "Sáb",
+   "treino": null,
+   "mob": true
+  },
+  {
+   "dia": "Dom",
+   "treino": null,
+   "corrida": {
+    "rotulo": "L",
+    "nome": "Longão",
+    "cor": "#0E9AA7",
+    "papel": "L"
+   }
+  }
+ ],
+ "corrida": {
+  "modo": "completo",
+  "motivo": "",
+  "dias": 2,
+  "kmSemana": 12,
+  "vdot": 33.5,
+  "fonte": "5 km em 28:00",
+  "ritmos": [
+   {
+    "k": "E",
+    "nome": "Fácil",
+    "ritmo": "7:27–6:44 /km",
+    "uso": "Leves, longão, aquecimento e volta à calma; dá para conversar"
+   },
+   {
+    "k": "M",
+    "nome": "Maratona",
+    "ritmo": "6:17 /km",
+    "uso": "Ritmo de maratona; usado no fim do longão de quem treina meia ou maratona"
+   },
+   {
+    "k": "T",
+    "nome": "Limiar",
+    "ritmo": "5:52 /km",
+    "uso": "\"Confortavelmente difícil\": 20 min contínuos ou blocos de 5 a 10 min"
+   },
+   {
+    "k": "I",
+    "nome": "Intervalado",
+    "ritmo": "5:25 /km (400 m em 130 s)",
+    "uso": "Forte: tiros de 3 a 5 min com trote de igual duração"
+   },
+   {
+    "k": "R",
+    "nome": "Repetição",
+    "ritmo": "5:05 /km (200 m em 61 s)",
+    "uso": "Rápido e solto: tiros curtos com recuperação completa, para técnica e economia"
+   }
+  ],
+  "previsoes": [
+   {
+    "dist": "5 km",
+    "tempo": "28:00"
+   },
+   {
+    "dist": "10 km",
+    "tempo": "58:11"
+   },
+   {
+    "dist": "meia maratona",
+    "tempo": "2:08:57"
+   },
+   {
+    "dist": "maratona",
+    "tempo": "4:25:28"
+   }
+  ],
+  "fases": [
+   {
+    "fase": "base",
+    "nome": "Base aeróbia",
+    "foco": "Volume em ritmo fácil, longão e acelerações curtas (Lydiard)",
+    "de": 1,
+    "ate": 5
+   },
+   {
+    "fase": "subidas",
+    "nome": "Subidas",
+    "foco": "Força e elasticidade de perna em ladeira, mantendo o volume (Lydiard)",
+    "de": 6,
+    "ate": 7
+   },
+   {
+    "fase": "qualidade",
+    "nome": "Qualidade",
+    "foco": "Limiar e intervalado nos ritmos do VDOT, indo do geral ao específico da prova (Daniels; Magness)",
+    "de": 8,
+    "ate": 12
+   }
+  ],
+  "semanas": [
+   {
+    "semana": 1,
+    "fase": "base",
+    "faseNome": "Base aeróbia",
+    "volume": "12 km",
+    "longao": "3 km",
+    "recuperacao": false,
+    "nota": "",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "E",
+      "titulo": "Leve com acelerações",
+      "partes": [
+       "5 km em ritmo E (7:27–6:44/km)",
+       "+ 6 acelerações de 20 s (cerca de 100 m, soltas, sem sprint), com 1 min andando entre elas"
+      ],
+      "km": 5.6,
+      "min": 43
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "6 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 6,
+      "min": 43
+     }
+    ],
+    "totalKm": 11.6,
+    "totalMin": 86
+   },
+   {
+    "semana": 2,
+    "fase": "base",
+    "faseNome": "Base aeróbia",
+    "volume": "12 km",
+    "longao": "3 km",
+    "recuperacao": false,
+    "nota": "",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "E",
+      "titulo": "Leve com acelerações",
+      "partes": [
+       "5 km em ritmo E (7:27–6:44/km)",
+       "+ 6 acelerações de 20 s (cerca de 100 m, soltas, sem sprint), com 1 min andando entre elas"
+      ],
+      "km": 5.6,
+      "min": 43
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "6 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 6,
+      "min": 43
+     }
+    ],
+    "totalKm": 11.6,
+    "totalMin": 86
+   },
+   {
+    "semana": 3,
+    "fase": "base",
+    "faseNome": "Base aeróbia",
+    "volume": "12 km",
+    "longao": "3 km",
+    "recuperacao": false,
+    "nota": "",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "E",
+      "titulo": "Leve com acelerações",
+      "partes": [
+       "5 km em ritmo E (7:27–6:44/km)",
+       "+ 6 acelerações de 20 s (cerca de 100 m, soltas, sem sprint), com 1 min andando entre elas"
+      ],
+      "km": 5.6,
+      "min": 43
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "6 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 6,
+      "min": 43
+     }
+    ],
+    "totalKm": 11.6,
+    "totalMin": 86
+   },
+   {
+    "semana": 4,
+    "fase": "base",
+    "faseNome": "Base aeróbia",
+    "volume": "14 km",
+    "longao": "4 km",
+    "recuperacao": false,
+    "nota": "",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "E",
+      "titulo": "Leve com acelerações",
+      "partes": [
+       "5,5 km em ritmo E (7:27–6:44/km)",
+       "+ 6 acelerações de 20 s (cerca de 100 m, soltas, sem sprint), com 1 min andando entre elas"
+      ],
+      "km": 6.1,
+      "min": 47
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "7 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 7,
+      "min": 50
+     }
+    ],
+    "totalKm": 13.1,
+    "totalMin": 97
+   },
+   {
+    "semana": 5,
+    "fase": "base",
+    "faseNome": "Base aeróbia",
+    "volume": "11 km",
+    "longao": "3 km",
+    "recuperacao": true,
+    "nota": "Semana de recuperação: cerca de 25% menos volume e principais mais curtos",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "E",
+      "titulo": "Leve com acelerações",
+      "partes": [
+       "4,5 km em ritmo E (7:27–6:44/km)",
+       "+ 6 acelerações de 20 s (cerca de 100 m, soltas, sem sprint), com 1 min andando entre elas"
+      ],
+      "km": 5.1,
+      "min": 40
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "5,5 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 5.5,
+      "min": 39
+     }
+    ],
+    "totalKm": 10.6,
+    "totalMin": 79
+   },
+   {
+    "semana": 6,
+    "fase": "subidas",
+    "faseNome": "Subidas",
+    "volume": "14 km",
+    "longao": "4 km",
+    "recuperacao": false,
+    "nota": "Começam as subidas",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "S",
+      "titulo": "Subidas",
+      "partes": [
+       "Aquecimento: 1,5 km em ritmo E (7:27–6:44/km)",
+       "6 subidas de 60–90 s em ladeira moderada, em esforço forte (como no ritmo I), descendo em trote",
+       "Volta à calma: 1 km em ritmo E"
+      ],
+      "km": 5.5,
+      "min": 36
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "7 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 7,
+      "min": 50
+     }
+    ],
+    "totalKm": 12.5,
+    "totalMin": 86
+   },
+   {
+    "semana": 7,
+    "fase": "subidas",
+    "faseNome": "Subidas",
+    "volume": "16 km",
+    "longao": "4 km",
+    "recuperacao": false,
+    "nota": "",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "S",
+      "titulo": "Subidas",
+      "partes": [
+       "Aquecimento: 1,5 km em ritmo E (7:27–6:44/km)",
+       "10 subidas de 60–90 s em ladeira moderada, em esforço forte (como no ritmo I), descendo em trote",
+       "Volta à calma: 1 km em ritmo E"
+      ],
+      "km": 7.5,
+      "min": 48
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "8 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 8,
+      "min": 57
+     }
+    ],
+    "totalKm": 15.5,
+    "totalMin": 105
+   },
+   {
+    "semana": 8,
+    "fase": "qualidade",
+    "faseNome": "Qualidade",
+    "volume": "16 km",
+    "longao": "4 km",
+    "recuperacao": false,
+    "nota": "Começam limiar e intervalado",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "I",
+      "titulo": "Intervalado (I)",
+      "partes": [
+       "Aquecimento: 1,5 km em ritmo E (7:27–6:44/km)",
+       "4 × 800 m em ritmo I (5:25/km; cada 800 m em 4:20), com 4:20 de trote entre eles",
+       "Volta à calma: 1 km em ritmo E"
+      ],
+      "km": 7.5,
+      "min": 52
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "8 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 8,
+      "min": 57
+     }
+    ],
+    "totalKm": 15.5,
+    "totalMin": 109
+   },
+   {
+    "semana": 9,
+    "fase": "qualidade",
+    "faseNome": "Qualidade",
+    "volume": "16 km",
+    "longao": "4 km",
+    "recuperacao": false,
+    "nota": "",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "T",
+      "titulo": "Limiar (T)",
+      "partes": [
+       "Aquecimento: 1,5 km em ritmo E (7:27–6:44/km)",
+       "3 × 1 km em ritmo T (5:52/km), com 1 min de trote entre eles",
+       "Volta à calma: 1 km em ritmo E"
+      ],
+      "km": 5.8,
+      "min": 37
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "8 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 8,
+      "min": 57
+     }
+    ],
+    "totalKm": 13.8,
+    "totalMin": 94
+   },
+   {
+    "semana": 10,
+    "fase": "qualidade",
+    "faseNome": "Qualidade",
+    "volume": "14 km",
+    "longao": "4 km",
+    "recuperacao": true,
+    "nota": "Semana de recuperação: cerca de 25% menos volume e principais mais curtos",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "I",
+      "titulo": "Intervalado (I)",
+      "partes": [
+       "Aquecimento: 1,5 km em ritmo E (7:27–6:44/km)",
+       "4 × 800 m em ritmo I (5:25/km; cada 800 m em 4:20), com 4:20 de trote entre eles",
+       "Volta à calma: 1 km em ritmo E"
+      ],
+      "km": 7.5,
+      "min": 52
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "7 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 7,
+      "min": 50
+     }
+    ],
+    "totalKm": 14.5,
+    "totalMin": 102
+   },
+   {
+    "semana": 11,
+    "fase": "qualidade",
+    "faseNome": "Qualidade",
+    "volume": "18 km",
+    "longao": "5 km",
+    "recuperacao": false,
+    "nota": "",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "T",
+      "titulo": "Limiar (T)",
+      "partes": [
+       "Aquecimento: 1,5 km em ritmo E (7:27–6:44/km)",
+       "3 × 1 km em ritmo T (5:52/km), com 1 min de trote entre eles",
+       "Volta à calma: 1 km em ritmo E"
+      ],
+      "km": 5.8,
+      "min": 37
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "9 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 9,
+      "min": 64
+     }
+    ],
+    "totalKm": 14.8,
+    "totalMin": 101
+   },
+   {
+    "semana": 12,
+    "fase": "qualidade",
+    "faseNome": "Qualidade",
+    "volume": "18 km",
+    "longao": "5 km",
+    "recuperacao": false,
+    "nota": "Refaça o teste ou uma prova para atualizar o VDOT",
+    "treinos": [
+     {
+      "i": 2,
+      "dia": "Qua",
+      "tipo": "I",
+      "titulo": "Intervalado (I)",
+      "partes": [
+       "Aquecimento: 1,5 km em ritmo E (7:27–6:44/km)",
+       "4 × 800 m em ritmo I (5:25/km; cada 800 m em 4:20), com 4:20 de trote entre eles",
+       "Volta à calma: 1 km em ritmo E"
+      ],
+      "km": 7.5,
+      "min": 52
+     },
+     {
+      "i": 6,
+      "dia": "Dom",
+      "tipo": "L",
+      "titulo": "Longão",
+      "partes": [
+       "9 km em ritmo E (7:27–6:44/km)"
+      ],
+      "km": 9,
+      "min": 64
+     }
+    ],
+    "totalKm": 16.5,
+    "totalMin": 116
+   }
+  ],
+  "sessoesPorFase": {
+   "base": [
+    {
+     "papel": "L",
+     "titulo": "Longão",
+     "desc": "Em E: distância indicada para a semana"
+    },
+    {
+     "papel": "Q1",
+     "titulo": "Principal",
+     "desc": "Leve em E: 30–40 min + 6 acelerações de 20 s (soltas, sem sprint)"
+    }
+   ],
+   "subidas": [
+    {
+     "papel": "L",
+     "titulo": "Longão",
+     "desc": "Em E: distância indicada para a semana"
+    },
+    {
+     "papel": "Q1",
+     "titulo": "Principal",
+     "desc": "Subidas: aquecer 15 min em E; 6 a 10 subidas de 60–90 s em esforço forte (como no ritmo I), descendo em trote; soltar 10 min"
+    }
+   ],
+   "qualidade": [
+    {
+     "papel": "L",
+     "titulo": "Longão",
+     "desc": "Em E: distância indicada para a semana"
+    },
+    {
+     "papel": "Q1",
+     "titulo": "Principal",
+     "desc": "Limiar (T): aquecer 15 min em E; 20 min contínuos em T ou 4 a 5 × 5 min em T com 1 min de trote; soltar 10 min"
+    }
+   ]
+  },
+  "papeis": [
+   "L",
+   "Q1"
+  ],
+  "limites": [
+   "Longão: cerca de 25–30% do volume da semana (um pouco mais com só 3 corridas) e no máximo 2 h 30 min",
+   "Limiar (T): até 10% do volume da semana por sessão",
+   "Intervalado (I): até 8% do volume da semana e 10 km por sessão",
+   "Repetições (R): até 5% do volume da semana e 8 km por sessão",
+   "Aumento de volume: até 1,6 km por corrida da semana, mantendo o novo volume por 3 a 4 semanas"
+  ],
+  "notas": [
+   "Musculação e corrida juntas: faça limiar, intervalado e subidas longe do treino de pernas (outro dia ou com 6 h de intervalo) e deixe o longão para um dia sem pernas pesadas.",
+   "Ritmos calculados pelas equações de Daniels e Gilbert a partir de 5 km em 28:00."
+  ],
+  "alvo": null,
+  "semanaProva": null,
+  "corridaCaminhada": false,
+  "volumeEstimado": false,
+  "det": {
+   "seg": {
+    "E1": 446.63117741162415,
+    "E2": 403.8414042839512,
+    "Em": 425.2362908477877,
+    "M": 377.4890994535043,
+    "T": 352.2564551872249,
+    "I": 324.60459823328307,
+    "R": 304.7125259862676,
+    "prova": null,
+    "provaMin": null
+   },
+   "fc": {
+    "E": "FC 65–79% da máxima (120–145 bpm)",
+    "M": "FC 80–90% da máxima (147–166 bpm)",
+    "T": "FC 88–92% da máxima (162–169 bpm)",
+    "I": "FC 98–100% da máxima (180–184 bpm)",
+    "R": "Rápido e solto (não use FC)"
+   },
+   "vol": [
+    12,
+    12,
+    12,
+    14,
+    11,
+    14,
+    16,
+    16,
+    16,
+    14,
+    18,
+    18
+   ],
+   "volPlano": [
+    12,
+    12,
+    12,
+    14,
+    14,
+    14,
+    16,
+    16,
+    16,
+    18,
+    18,
+    18
+   ],
+   "fases": [
+    "base",
+    "base",
+    "base",
+    "base",
+    "base",
+    "subidas",
+    "subidas",
+    "qualidade",
+    "qualidade",
+    "qualidade",
+    "qualidade",
+    "qualidade"
+   ],
+   "recup": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "minE0": 35,
+   "minL0": 55,
+   "nv": 1,
+   "alvo": null,
+   "provaDia": null,
+   "zona": [
+    118,
+    140
+   ]
+  }
+ },
+ "progressao": [
+  {
+   "semana": 1,
+   "fase": "Adaptação anatômica",
+   "series": "Base −1 série",
+   "rir": "3",
+   "aerobio": "70 min",
+   "nota": "Principais 12–15 rep. · acessórios 12–15 · pausa 60 s. Técnica, tendões e equilíbrio entre os músculos; pode ser em circuito."
+  },
+  {
+   "semana": 2,
+   "fase": "Adaptação anatômica",
+   "series": "Base −1 série",
+   "rir": "3",
+   "aerobio": "70 min",
+   "nota": "Principais 12–15 rep. · acessórios 12–15 · pausa 60 s. Técnica, tendões e equilíbrio entre os músculos; pode ser em circuito."
+  },
+  {
+   "semana": 3,
+   "fase": "Hipertrofia",
+   "series": "Base",
+   "rir": "1–2",
+   "aerobio": "70 min",
+   "nota": "Principais 6–10 rep. · acessórios 8–12 · pausa 90–120 s. Volume alto, perto da falha, com progressão de carga."
+  },
+  {
+   "semana": 4,
+   "fase": "Hipertrofia",
+   "series": "Base",
+   "rir": "1–2",
+   "aerobio": "80 min",
+   "nota": "Principais 6–10 rep. · acessórios 8–12 · pausa 90–120 s. Volume alto, perto da falha, com progressão de carga."
+  },
+  {
+   "semana": 5,
+   "fase": "Hipertrofia",
+   "series": "Base",
+   "rir": "1–2",
+   "aerobio": "60 min",
+   "nota": "Principais 6–10 rep. · acessórios 8–12 · pausa 90–120 s. Volume alto, perto da falha, com progressão de carga."
+  },
+  {
+   "semana": 6,
+   "fase": "Hipertrofia",
+   "series": "Base",
+   "rir": "1–2",
+   "aerobio": "80 min",
+   "nota": "Principais 6–10 rep. · acessórios 8–12 · pausa 90–120 s. Volume alto, perto da falha, com progressão de carga."
+  },
+  {
+   "semana": 7,
+   "fase": "Hipertrofia",
+   "series": "Base",
+   "rir": "1–2",
+   "aerobio": "80 min",
+   "nota": "Principais 6–10 rep. · acessórios 8–12 · pausa 90–120 s. Volume alto, perto da falha, com progressão de carga."
+  },
+  {
+   "semana": 8,
+   "fase": "Deload",
+   "series": "Metade das séries",
+   "rir": "4 ou mais",
+   "aerobio": "90 min",
+   "nota": "Recuperar: mesma técnica, carga um pouco menor"
+  },
+  {
+   "semana": 9,
+   "fase": "Força máxima",
+   "series": "Base (−1 nos acessórios)",
+   "rir": "2",
+   "aerobio": "90 min",
+   "nota": "Principais 3–6 rep. · acessórios 6–10 · pausa 2–3 min nos principais. Cargas altas nos exercícios principais, técnica impecável."
+  },
+  {
+   "semana": 10,
+   "fase": "Força máxima",
+   "series": "Base (−1 nos acessórios)",
+   "rir": "2",
+   "aerobio": "60 min",
+   "nota": "Principais 3–6 rep. · acessórios 6–10 · pausa 2–3 min nos principais. Cargas altas nos exercícios principais, técnica impecável."
+  },
+  {
+   "semana": 11,
+   "fase": "Manutenção",
+   "series": "Base −1",
+   "rir": "2",
+   "aerobio": "90 min",
+   "nota": "Principais 6–10 rep. · acessórios 8–12 · pausa 90 s. Manter os ganhos com menos volume."
+  },
+  {
+   "semana": 12,
+   "fase": "Deload",
+   "series": "Metade das séries",
+   "rir": "4 ou mais",
+   "aerobio": "60 min",
+   "nota": "Recuperar: mesma técnica, carga um pouco menor"
+  }
+ ],
+ "volume": {
+  "pe": 6,
+  "co": 15,
+  "om": 18,
+  "bi": 6,
+  "tr": 9,
+  "qu": 18,
+  "po": 9,
+  "gl": 18,
+  "pa": 0,
+  "ab": 7
+ },
+ "rotacao": {
+  "treinos": 2,
+  "porSemana": 4,
+  "alterna": false
+ },
+ "fasesForca": [
+  {
+   "fase": "aa",
+   "de": 1,
+   "ate": 2,
+   "nome": "Adaptação anatômica",
+   "repsP": "12–15",
+   "repsA": "12–15",
+   "rir": "3",
+   "series": "Base −1 série",
+   "pausa": "60 s",
+   "foco": "Técnica, tendões e equilíbrio entre os músculos; pode ser em circuito"
+  },
+  {
+   "fase": "hip",
+   "de": 3,
+   "ate": 7,
+   "nome": "Hipertrofia",
+   "repsP": "6–10",
+   "repsA": "8–12",
+   "rir": "1–2",
+   "series": "Base",
+   "pausa": "90–120 s",
+   "foco": "Volume alto, perto da falha, com progressão de carga"
+  },
+  {
+   "fase": "del",
+   "de": 8,
+   "ate": 8,
+   "nome": "Deload",
+   "repsP": "mesmas da fase anterior",
+   "repsA": "mesmas da fase anterior",
+   "rir": "4 ou mais",
+   "series": "Metade das séries",
+   "pausa": "normal",
+   "foco": "Recuperar: mesma técnica, carga um pouco menor"
+  },
+  {
+   "fase": "fm",
+   "de": 9,
+   "ate": 10,
+   "nome": "Força máxima",
+   "repsP": "3–6",
+   "repsA": "6–10",
+   "rir": "2",
+   "series": "Base (−1 nos acessórios)",
+   "pausa": "2–3 min nos principais",
+   "foco": "Cargas altas nos exercícios principais, técnica impecável"
+  },
+  {
+   "fase": "man",
+   "de": 11,
+   "ate": 11,
+   "nome": "Manutenção",
+   "repsP": "6–10",
+   "repsA": "8–12",
+   "rir": "2",
+   "series": "Base −1",
+   "pausa": "90 s",
+   "foco": "Manter os ganhos com menos volume"
+  },
+  {
+   "fase": "del",
+   "de": 12,
+   "ate": 12,
+   "nome": "Deload",
+   "repsP": "mesmas da fase anterior",
+   "repsA": "mesmas da fase anterior",
+   "rir": "4 ou mais",
+   "series": "Metade das séries",
+   "pausa": "normal",
+   "foco": "Recuperar: mesma técnica, carga um pouco menor"
+  }
+ ],
+ "mobilidade": {
+  "titulo": "Mobilidade e alongamento",
+  "duracao": "20–30 min",
+  "nota": "Movimentos lentos, sem dor, respirando fundo; 1 a 2 voltas.",
+  "itens": [
+   {
+    "nome": "Respiração diafragmática deitado",
+    "dose": "1 min"
+   },
+   {
+    "nome": "Gato-camelo",
+    "dose": "8 repetições lentas"
+   },
+   {
+    "nome": "Rotação torácica (em 4 apoios ou sentado)",
+    "dose": "6 de cada lado"
+   },
+   {
+    "nome": "Mobilidade de quadril 90/90 (sentado no chão)",
+    "dose": "6 de cada lado"
+   },
+   {
+    "nome": "Alongamento do flexor do quadril em afundo",
+    "dose": "30 s cada lado"
+   },
+   {
+    "nome": "Alongamento de posteriores deitado, com faixa ou corda",
+    "dose": "30 s cada lado"
+   },
+   {
+    "nome": "Mobilidade de tornozelo com joelho na parede",
+    "dose": "8 de cada lado"
+   },
+   {
+    "nome": "Deslizamento de braços na parede (ombros)",
+    "dose": "8 repetições"
+   },
+   {
+    "nome": "Alongamento de peitoral no batente da porta",
+    "dose": "30 s cada lado"
+   },
+   {
+    "nome": "Postura da criança com braços estendidos",
+    "dose": "45 s"
+   }
+  ]
+ },
+ "volumeAlvo": [
+  10,
+  16
+ ],
+ "extras": {
+  "habitos": [
+   "Sono: 7–9 h por noite; dormir mal reduz o rendimento e a recuperação.",
+   "Passos: 8.000–10.000 por dia, aumentando aos poucos.",
+   "Água: cerca de 2,2 L por dia (35 ml/kg), mais 500 ml por hora de treino.",
+   "Proteína: cerca de 77–102 g por dia, divididas nas refeições (orientação geral; o plano alimentar é com nutricionista).",
+   "Tempo sentado: levante e caminhe 2–3 min a cada 30–60 min."
+  ],
+  "alerta": [
+   "Dor ou aperto no peito, falta de ar fora do normal, tontura ou desmaio, palpitação forte: pare na hora e procure atendimento.",
+   "Dor articular aguda ou que piora a cada treino: pare o exercício e reavalie."
+  ],
+  "reavaliacao": {
+   "data": "2027-03-26",
+   "testes": [
+    "Peso, cintura e pressão arterial",
+    "Flexão de braço, prancha e sentar e levantar 30 s",
+    "1RM estimado (3–10 repetições) nos exercícios principais"
+   ]
+  }
+ },
+ "usaPct": false,
+ "seguranca": []
+}
