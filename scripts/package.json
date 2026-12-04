@@ -1,0 +1,17 @@
+{
+  "name": "@apice/scripts",
+  "private": true,
+  "type": "module",
+  "description": "Importação do backup do app atual e utilidades.",
+  "scripts": {
+    "importar": "tsx importar-backup.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  }
+}

@@ -2,7 +2,7 @@
   "name": "apice",
   "private": true,
   "type": "module",
-  "description": "Ãpice: apps de treino personalizado (instrutor, aluno e timer).",
+  "description": "ÃƒÂpice: apps de treino personalizado (instrutor, aluno e timer).",
   "workspaces": [
     "packages/motor",
     "packages/timer-core",
@@ -11,7 +11,8 @@
     "apps/timer",
     "apps/instrutor",
     "apps/aluno",
-    "supabase"
+    "supabase",
+    "scripts"
   ],
   "scripts": {
     "dev:instrutor": "npm run dev -w apps/instrutor",
@@ -22,7 +23,7 @@
     "lint": "eslint . && npm run typecheck",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "format": "prettier --write .",
-    "importar": "tsx scripts/importar-backup.ts"
+    "importar": "npm run importar -w scripts --"
   },
   "engines": {
     "node": ">=22"
