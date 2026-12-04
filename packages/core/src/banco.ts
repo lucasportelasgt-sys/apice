@@ -1,0 +1,195 @@
+/**
+ * Tipos das tabelas do banco (supabase/migrations). Mantenha igual às migrações.
+ * Datas sem hora: 'AAAA-MM-DD'. Datas com hora: texto ISO (timestamptz).
+ */
+import type { Anamnese, Plano } from '@apice/motor';
+
+export type Perfil = 'instrutor' | 'aluno';
+
+export interface Instrutor {
+  id: string;
+  nome: string;
+  nome_marca: string | null;
+  whatsapp: string | null;
+  cref: string | null;
+  logo_url: string | null;
+  criado_em: string;
+}
+
+export interface Financeiro {
+  plano?: string;
+  valor?: number;
+  dia_vencimento?: number;
+}
+
+export interface Aluno {
+  id: string;
+  instrutor_id: string;
+  user_id: string | null;
+  nome: string;
+  nascimento: string | null;
+  sexo: 'M' | 'F' | null;
+  telefone: string | null;
+  email: string | null;
+  status: 'ativo' | 'pausado' | 'inativo';
+  perfis: string[];
+  financeiro: Financeiro;
+  extras: Record<string, unknown>;
+  criado_em: string;
+}
+
+export interface Convite {
+  token: string;
+  instrutor_id: string;
+  aluno_id: string;
+  email: string | null;
+  criado_em: string;
+  expira_em: string;
+  usado_em: string | null;
+  usado_por: string | null;
+}
+
+export interface Termo {
+  versao: string;
+  texto: string;
+  publicado_em: string;
+}
+
+export interface Consentimento {
+  aluno_id: string;
+  termo_versao: string;
+  aceito_em: string;
+  aceito_por: string | null;
+}
+
+export interface AnamneseRegistro {
+  id: string;
+  aluno_id: string;
+  preenchida_por: 'aluno' | 'instrutor';
+  dados: Anamnese;
+  parq: unknown;
+  status: 'rascunho' | 'pendente' | 'revisada';
+  criada_em: string;
+  atualizado_em: string;
+  revisada_em: string | null;
+}
+
+export interface Avaliacao {
+  id: string;
+  aluno_id: string;
+  data: string;
+  peso: number | null;
+  cintura: number | null;
+  pa_s: number | null;
+  pa_d: number | null;
+  fc_rep: number | null;
+  testes: Record<string, unknown>;
+  rm: Record<string, unknown>;
+  criado_em: string;
+}
+
+export interface Ficha {
+  id: string;
+  aluno_id: string;
+  instrutor_id: string;
+  criada_em: string;
+  inicio: string;
+  semanas: number;
+  ativa: boolean;
+  anamnese: Anamnese;
+  plano: Plano;
+  extras: Record<string, unknown>;
+  atualizado_em: string;
+}
+
+export interface SerieFeita {
+  kg?: number | null;
+  reps?: number | null;
+  rir?: number | null;
+}
+
+export interface ItemFeito {
+  /** id do exercício no motor */
+  id: string;
+  series?: SerieFeita[];
+  feito?: boolean;
+  [campo: string]: unknown;
+}
+
+export interface Dor {
+  regiao: string;
+  /** 0 a 10 */
+  intensidade: number;
+  exercicio_id?: string;
+  obs?: string;
+}
+
+export interface Registro {
+  id: string;
+  ficha_id: string;
+  aluno_id: string;
+  data: string;
+  tipo: 'forca' | 'corrida' | 'mob';
+  letra: string | null;
+  itens: ItemFeito[];
+  pse: number | null;
+  nota: string | null;
+  km: number | null;
+  /** segundos */
+  tempo: number | null;
+  dor: Dor[] | null;
+  origem: 'aluno' | 'instrutor' | 'strava';
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export interface Comentario {
+  id: string;
+  registro_id: string;
+  autor_id: string;
+  texto: string;
+  criado_em: string;
+  lido_em: string | null;
+}
+
+export interface Alerta {
+  id: string;
+  instrutor_id: string;
+  aluno_id: string;
+  tipo: 'dor' | 'pse_alto' | 'faltas';
+  registro_id: string | null;
+  detalhe: string | null;
+  destaque: boolean;
+  criado_em: string;
+  resolvido_em: string | null;
+}
+
+export interface Pagamento {
+  id: string;
+  aluno_id: string;
+  /** 'AAAA-MM' */
+  referencia: string;
+  valor: number;
+  pago_em: string;
+  metodo: 'pix' | 'dinheiro' | 'cartao' | 'outro';
+  criado_em: string;
+}
+
+export interface Modelo {
+  id: string;
+  instrutor_id: string;
+  nome: string;
+  plano: Plano;
+  criado_em: string;
+}
+
+export interface VideoExercicio {
+  instrutor_id: string;
+  exercicio_id: string;
+  url: string;
+}
+
+/** Dor de 7/10 ou mais: aparece em destaque e o app sugere parar o exercício. */
+export const DOR_FORTE = 7;
+/** PSE a partir do qual o instrutor recebe alerta. */
+export const PSE_ALTO = 9;

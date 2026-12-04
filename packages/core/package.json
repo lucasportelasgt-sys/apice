@@ -1,0 +1,23 @@
+{
+  "name": "@apice/core",
+  "private": true,
+  "type": "module",
+  "description": "Base comum dos apps Ápice: Supabase, sessão, tipos do banco, datas pt-BR, fila offline e tema.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tema/tema.css": "./src/tema/tema.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "tema": "tsx scripts/gerar-tema.ts"
+  },
+  "dependencies": {
+    "@apice/motor": "*",
+    "@supabase/supabase-js": "^2.120.0",
+    "dexie": "^4.4.7"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.8"
+  }
+}
