@@ -23,12 +23,9 @@ delete from auth.users where id in (
   'a1000000-0000-4000-8000-0000000000a1', 'b1000000-0000-4000-8000-0000000000b1',
   'f0000000-0000-4000-8000-0000000000ff');
 delete from public.termos where versao = 'teste-rls';
-drop table if exists pg_temp.resultado;
-
--- Tabela temporária: só existe nesta conexão e some sozinha no fim.
-create temp table resultado (n serial, teste text, ok boolean, detalhe text);
-grant insert, select on pg_temp.resultado to anon, authenticated;
-grant usage on sequence pg_temp.resultado_n_seq to anon, authenticated;
+-- Os resultados ficam guardados numa variável da conexão ("teste.r"), não numa tabela:
+-- no Supabase, os papéis anon e authenticated não enxergam tabelas temporárias.
+select set_config('teste.r', '[]', false);
 
 -- ---------------- Dados de teste (como administrador) ----------------
 insert into auth.users (id, email, aud, role) values
@@ -72,15 +69,15 @@ set role anon;
 do $$ begin
   begin
     perform count(*) from public.alunos;
-    insert into pg_temp.resultado (teste, ok) values ('anon: não lê alunos', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'anon: não lê alunos', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('anon: não lê alunos', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'anon: não lê alunos', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     perform public.meu_perfil();
-    insert into pg_temp.resultado (teste, ok) values ('anon: não chama funções', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'anon: não chama funções', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('anon: não chama funções', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'anon: não chama funções', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
 end $$;
 
@@ -91,75 +88,75 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"a1000000-0000-4000-8000-0000000000a1","role":"authenticated"}', false);
 set role authenticated;
 
-insert into pg_temp.resultado (teste, ok) select 'a1: perfil é aluno', public.meu_perfil() = 'aluno';
-insert into pg_temp.resultado (teste, ok) select 'a1: vê só o próprio cadastro',
-  (select count(*) from public.alunos) = 1 and (select nome from public.alunos) = 'Aluno a1';
-insert into pg_temp.resultado (teste, ok) select 'a1: vê só a própria ficha',
-  (select count(*) from public.fichas) = 1;
-insert into pg_temp.resultado (teste, ok) select 'a1: vê o próprio instrutor e não o B',
-  (select array_agg(nome) from public.instrutores) = array['Instrutor A'];
-insert into pg_temp.resultado (teste, ok) select 'a1: vê só os vídeos do próprio instrutor',
-  (select array_agg(url) from public.videos_exercicios) = array['https://youtu.be/a'];
-insert into pg_temp.resultado (teste, ok) select 'a1: não vê avaliação, pagamento nem modelo de outros',
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: perfil é aluno', 'ok', public.meu_perfil() = 'aluno'))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: vê só o próprio cadastro', 'ok',
+  (select count(*) from public.alunos) = 1 and (select nome from public.alunos) = 'Aluno a1'))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: vê só a própria ficha', 'ok',
+  (select count(*) from public.fichas) = 1))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: vê o próprio instrutor e não o B', 'ok',
+  (select array_agg(nome) from public.instrutores) = array['Instrutor A']))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: vê só os vídeos do próprio instrutor', 'ok',
+  (select array_agg(url) from public.videos_exercicios) = array['https://youtu.be/a']))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não vê avaliação, pagamento nem modelo de outros', 'ok',
   (select count(*) from public.avaliacoes) = 0 and (select count(*) from public.pagamentos) = 0
-  and (select count(*) from public.modelos) = 0;
+  and (select count(*) from public.modelos) = 0))::text, false);
 
 -- a1 registra treino com dor 8/10 e PSE 9
 insert into public.registros (id, ficha_id, aluno_id, data, tipo, letra, pse, dor, atualizado_em) values
   ('11111111-0000-4000-8000-000000000001', 'f1000000-0000-4000-8000-000000000001', 'a1a1a1a1-0000-4000-8000-000000000001',
    '2027-01-05', 'forca', 'B', 9, '[{"regiao":"joelho","intensidade":8,"exercicio_id":"agach_goblet"}]', '2027-01-05 10:00:00+00');
-insert into pg_temp.resultado (teste, ok) select 'a1: grava o próprio registro',
-  (select count(*) from public.registros) = 1;
-insert into pg_temp.resultado (teste, ok) select 'a1: não vê registros de a2 nem de b1',
-  (select count(*) from public.registros where aluno_id <> 'a1a1a1a1-0000-4000-8000-000000000001') = 0;
-insert into pg_temp.resultado (teste, ok) select 'a1: não vê alertas (são do instrutor)',
-  (select count(*) from public.alertas) = 0;
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: grava o próprio registro', 'ok',
+  (select count(*) from public.registros) = 1))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não vê registros de a2 nem de b1', 'ok',
+  (select count(*) from public.registros where aluno_id <> 'a1a1a1a1-0000-4000-8000-000000000001') = 0))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não vê alertas (são do instrutor)', 'ok',
+  (select count(*) from public.alertas) = 0))::text, false);
 
 -- Conflito offline: chega uma versão mais velha do mesmo registro (deve ser ignorada)
 update public.registros set nota = 'versão velha', atualizado_em = '2027-01-05 09:00:00+00'
  where id = '11111111-0000-4000-8000-000000000001';
-insert into pg_temp.resultado (teste, ok) select 'sincronização: versão velha não apaga a nova',
-  (select nota from public.registros where id = '11111111-0000-4000-8000-000000000001') is null;
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'sincronização: versão velha não apaga a nova', 'ok',
+  (select nota from public.registros where id = '11111111-0000-4000-8000-000000000001') is null))::text, false);
 update public.registros set nota = 'versão nova', atualizado_em = '2027-01-05 11:00:00+00'
  where id = '11111111-0000-4000-8000-000000000001';
-insert into pg_temp.resultado (teste, ok) select 'sincronização: versão nova substitui',
-  (select nota from public.registros where id = '11111111-0000-4000-8000-000000000001') = 'versão nova';
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'sincronização: versão nova substitui', 'ok',
+  (select nota from public.registros where id = '11111111-0000-4000-8000-000000000001') = 'versão nova'))::text, false);
 
 do $$ begin
   begin
     insert into public.registros (ficha_id, aluno_id, data, tipo, letra)
     values ('f2000000-0000-4000-8000-000000000002', 'a2a2a2a2-0000-4000-8000-000000000002', '2027-01-06', 'forca', 'A');
-    insert into pg_temp.resultado (teste, ok) values ('a1: não grava registro em nome de a2', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não grava registro em nome de a2', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('a1: não grava registro em nome de a2', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não grava registro em nome de a2', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     insert into public.registros (ficha_id, aluno_id, data, tipo, letra)
     values ('f2000000-0000-4000-8000-000000000002', 'a1a1a1a1-0000-4000-8000-000000000001', '2027-01-06', 'forca', 'A');
-    insert into pg_temp.resultado (teste, ok) values ('a1: não usa a ficha de outro aluno', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não usa a ficha de outro aluno', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('a1: não usa a ficha de outro aluno', sqlstate = '23514', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não usa a ficha de outro aluno', 'ok', sqlstate = '23514', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     insert into public.registros (ficha_id, aluno_id, data, tipo, letra, origem)
     values ('f1000000-0000-4000-8000-000000000001', 'a1a1a1a1-0000-4000-8000-000000000001', '2027-01-07', 'forca', 'A', 'instrutor');
-    insert into pg_temp.resultado (teste, ok) values ('a1: não finge ser o instrutor (origem)', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não finge ser o instrutor (origem)', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('a1: não finge ser o instrutor (origem)', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não finge ser o instrutor (origem)', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     insert into public.anamneses (aluno_id, preenchida_por, dados, status)
     values ('a1a1a1a1-0000-4000-8000-000000000001', 'aluno', '{"peso":80}', 'rascunho');
-    insert into pg_temp.resultado (teste, ok) values ('a1: sem aceitar o termo, não preenche anamnese', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: sem aceitar o termo, não preenche anamnese', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('a1: sem aceitar o termo, não preenche anamnese', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: sem aceitar o termo, não preenche anamnese', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     update public.alunos set nome = 'hackeado' where id = 'a1a1a1a1-0000-4000-8000-000000000001';
-    insert into pg_temp.resultado (teste, ok) values ('a1: não edita o próprio cadastro (só o instrutor)',
-      (select nome from public.alunos where id = 'a1a1a1a1-0000-4000-8000-000000000001') = 'Aluno a1');
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não edita o próprio cadastro (só o instrutor)', 'ok',
+      (select nome from public.alunos where id = 'a1a1a1a1-0000-4000-8000-000000000001') = 'Aluno a1'))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('a1: não edita o próprio cadastro (só o instrutor)', false, sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não edita o próprio cadastro (só o instrutor)', 'ok', false, 'detalhe', sqlerrm))::text, false);
   end;
 end $$;
 
@@ -167,15 +164,15 @@ insert into public.consentimentos (aluno_id, termo_versao, aceito_por)
 values ('a1a1a1a1-0000-4000-8000-000000000001', 'teste-rls', 'a1000000-0000-4000-8000-0000000000a1');
 insert into public.anamneses (aluno_id, preenchida_por, dados, status)
 values ('a1a1a1a1-0000-4000-8000-000000000001', 'aluno', '{"peso":80}', 'pendente');
-insert into pg_temp.resultado (teste, ok) select 'a1: depois do termo, preenche a anamnese',
-  (select count(*) from public.anamneses) = 1;
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: depois do termo, preenche a anamnese', 'ok',
+  (select count(*) from public.anamneses) = 1))::text, false);
 do $$ begin
   begin
     update public.anamneses set status = 'revisada' where aluno_id = 'a1a1a1a1-0000-4000-8000-000000000001';
-    insert into pg_temp.resultado (teste, ok) values ('a1: não marca a própria anamnese como revisada',
-      (select status from public.anamneses where aluno_id = 'a1a1a1a1-0000-4000-8000-000000000001') = 'pendente');
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não marca a própria anamnese como revisada', 'ok',
+      (select status from public.anamneses where aluno_id = 'a1a1a1a1-0000-4000-8000-000000000001') = 'pendente'))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('a1: não marca a própria anamnese como revisada', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não marca a própria anamnese como revisada', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
 end $$;
 
@@ -186,30 +183,30 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"a0000000-0000-4000-8000-00000000000a","role":"authenticated"}', false);
 set role authenticated;
 
-insert into pg_temp.resultado (teste, ok) select 'A: perfil é instrutor', public.meu_perfil() = 'instrutor';
-insert into pg_temp.resultado (teste, ok) select 'A: vê só os próprios alunos (a1 e a2)',
-  (select array_agg(nome order by nome) from public.alunos) = array['Aluno a1', 'Aluno a2'];
-insert into pg_temp.resultado (teste, ok) select 'A: não vê fichas, registros, avaliações nem pagamentos de B',
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: perfil é instrutor', 'ok', public.meu_perfil() = 'instrutor'))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: vê só os próprios alunos (a1 e a2)', 'ok',
+  (select array_agg(nome order by nome) from public.alunos) = array['Aluno a1', 'Aluno a2']))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não vê fichas, registros, avaliações nem pagamentos de B', 'ok',
   (select count(*) from public.fichas where instrutor_id <> 'a0000000-0000-4000-8000-00000000000a') = 0
   and (select count(*) from public.registros where aluno_id = 'b1b1b1b1-0000-4000-8000-000000000003') = 0
-  and (select count(*) from public.avaliacoes) = 0 and (select count(*) from public.pagamentos) = 0;
-insert into pg_temp.resultado (teste, ok) select 'A: não vê modelos nem o perfil de B',
-  (select count(*) from public.modelos) = 0 and (select count(*) from public.instrutores) = 1;
-insert into pg_temp.resultado (teste, ok) select 'gatilho: dor 8/10 gerou alerta em destaque para A',
+  and (select count(*) from public.avaliacoes) = 0 and (select count(*) from public.pagamentos) = 0))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não vê modelos nem o perfil de B', 'ok',
+  (select count(*) from public.modelos) = 0 and (select count(*) from public.instrutores) = 1))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'gatilho: dor 8/10 gerou alerta em destaque para A', 'ok',
   exists (select 1 from public.alertas where tipo = 'dor' and destaque
-          and registro_id = '11111111-0000-4000-8000-000000000001' and detalhe like '%joelho%8%');
-insert into pg_temp.resultado (teste, ok) select 'gatilho: PSE 9 gerou alerta para A',
-  exists (select 1 from public.alertas where tipo = 'pse_alto' and registro_id = '11111111-0000-4000-8000-000000000001');
-insert into pg_temp.resultado (teste, ok) select 'gatilho: editar o registro não duplica alerta',
-  (select count(*) from public.alertas where registro_id = '11111111-0000-4000-8000-000000000001') = 2;
-insert into pg_temp.resultado (teste, ok) select 'A: não vê os alertas de B (PSE 9 do b1)',
-  (select count(*) from public.alertas where aluno_id = 'b1b1b1b1-0000-4000-8000-000000000003') = 0;
-insert into pg_temp.resultado (teste, ok) select 'A: vê a anamnese pendente do a1',
-  (select status from public.anamneses) = 'pendente';
+          and registro_id = '11111111-0000-4000-8000-000000000001' and detalhe like '%joelho%8%')))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'gatilho: PSE 9 gerou alerta para A', 'ok',
+  exists (select 1 from public.alertas where tipo = 'pse_alto' and registro_id = '11111111-0000-4000-8000-000000000001')))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'gatilho: editar o registro não duplica alerta', 'ok',
+  (select count(*) from public.alertas where registro_id = '11111111-0000-4000-8000-000000000001') = 2))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não vê os alertas de B (PSE 9 do b1)', 'ok',
+  (select count(*) from public.alertas where aluno_id = 'b1b1b1b1-0000-4000-8000-000000000003') = 0))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: vê a anamnese pendente do a1', 'ok',
+  (select status from public.anamneses) = 'pendente'))::text, false);
 
 update public.alertas set resolvido_em = now() where tipo = 'pse_alto';
-insert into pg_temp.resultado (teste, ok) select 'A: resolve o próprio alerta',
-  (select count(*) from public.alertas where resolvido_em is not null) = 1;
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: resolve o próprio alerta', 'ok',
+  (select count(*) from public.alertas where resolvido_em is not null) = 1))::text, false);
 
 update public.alunos set nome = 'hackeado' where id = 'b1b1b1b1-0000-4000-8000-000000000003';
 delete from public.fichas where id = 'f3000000-0000-4000-8000-000000000003';
@@ -217,35 +214,35 @@ delete from public.fichas where id = 'f3000000-0000-4000-8000-000000000003';
 do $$ begin
   begin
     insert into public.alunos (instrutor_id, nome) values ('b0000000-0000-4000-8000-00000000000b', 'Aluno plantado');
-    insert into pg_temp.resultado (teste, ok) values ('A: não cadastra aluno para B', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não cadastra aluno para B', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('A: não cadastra aluno para B', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não cadastra aluno para B', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     insert into public.fichas (aluno_id, instrutor_id, inicio, semanas, plano)
     values ('b1b1b1b1-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-00000000000a', '2027-01-04', 8, '{}');
-    insert into pg_temp.resultado (teste, ok) values ('A: não cria ficha para aluno de B', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não cria ficha para aluno de B', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('A: não cria ficha para aluno de B', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não cria ficha para aluno de B', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     update public.alunos set instrutor_id = 'b0000000-0000-4000-8000-00000000000b' where id = 'a2a2a2a2-0000-4000-8000-000000000002';
-    insert into pg_temp.resultado (teste, ok) values ('A: não empurra aluno para B', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não empurra aluno para B', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('A: não empurra aluno para B', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não empurra aluno para B', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     insert into public.comentarios (registro_id, autor_id, texto)
     values ('33333333-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-00000000000a', 'intrometido');
-    insert into pg_temp.resultado (teste, ok) values ('A: não comenta no registro de b1', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não comenta no registro de b1', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('A: não comenta no registro de b1', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: não comenta no registro de b1', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     insert into public.alertas (instrutor_id, aluno_id, tipo) values ('a0000000-0000-4000-8000-00000000000a', 'a1a1a1a1-0000-4000-8000-000000000001', 'faltas');
-    insert into pg_temp.resultado (teste, ok) values ('A: alerta só nasce pelo gatilho', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: alerta só nasce pelo gatilho', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('A: alerta só nasce pelo gatilho', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'A: alerta só nasce pelo gatilho', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
 end $$;
 
@@ -255,9 +252,9 @@ insert into public.comentarios (id, registro_id, autor_id, texto) values
 -- Nova ficha ativa para a1: a anterior deve sair de ativa
 insert into public.fichas (id, aluno_id, instrutor_id, inicio, semanas, ativa, plano) values
   ('f4000000-0000-4000-8000-000000000004', 'a1a1a1a1-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-00000000000a', '2027-03-01', 8, true, '{}');
-insert into pg_temp.resultado (teste, ok) select 'fichas: só uma ativa por aluno',
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'fichas: só uma ativa por aluno', 'ok',
   (select array_agg(id::text) from public.fichas where aluno_id = 'a1a1a1a1-0000-4000-8000-000000000001' and ativa)
-  = array['f4000000-0000-4000-8000-000000000004'];
+  = array['f4000000-0000-4000-8000-000000000004']))::text, false);
 
 insert into public.convites (token, instrutor_id, aluno_id) values
   ('convite-teste-ok', 'a0000000-0000-4000-8000-00000000000a', 'a2a2a2a2-0000-4000-8000-000000000002');
@@ -271,11 +268,11 @@ reset role;
 select set_config('request.jwt.claims', '{"sub":"a1000000-0000-4000-8000-0000000000a1","role":"authenticated"}', false);
 set role authenticated;
 select public.marcar_comentario_lido('c0000000-0000-4000-8000-000000000001');
-insert into pg_temp.resultado (teste, ok) select 'a1: vê o comentário do instrutor e marca como lido',
-  (select lido_em is not null from public.comentarios where id = 'c0000000-0000-4000-8000-000000000001');
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: vê o comentário do instrutor e marca como lido', 'ok',
+  (select lido_em is not null from public.comentarios where id = 'c0000000-0000-4000-8000-000000000001')))::text, false);
 update public.comentarios set texto = 'mudei' where id = 'c0000000-0000-4000-8000-000000000001';
-insert into pg_temp.resultado (teste, ok) select 'a1: não muda o texto do comentário',
-  (select texto from public.comentarios where id = 'c0000000-0000-4000-8000-000000000001') = 'Pare o goblet e me chame.';
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'a1: não muda o texto do comentário', 'ok',
+  (select texto from public.comentarios where id = 'c0000000-0000-4000-8000-000000000001') = 'Pare o goblet e me chame.'))::text, false);
 
 -- ============================================================================
 -- Instrutor B
@@ -283,17 +280,17 @@ insert into pg_temp.resultado (teste, ok) select 'a1: não muda o texto do comen
 reset role;
 select set_config('request.jwt.claims', '{"sub":"b0000000-0000-4000-8000-00000000000b","role":"authenticated"}', false);
 set role authenticated;
-insert into pg_temp.resultado (teste, ok) select 'B: vê só o próprio aluno',
-  (select array_agg(nome) from public.alunos) = array['Aluno b1'];
-insert into pg_temp.resultado (teste, ok) select 'B: o aluno dele não foi alterado por A',
-  (select nome from public.alunos where id = 'b1b1b1b1-0000-4000-8000-000000000003') = 'Aluno b1';
-insert into pg_temp.resultado (teste, ok) select 'B: a ficha dele não foi apagada por A',
-  (select count(*) from public.fichas) = 1;
-insert into pg_temp.resultado (teste, ok) select 'B: vê o próprio alerta e não os de A',
-  (select array_agg(tipo) from public.alertas) = array['pse_alto'];
-insert into pg_temp.resultado (teste, ok) select 'B: não vê comentários, anamneses nem convites de A',
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'B: vê só o próprio aluno', 'ok',
+  (select array_agg(nome) from public.alunos) = array['Aluno b1']))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'B: o aluno dele não foi alterado por A', 'ok',
+  (select nome from public.alunos where id = 'b1b1b1b1-0000-4000-8000-000000000003') = 'Aluno b1'))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'B: a ficha dele não foi apagada por A', 'ok',
+  (select count(*) from public.fichas) = 1))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'B: vê o próprio alerta e não os de A', 'ok',
+  (select array_agg(tipo) from public.alertas) = array['pse_alto']))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'B: não vê comentários, anamneses nem convites de A', 'ok',
   (select count(*) from public.comentarios) = 0 and (select count(*) from public.anamneses) = 0
-  and (select count(*) from public.convites) = 0;
+  and (select count(*) from public.convites) = 0))::text, false);
 
 -- ============================================================================
 -- Usuário X (login sem cadastro) e convite
@@ -301,35 +298,35 @@ insert into pg_temp.resultado (teste, ok) select 'B: não vê comentários, anam
 reset role;
 select set_config('request.jwt.claims', '{"sub":"f0000000-0000-4000-8000-0000000000ff","role":"authenticated"}', false);
 set role authenticated;
-insert into pg_temp.resultado (teste, ok) select 'X: sem perfil e sem ver nada',
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'X: sem perfil e sem ver nada', 'ok',
   public.meu_perfil() is null and (select count(*) from public.alunos) = 0
   and (select count(*) from public.registros) = 0 and (select count(*) from public.instrutores) = 0
-  and (select count(*) from public.convites) = 0;
+  and (select count(*) from public.convites) = 0))::text, false);
 do $$ begin
   begin
     insert into public.instrutores (id, nome) values ('f0000000-0000-4000-8000-0000000000ff', 'Virei instrutor');
-    insert into pg_temp.resultado (teste, ok) values ('X: não se cadastra como instrutor sozinho', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'X: não se cadastra como instrutor sozinho', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('X: não se cadastra como instrutor sozinho', sqlstate = '42501', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'X: não se cadastra como instrutor sozinho', 'ok', sqlstate = '42501', 'detalhe', sqlerrm))::text, false);
   end;
   begin
     perform public.aceitar_convite('convite-teste-vencido');
-    insert into pg_temp.resultado (teste, ok) values ('convite: vencido é recusado', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'convite: vencido é recusado', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('convite: vencido é recusado', sqlerrm like '%expirou%', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'convite: vencido é recusado', 'ok', sqlerrm like '%expirou%', 'detalhe', sqlerrm))::text, false);
   end;
 end $$;
 select public.aceitar_convite('convite-teste-ok');
-insert into pg_temp.resultado (teste, ok) select 'convite: X aceitou e virou o aluno a2',
-  public.meu_perfil() = 'aluno' and (select array_agg(nome) from public.alunos) = array['Aluno a2'];
-insert into pg_temp.resultado (teste, ok) select 'convite: X (agora a2) não vê os registros de a1',
-  (select count(*) from public.registros where aluno_id <> 'a2a2a2a2-0000-4000-8000-000000000002') = 0;
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'convite: X aceitou e virou o aluno a2', 'ok',
+  public.meu_perfil() = 'aluno' and (select array_agg(nome) from public.alunos) = array['Aluno a2']))::text, false);
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'convite: X (agora a2) não vê os registros de a1', 'ok',
+  (select count(*) from public.registros where aluno_id <> 'a2a2a2a2-0000-4000-8000-000000000002') = 0))::text, false);
 do $$ begin
   begin
     perform public.aceitar_convite('convite-teste-ok');
-    insert into pg_temp.resultado (teste, ok) values ('convite: não pode ser usado duas vezes', false);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'convite: não pode ser usado duas vezes', 'ok', false))::text, false);
   exception when others then
-    insert into pg_temp.resultado (teste, ok, detalhe) values ('convite: não pode ser usado duas vezes', sqlerrm like '%já foi usado%', sqlerrm);
+    perform set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'convite: não pode ser usado duas vezes', 'ok', sqlerrm like '%já foi usado%', 'detalhe', sqlerrm))::text, false);
   end;
 end $$;
 
@@ -337,8 +334,9 @@ end $$;
 reset role;
 select set_config('request.jwt.claims', '', false);
 create temp table resultado_final on commit preserve rows as
-  select n, teste, ok, detalhe from pg_temp.resultado order by n;
-drop table pg_temp.resultado;
+  select e.i::int as n, e.v ->> 'teste' as teste, (e.v ->> 'ok')::boolean as ok, e.v ->> 'detalhe' as detalhe
+  from jsonb_array_elements(current_setting('teste.r')::jsonb) with ordinality as e(v, i);
+select set_config('teste.r', '', false);
 delete from public.instrutores where id in ('a0000000-0000-4000-8000-00000000000a', 'b0000000-0000-4000-8000-00000000000b');
 delete from auth.users where id in (
   'a0000000-0000-4000-8000-00000000000a', 'b0000000-0000-4000-8000-00000000000b',
