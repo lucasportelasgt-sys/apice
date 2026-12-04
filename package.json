@@ -2,7 +2,7 @@
   "name": "apice",
   "private": true,
   "type": "module",
-  "description": "Ápice: apps de treino personalizado (instrutor, aluno e timer).",
+  "description": "Ãpice: apps de treino personalizado (instrutor, aluno e timer).",
   "workspaces": [
     "packages/motor",
     "packages/timer-core",
@@ -10,7 +10,8 @@
     "packages/ui",
     "apps/timer",
     "apps/instrutor",
-    "apps/aluno"
+    "apps/aluno",
+    "supabase"
   ],
   "scripts": {
     "dev:instrutor": "npm run dev -w apps/instrutor",

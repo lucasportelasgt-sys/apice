@@ -1,0 +1,13 @@
+{
+  "name": "@apice/supabase",
+  "private": true,
+  "type": "module",
+  "description": "Banco do Ápice: migrações, regras de acesso (RLS) e testes num Postgres local (PGlite).",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  }
+}
