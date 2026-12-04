@@ -1,0 +1,13 @@
+{
+  "name": "@apice/timer-core",
+  "private": true,
+  "type": "module",
+  "description": "Lógica do timer (formato do treino, fases, relógio, link e sinais), igual ao Forja Timer.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

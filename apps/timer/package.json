@@ -1,0 +1,9 @@
+{
+  "name": "@apice/timer",
+  "private": true,
+  "type": "module",
+  "description": "Timer avulso: cópia do Forja Timer (timer-circuito). Código original, sem build.",
+  "scripts": {
+    "build": "node ../../scripts/copiar-pasta.mjs public dist"
+  }
+}

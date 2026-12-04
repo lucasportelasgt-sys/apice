@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testes do Portela Timer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 12px; }
+    li { margin: 6px 0; }
+    .ok { color: #12A150; } .falha { color: #C0392B; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Testes das regras</h1>
+  <p id="resumo"></p>
+  <ul id="lista"></ul>
+  <script src="js/modelo.js"></script>
+  <script src="js/relogio.js"></script>
+  <script src="js/armazenamento.js"></script>
+  <script>
+    const M = window.Modelo;
+    const res = [];
+    function teste(nome, obtido, esperado) {
+      const ok = JSON.stringify(obtido) === JSON.stringify(esperado);
+      res.push({ nome, ok, obtido, esperado });
+    }
+
+    // Exemplo do pedido: iniciar 10 s; 3 exercícios de 40 s com transição 15 s;
+    // 3 passagens; descanso 60 s. Total esperado: 9 min 40 s = 580 s.
+    const exemplo = {
+      nome: 'Exemplo', iniciar: 10,
+      blocos: [{ nome: 'A', passagens: 3, descansoPassagens: 60, descansoDepois: 60,
+        exercicios: [
+          { nome: 'Agachamento', execucao: 40, transicao: 15 },
+          { nome: 'Flexão', execucao: 40, transicao: 15 },
+          { nome: 'Burpee', execucao: 40, transicao: 15 }
+        ] }]
+    };
+    teste('Exemplo do pedido dá 9:40', M.mmss(M.tempoTotal(exemplo)), '9:40');
+    teste('Exemplo por extenso', M.porExtenso(M.tempoTotal(exemplo)), '9 min 40 s');
+
+    const seq = M.montarSequencia(exemplo).map(f => f.tipo[0].toUpperCase());
+    // P = preparação, E = execução, T = transição, D = descanso
+    teste('Ordem das fases (último exercício vai para descanso, última passagem sem descanso)',
+      seq.join(''), 'P' + 'ETETED' + 'ETETED' + 'ETETE');
+
+    // Dois blocos: descanso entre blocos entra, e não o descanso entre passagens
+    const doisBlocos = JSON.parse(JSON.stringify(exemplo));
+    doisBlocos.blocos.push({ nome: 'B', passagens: 8, descansoPassagens: 10, descansoDepois: 99,
+      exercicios: [{ nome: 'Tabata', execucao: 20, transicao: 30 }] });
+    const sb = M.montarSequencia(doisBlocos);
+    teste('Dois blocos: total = 580 + 60 (entre blocos) + 8×20 + 7×10', M.tempoTotal(doisBlocos), 580 + 60 + 160 + 70);
+    teste('Descanso entre blocos é o do bloco A', sb.filter(f => f.subtipo === 'blocos').map(f => f.duracao), [60]);
+    teste('Último bloco não usa o "descanso depois"', sb[sb.length - 1].tipo, 'execucao');
+    teste('Transição de exercício único não é usada', sb.filter(f => f.tipo === 'transicao' && f.bloco === 1).length, 0);
+
+    // Fases com 0 s são puladas
+    const semTransicao = JSON.parse(JSON.stringify(exemplo));
+    semTransicao.iniciar = 0;
+    semTransicao.blocos[0].exercicios.forEach(e => e.transicao = 0);
+    teste('Fases de 0 s são puladas', M.montarSequencia(semTransicao).map(f => f.tipo[0].toUpperCase()).join(''), 'EEEDEEEDEEE');
+
+    // "Próximo" correto
+    const s = M.montarSequencia(exemplo);
+    teste('Próximo depois do Burpee (passagem 1) é Agachamento', s[5].proximo, 'Agachamento');
+    teste('Próximo no fim do treino é vazio', s[s.length - 1].proximo, '');
+
+    // Leitura de tempo digitado
+    teste('Ler "1:30"', M.lerTempo('1:30'), 90);
+    teste('Ler "90"', M.lerTempo('90'), 90);
+    teste('Ler "1.05"', M.lerTempo('1.05'), 65);
+    teste('Ler "2m"', M.lerTempo('2m'), 120);
+    teste('Ler "abc" é inválido', M.lerTempo('abc'), null);
+
+    // JSON estragado vira treino válido
+    const n = M.normalizar({ blocos: [{ exercicios: [{ execucao: '45', transicao: -3 }], passagens: 0 }] });
+    teste('Normalizar conserta números', [n.blocos[0].exercicios[0].execucao, n.blocos[0].exercicios[0].transicao, n.blocos[0].passagens], [45, 0, 1]);
+
+    // ---------- Relógio (com um relógio de mentira, que nós controlamos) ----------
+    let agoraFalso = 1000000;
+    const relogioFalso = () => agoraFalso;
+    const fases = M.montarSequencia(exemplo);
+    const c = new Cronometro(fases, relogioFalso);
+    teste('Relógio: total 580 s', c.total, 580000);
+    c.iniciar();
+    agoraFalso += 25000; // 25 s depois: 10 s de preparação + 15 s do Agachamento
+    teste('Após 25 s: fase Agachamento, faltando 25', [c.estado().fase.titulo, c.estado().segundoTela], ['Agachamento', 25]);
+
+    c.pausar();
+    agoraFalso += 60000; // pausado por 1 minuto
+    teste('Pausa de 1 min não muda nada', [c.estado().decorrido, c.estado().segundoTela], [25000, 25]);
+    c.retomar = c.iniciar; c.retomar();
+    agoraFalso += 5000;
+    teste('Retomou e andou 5 s: decorrido 30 s exatos', c.estado().decorrido, 30000);
+
+    // Tela bloqueada: ninguém "conta" nada, só o relógio anda 2 min 13,4 s
+    agoraFalso += 133400;
+    const e = c.estado();
+    teste('Tela bloqueada 133,4 s: decorrido 163,4 s', e.decorrido, 163400);
+    // 163,4 s: prep 10 + passagem 1 (150) = 160 -> descanso (60 s), 3,4 s dentro
+    teste('Ao voltar: está no Descanso, faltando 57', [e.fase.tipo, e.segundoTela], ['descanso', 57]);
+    teste('Restante total certo (580 − 163,4 = 416,6 s)', e.restanteTotal, 416600);
+
+    c.pular();
+    teste('Pular vai para o 1º exercício da passagem 2', [c.estado().fase.titulo, c.estado().fase.passagem, c.estado().segundoTela], ['Agachamento', 2, 40]);
+    agoraFalso += 1000;
+    c.voltar();
+    teste('Voltar com menos de 2 s na fase volta para a fase anterior', c.estado().fase.tipo, 'descanso');
+    agoraFalso += 10000;
+    c.voltar();
+    teste('Voltar com mais de 2 s reinicia a fase atual', [c.estado().fase.tipo, c.estado().segundoTela], ['descanso', 60]);
+
+    agoraFalso += 10 * 60000;
+    teste('Depois do fim: concluído, restante 0', [c.estado().concluido, c.estado().restanteTotal], [true, 0]);
+    teste('Passagens concluídas: 3', c.passagensConcluidas(M.normalizar(exemplo)), [3]);
+    // Tempo treinado: 25 + 5 + 133,4 + 1 + 10 (até voltar) + resto até o fim (580 − 160 = 420) = 594,4 s
+    // (voltar repete trechos, então pode passar do previsto; pausas não contam)
+    teste('Tempo treinado conta o tempo rodando, sem pausas', Math.round(c.tempoTreinado()), 594400);
+
+    let agora2 = 0;
+    const c2 = new Cronometro(fases, () => agora2);
+    c2.iniciar(); agora2 += 5000; c2.pular(); c2.pular(); agora2 += 3000; c2.pausar(); agora2 += 50000;
+    teste('Pular não conta como tempo treinado (5 s + 3 s = 8 s)', c2.tempoTreinado(), 8000);
+
+    // ---------- Modelos e link ----------
+    const A = window.Armazenamento;
+    teste('Modelo Tabata: 4:00 (10 + 8×20 + 7×10)', M.mmss(M.tempoTotal(A.deModelo('tabata'))), '4:00');
+    teste('Modelo HIIT 40/20: 16:30 (10 + 2×460 + 60)', M.mmss(M.tempoTotal(A.deModelo('hiit4020'))), '16:30');
+    teste('Modelo Circuito 5 estações: 17:25 (10 + 3×285 + 2×90)', M.mmss(M.tempoTotal(A.deModelo('circuito5'))), '17:25');
+    teste('Abrir o mesmo modelo duas vezes gera ids diferentes', A.deModelo('tabata').id !== A.deModelo('tabata').id, true);
+
+    const comAcento = M.normalizar(doisBlocos);
+    comAcento.nome = 'Treino da Ana — força & cardio ção';
+    const link = A.gerarLink(comAcento);
+    const volta = A.lerLink(link.slice(link.indexOf('#')));
+    teste('Link: ida e volta mantém o treino (com acentos)', [volta.nome, volta.blocos, volta.iniciar], [comAcento.nome, comAcento.blocos, comAcento.iniciar]);
+    teste('Link: treino recebido ganha id novo', volta.id !== comAcento.id, true);
+    teste('Link: aceita JSON puro (para o app Portela Treino)',
+      A.lerLink('#t=' + encodeURIComponent(JSON.stringify({ nome: 'Do app', iniciar: 5, blocos: [{ nome: 'A', passagens: 2, descansoPassagens: 30, exercicios: [{ nome: 'Remada', execucao: 30, transicao: 10 }] }] }))).nome,
+      'Do app');
+    teste('Link estragado não quebra o app', A.lerLink('#t=@@@').erro, true);
+    teste('Sem treino no endereço: nada acontece', A.lerLink('#outra-coisa'), null);
+    teste('Texto do WhatsApp tem o link', A.textoWhatsApp(comAcento).includes(link), true);
+    teste('Colar a mensagem inteira do WhatsApp acha o treino', A.lerLink(A.textoWhatsApp(comAcento)).nome, comAcento.nome);
+
+    const falhas = res.filter(r => !r.ok).length;
+    document.getElementById('resumo').innerHTML = falhas
+      ? '<span class="falha">' + falhas + ' teste(s) falharam</span>'
+      : '<span class="ok">Todos os ' + res.length + ' testes passaram ✔</span>';
+    document.getElementById('lista').innerHTML = res.map(r =>
+      '<li class="' + (r.ok ? 'ok' : 'falha') + '">' + (r.ok ? '✔ ' : '✘ ') + r.nome +
+      (r.ok ? '' : ' — obtido: ' + JSON.stringify(r.obtido) + ', esperado: ' + JSON.stringify(r.esperado)) + '</li>').join('');
+  </script>
+</body>
+</html>
