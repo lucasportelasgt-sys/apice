@@ -50,8 +50,9 @@ A base está pronta e testada no computador. **Falta a parte que só você pode 
    - [x] projeto criado em São Paulo, 3 primeiras migrações aplicadas e `rls.sql` com 49 de 49 (04/12/2026);
    - [x] `.env` preenchido, com a chave pública conferida;
    - [x] migração `20261204000400_permissoes_service_role.sql` aplicada e `rls.sql` com 50 de 50; chave secreta conferida;
-   - [ ] configurar o login (e-mail e Google) e as URLs de redirecionamento;
-   - [ ] criar o seu usuário de instrutor (passo 7).
+   - [x] login por e-mail e URLs de redirecionamento;
+   - [ ] login com Google (passo 5);
+   - [x] usuário de instrutor criado (passo 7).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos; falta só o login com Google (passo 5).
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
 3. **GitHub** (`docs/publicar.md`): criar o repositório `apice` (público), fazer `git push`, ligar o Pages (GitHub Actions) e criar as 2 variáveis.
