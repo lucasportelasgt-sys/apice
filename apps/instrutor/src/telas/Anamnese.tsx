@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import {
   formVazio,
   formatarData,
@@ -20,6 +20,7 @@ import {
 } from '@apice/ui';
 import { FormularioAnamnese, ResumoTriagem } from '@apice/ui/anamnese';
 import {
+  gerarESalvarFicha,
   obterAluno,
   salvarAnamnese,
   salvarAvaliacaoDoForm,
@@ -87,16 +88,24 @@ function EditorAnamnese({
   }
   const auto = useAutoSalvar(form, gravar);
 
+  const navegar = useNavigate();
+
+  /** Normaliza a pressão, grava a anamnese e a avaliação. Devolve o formulário gravado. */
+  async function salvarTudo() {
+    const { form: f, aviso } = normalizarAnamnese(form);
+    if (aviso) {
+      setForm(f);
+      avisar(aviso);
+    }
+    await gravar(f);
+    const av = await salvarAvaliacaoDoForm(alunoRef.current.id, f);
+    return { f, av };
+  }
+
   async function salvar() {
     setSalvandoTudo(true);
     try {
-      const { form: f, aviso } = normalizarAnamnese(form);
-      if (aviso) {
-        setForm(f);
-        avisar(aviso);
-      }
-      await gravar(f);
-      const av = await salvarAvaliacaoDoForm(alunoRef.current.id, f);
+      const { av } = await salvarTudo();
       avisar(
         av ? `Anamnese salva, com a avaliação de ${formatarData(av.data)}.` : 'Anamnese salva.',
         'sucesso',
@@ -104,6 +113,24 @@ function EditorAnamnese({
     } catch (e) {
       avisar(mensagemDeErro(e), 'erro');
     } finally {
+      setSalvandoTudo(false);
+    }
+  }
+
+  async function gerarFicha() {
+    setSalvandoTudo(true);
+    try {
+      const { f } = await salvarTudo();
+      const { ficha, substituiu } = await gerarESalvarFicha(alunoRef.current.id, f);
+      avisar(
+        substituiu
+          ? 'Ficha gerada. Ela substituiu a gerada hoje, que não tinha treinos.'
+          : 'Ficha gerada e salva como a ficha atual.',
+        'sucesso',
+      );
+      navegar(`/fichas/${ficha.id}`);
+    } catch (e) {
+      avisar(mensagemDeErro(e), 'erro');
       setSalvandoTudo(false);
     }
   }
@@ -127,6 +154,9 @@ function EditorAnamnese({
         <div className="ap-linha-botoes">
           <Botao variante="secundario" onClick={salvar} disabled={salvandoTudo}>
             Salvar com avaliação
+          </Botao>
+          <Botao onClick={gerarFicha} disabled={salvandoTudo}>
+            Gerar ficha
           </Botao>
         </div>
       </div>

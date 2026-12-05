@@ -148,4 +148,16 @@ describe('exemplos e tipos', () => {
       Motor.sugestaoCarga({ nome: 'Supino', reps: '8–12' }, { kg: '40', reps: '9, 8, 8', rir: 2 }),
     ).toMatchObject({ tipo: 'mantem', kg: 40 });
   });
+
+  it('substitutos devolve ids de exercícios (o tipo .d.ts diz string[])', () => {
+    const { plano } = Motor.gerar(structuredClone(casos.hipertrofia));
+    const ctx = Motor.analisar(structuredClone(casos.hipertrofia));
+    const item = plano.sessoes[0].blocos.find((b) => b.itens.length)!.itens[0];
+    const ids: string[] = Motor.substitutos(item.id, ctx, 6);
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) {
+      expect(typeof id).toBe('string');
+      expect(Motor.EXI[id]).toBeDefined();
+    }
+  });
 });

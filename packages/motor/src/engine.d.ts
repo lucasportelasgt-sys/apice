@@ -424,7 +424,8 @@ export function sugestaoCarga(
   ultimo: UltimoRegistro | null | undefined,
 ): SugestaoCarga | null;
 export function permitido(exercicio: Exercicio, ctx: Contexto, relaxar?: boolean): boolean;
-export function substitutos(exId: string, ctx: Contexto, limite?: number): Exercicio[];
+/** ids dos exercícios que podem substituir `exId` com segurança. */
+export function substitutos(exId: string, ctx: Contexto, limite?: number): string[];
 export function montarItem(
   exercicio: Exercicio,
   papel: Papel,

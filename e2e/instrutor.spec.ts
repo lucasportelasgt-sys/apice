@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { conferirCelular, vigiarErros } from './ajuda';
-import { bancoDoInstrutor, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
+import { bancoDoInstrutor, ID_FICHA_A1, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
 import { entrarComo, ligarSupabaseFalso, type BancoFalso } from './supabase-falso';
 
 let banco: BancoFalso;
@@ -158,5 +158,56 @@ test('Anamnese: preenche, PAR-Q pede liberação, pressão em cmHg, salva sozinh
   const av = banco.avaliacoes.find((a) => String(a.aluno_id).endsWith('a2'));
   expect(av).toMatchObject({ peso: 82.5, pa_s: 120, pa_d: 80 });
   expect(banco.anamneses).toHaveLength(1);
+  expect(erros).toEqual([]);
+});
+
+test('Ficha: abre, troca exercício e edita séries (salva sozinha)', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await expect(page.getByRole('heading', { level: 1, name: 'Bruna Fictícia' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Semana de treino' })).toBeVisible();
+  const sessoes = page.getByRole('article');
+  expect(await sessoes.count()).toBeGreaterThan(1);
+  await conferirCelular(page);
+
+  const plano = () =>
+    banco.fichas[0].plano as {
+      sessoes: { blocos: { itens: { id: string; series: number }[] }[] }[];
+    };
+  const idAntes = plano().sessoes[0].blocos[0].itens[0].id;
+  const primeiro = sessoes.first();
+  await primeiro.getByRole('button', { name: 'Trocar' }).first().click();
+  const opcoes = page.getByRole('group', { name: /^Trocar .* por$/ }).getByRole('button');
+  await opcoes.first().click();
+  await expect.poll(() => plano().sessoes[0].blocos[0].itens[0].id).not.toBe(idAntes);
+
+  await page.getByRole('button', { name: 'Editar' }).click();
+  await expect(page.getByRole('button', { name: 'Concluir edição' })).toBeVisible();
+  await conferirCelular(page);
+  await primeiro.getByRole('spinbutton', { name: 'Séries' }).first().fill('5');
+  await expect.poll(() => plano().sessoes[0].blocos[0].itens[0].series).toBe(5);
+  await expect(page.getByText('Salvo', { exact: true })).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
+test('Gerar ficha pela anamnese; gerar de novo no mesmo dia substitui', async ({ page }) => {
+  const erros = vigiarErros(page);
+  const a2 = banco.alunos.find((a) => a.nome === 'Carlos Fictício')!;
+  await page.goto(`/instrutor/#/alunos/${a2.id}/anamnese`);
+  await expect(page.getByRole('heading', { name: 'Anamnese de Carlos Fictício' })).toBeVisible();
+  await page.getByRole('button', { name: 'Gerar ficha' }).click();
+  await expect(page.getByText('Ficha gerada e salva como a ficha atual.')).toBeVisible();
+  await expect(page).toHaveURL(/#\/fichas\//);
+  await expect(page.getByRole('heading', { level: 1, name: 'Carlos Fictício' })).toBeVisible();
+  const doA2 = () => banco.fichas.filter((f) => f.aluno_id === a2.id);
+  expect(doA2()).toHaveLength(1);
+  expect(doA2()[0].ativa).toBe(true);
+  await conferirCelular(page);
+
+  await page.goto(`/instrutor/#/alunos/${a2.id}/anamnese`);
+  await page.getByRole('button', { name: 'Gerar ficha' }).click();
+  await expect(page.getByText(/substituiu a gerada hoje/)).toBeVisible();
+  expect(doA2()).toHaveLength(1);
+  expect(banco.fichas).toHaveLength(2);
   expect(erros).toEqual([]);
 });

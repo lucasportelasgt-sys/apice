@@ -1,0 +1,351 @@
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import {
+  NOME_APP,
+  adesao,
+  formatarData,
+  hojeISO,
+  somarDias,
+  type Aluno,
+  type Ficha as TFicha,
+  type Registro,
+} from '@apice/core';
+import { EXI, analisar, montarItem, treinoDoDia, type Item, type Plano } from '@apice/motor';
+import {
+  Botao,
+  Cartao,
+  Conteudo,
+  JanelaConfirmar,
+  Mensagem,
+  TEXTO_SITUACAO,
+  mensagemDeErro,
+  useAutoSalvar,
+  useAviso,
+  useCarregar,
+} from '@apice/ui';
+import {
+  excluirFicha,
+  listarRegistrosDaFicha,
+  listarVideos,
+  obterAluno,
+  obterFicha,
+  salvarEdicaoFicha,
+  tornarAtiva,
+  type MapaVideos,
+} from '../dados';
+import {
+  Aerobio,
+  Alertas,
+  Condicionamento,
+  Corrida,
+  Diastase,
+  Extras,
+  FasesForca,
+  Mobilidade,
+  Progressao,
+  Regras,
+  Resumo,
+  Seguranca,
+  Semana,
+  Volume,
+} from '../ficha/Secoes';
+import { SessaoFicha, type AcoesItem } from '../ficha/Sessao';
+import { extrasLigados, fimDaFicha, resumoDias, type ExtrasLigados } from '../ficha/textos';
+
+export function Ficha() {
+  const { id = '' } = useParams();
+  const carga = useCarregar(async () => {
+    const ficha = await obterFicha(id);
+    const [aluno, registros, videos] = await Promise.all([
+      obterAluno(ficha.aluno_id),
+      listarRegistrosDaFicha(id),
+      listarVideos(),
+    ]);
+    return { ficha, aluno, registros, videos };
+  }, [id]);
+  return (
+    <Conteudo carga={carga}>
+      {(d) => (
+        <TelaFicha
+          key={d.ficha.id}
+          {...d}
+          aoMudarFicha={(f) => carga.setDados((x) => (x ? { ...x, ficha: f } : x))}
+        />
+      )}
+    </Conteudo>
+  );
+}
+
+function Acompanhamento({ ficha, registros }: { ficha: TFicha; registros: Registro[] }) {
+  const hoje = hojeISO();
+  const ad = adesao(ficha.plano, registros, somarDias(hoje, -1));
+  const t = treinoDoDia(ficha.plano, hoje);
+  return (
+    <Cartao titulo="Acompanhamento">
+      <p>
+        {t ? (
+          <>
+            Hoje: <b>semana {t.semana}</b>
+            {t.fase ? ' · ' + t.fase : ''} ·{' '}
+            {[
+              t.forca ? `treino ${t.forca.letra}${t.forca.volume ? ' (dia de volume)' : ''}` : '',
+              t.corrida ? `corrida ${t.corrida.titulo.toLowerCase()}` : '',
+              t.mob ? 'mobilidade' : '',
+              t.descanso ? 'descanso' : '',
+            ]
+              .filter(Boolean)
+              .join(' + ')}
+            .
+          </>
+        ) : (
+          'Fora do período do ciclo.'
+        )}
+        {ad ? (
+          <>
+            {' '}
+            Adesão até ontem: <b>{ad.pct}%</b> ({ad.feitos} de {ad.previstos} sessões).
+          </>
+        ) : null}
+      </p>
+      {registros.length ? (
+        <ul className="ap-lista-simples" aria-label="Últimos registros">
+          {registros.slice(0, 5).map((r) => (
+            <li key={r.id}>
+              <b>{formatarData(r.data)}</b> ·{' '}
+              {r.tipo === 'corrida'
+                ? 'Corrida' + (r.km ? ' ' + String(r.km).replace('.', ',') + ' km' : '')
+                : r.tipo === 'mob'
+                  ? 'Mobilidade'
+                  : `Treino ${r.letra ?? ''} · ${r.itens.length} exercício(s) anotado(s)`}
+              {r.pse != null ? ' · PSE ' + r.pse : ''}
+              {r.nota ? ' · ' + r.nota : ''}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="ap-suave">
+          Nenhum treino registrado ainda. Ao registrar, cada exercício passa a mostrar a carga da
+          última vez e a sugestão para a próxima.
+        </p>
+      )}
+    </Cartao>
+  );
+}
+
+function TelaFicha({
+  ficha,
+  aluno,
+  registros,
+  videos,
+  aoMudarFicha,
+}: {
+  ficha: TFicha;
+  aluno: Aluno;
+  registros: Registro[];
+  videos: MapaVideos;
+  aoMudarFicha: (f: TFicha) => void;
+}) {
+  const avisar = useAviso();
+  const navegar = useNavigate();
+  const [plano, setPlano] = useState<Plano>(ficha.plano);
+  const [extras, setExtras] = useState<Record<string, unknown>>(ficha.extras ?? {});
+  const [editando, setEditando] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+  const ctx = useMemo(() => {
+    try {
+      return analisar(structuredClone(ficha.anamnese));
+    } catch {
+      return null;
+    }
+  }, [ficha.anamnese]);
+  const edicao = useMemo(() => ({ plano, extras }), [plano, extras]);
+  const auto = useAutoSalvar(edicao, (v) => salvarEdicaoFicha(ficha.id, v.plano, v.extras), {
+    atraso: 800,
+  });
+  const ligados = extrasLigados(extras);
+
+  function mudarSessao(si: number, fn: (s: Plano['sessoes'][number]) => void) {
+    setPlano((p) => {
+      const n = structuredClone(p);
+      fn(n.sessoes[si]);
+      return n;
+    });
+  }
+  const acoesDe = (si: number): AcoesItem => ({
+    mudar: (bi, ii, m) => mudarSessao(si, (s) => Object.assign(s.blocos[bi].itens[ii], m)),
+    trocar: (bi, ii, novoId) =>
+      mudarSessao(si, (s) => {
+        const b = s.blocos[bi];
+        const it = b.itens[ii];
+        if (!ctx || !EXI[novoId]) return;
+        const novo: Item = montarItem(EXI[novoId], it.papel, ctx, 1, s.zona);
+        novo.series = it.series;
+        if (b.tipo === 'circuito') {
+          novo.reps = it.reps;
+          novo.pausa = it.pausa;
+          novo.esforco = it.esforco;
+        }
+        b.itens[ii] = novo;
+      }),
+    remover: (bi, ii) => {
+      if (plano.sessoes[si].blocos[bi].itens.length <= 1) {
+        avisar('Cada bloco precisa de pelo menos um exercício.', 'erro');
+        return;
+      }
+      mudarSessao(si, (s) => s.blocos[bi].itens.splice(ii, 1));
+    },
+  });
+
+  async function ativar() {
+    try {
+      await tornarAtiva(ficha);
+      aoMudarFicha({ ...ficha, ativa: true });
+      avisar('Esta agora é a ficha atual.', 'sucesso');
+    } catch (e) {
+      avisar(mensagemDeErro(e), 'erro');
+    }
+  }
+  async function excluir() {
+    try {
+      await excluirFicha(ficha.id);
+      avisar('Ficha excluída.', 'sucesso');
+      navegar(`/alunos/${aluno.id}`);
+    } catch (e) {
+      avisar(mensagemDeErro(e), 'erro');
+    }
+  }
+
+  const pl = plano;
+  return (
+    <>
+      <p>
+        <Link to={`/alunos/${aluno.id}`} className="ap-voltar">
+          ← {aluno.nome}
+        </Link>
+      </p>
+      <section className="ap-ficha-topo">
+        <div className="ap-ficha-topo__faixa">
+          <span className="ap-pequeno">{NOME_APP}</span>
+          <h1>{pl.aluno || aluno.nome}</h1>
+          <p className="ap-ficha-topo__linha">
+            {[
+              pl.objetivoNome,
+              pl.nivelNome,
+              resumoDias(pl),
+              `${pl.semanas} semanas`,
+              pl.modalidade !== 'corrida' ? pl.localNome : '',
+            ]
+              .filter(Boolean)
+              .map((t) => (
+                <span key={t}>{t}</span>
+              ))}
+          </p>
+          <p className="ap-ficha-topo__linha">
+            <span>Início {formatarData(pl.inicio)}</span>
+            <span>Fim {formatarData(fimDaFicha(pl))}</span>
+            {pl.extras?.reavaliacao ? (
+              <span>Reavaliação {formatarData(pl.extras.reavaliacao.data)}</span>
+            ) : null}
+            {pl.idade != null ? <span>{pl.idade} anos</span> : null}
+            {pl.imc ? <span>IMC {String(pl.imc).replace('.', ',')}</span> : null}
+          </p>
+        </div>
+        <div className="ap-ficha-topo__corpo">
+          {pl.perfis.length ? (
+            <p className="ap-chips">
+              {pl.perfis.map((p) => (
+                <span key={p} className="ap-chip">
+                  {p}
+                </span>
+              ))}
+            </p>
+          ) : null}
+          <p className="ap-chips">
+            {ficha.ativa ? (
+              <span className="ap-chip ap-chip--destaque">Ficha atual</span>
+            ) : (
+              <span className="ap-chip">Ficha do histórico</span>
+            )}
+            <span className="ap-chip" role="status">
+              {TEXTO_SITUACAO[auto.situacao] || 'As edições salvam sozinhas'}
+            </span>
+          </p>
+          <div className="ap-linha-botoes">
+            {!pl.bloqueado && pl.sessoes.length ? (
+              <Botao
+                variante={editando ? 'principal' : 'secundario'}
+                aria-pressed={editando}
+                onClick={() => setEditando(!editando)}
+              >
+                {editando ? 'Concluir edição' : 'Editar'}
+              </Botao>
+            ) : null}
+            {!ficha.ativa ? (
+              <Botao variante="secundario" onClick={ativar}>
+                Tornar a ficha atual
+              </Botao>
+            ) : null}
+          </div>
+        </div>
+      </section>
+      {auto.erro ? <Mensagem tipo="erro">{auto.erro}</Mensagem> : null}
+      <Alertas plano={pl} />
+      {pl.bloqueado ? (
+        <Cartao titulo="Ficha não gerada">
+          <p>
+            A triagem encontrou uma situação que impede a prescrição agora. Encaminhe o aluno
+            conforme o alerta acima e gere a ficha depois da liberação.
+          </p>
+        </Cartao>
+      ) : (
+        <>
+          <Seguranca plano={pl} />
+          <Resumo plano={pl} />
+          <Semana plano={pl} />
+          <Acompanhamento ficha={{ ...ficha, plano: pl }} registros={registros} />
+          <Corrida plano={pl} />
+          <FasesForca plano={pl} />
+          <Volume plano={pl} />
+          <Diastase plano={pl} />
+          {pl.sessoes.map((s, si) => (
+            <SessaoFicha
+              key={s.letra + si}
+              s={s}
+              editando={editando}
+              ctx={ctx}
+              videos={videos}
+              registros={registros}
+              acoes={acoesDe(si)}
+            />
+          ))}
+          <Mobilidade plano={pl} />
+          <Condicionamento plano={pl} />
+          <Aerobio plano={pl} />
+          <Progressao plano={pl} />
+        </>
+      )}
+      <Extras
+        plano={pl}
+        ligados={ligados}
+        aoMudar={(l: ExtrasLigados) => setExtras((x) => ({ ...x, extras_on: l }))}
+      />
+      <Regras plano={pl} />
+      <Botao variante="perigo" onClick={() => setExcluindo(true)}>
+        Excluir esta ficha
+      </Botao>
+      <JanelaConfirmar
+        aberta={excluindo}
+        titulo="Excluir ficha?"
+        textoConfirmar="Excluir para sempre"
+        perigo
+        aoConfirmar={excluir}
+        aoFechar={() => setExcluindo(false)}
+      >
+        <p>
+          Isto apaga a ficha de {formatarData(ficha.criada_em)} e{' '}
+          <b>todos os treinos registrados nela</b>. Não tem como desfazer.
+        </p>
+      </JanelaConfirmar>
+    </>
+  );
+}

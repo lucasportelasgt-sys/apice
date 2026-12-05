@@ -6,6 +6,7 @@ import {
   maiorCarga,
   seriesDeCarga,
   situacaoPagamento,
+  ultimaVez,
 } from '../src/acompanhamento';
 import { formDeExemplo } from '../src/anamnese';
 
@@ -73,4 +74,40 @@ describe('cargas', () => {
       ],
     });
   });
+});
+
+describe('última vez do exercício', () => {
+  const regs = [
+    {
+      data: '2027-01-04',
+      tipo: 'forca' as const,
+      itens: [{ id: 'sup', kg: 40, reps: '10, 9, 8', rir: 2 }],
+    },
+    {
+      data: '2027-01-08',
+      tipo: 'forca' as const,
+      itens: [
+        {
+          id: 'sup',
+          series: [
+            { kg: 42, reps: 10, rir: 3 },
+            { kg: 42, reps: 9, rir: 2 },
+          ],
+        },
+      ],
+    },
+    { data: '2027-01-09', tipo: 'corrida' as const, itens: [] },
+  ];
+  it('pega o registro mais recente, no formato novo (séries)', () => {
+    expect(ultimaVez(regs, 'sup')).toEqual({ data: '2027-01-08', kg: 42, reps: '10, 9', rir: 2 });
+  });
+  it('antes de uma data, e no formato importado', () => {
+    expect(ultimaVez(regs, 'sup', '2027-01-08')).toEqual({
+      data: '2027-01-04',
+      kg: 40,
+      reps: '10, 9, 8',
+      rir: 2,
+    });
+  });
+  it('exercício nunca registrado', () => expect(ultimaVez(regs, 'agacha')).toBeNull());
 });

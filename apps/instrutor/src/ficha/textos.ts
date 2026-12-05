@@ -1,0 +1,127 @@
+/**
+ * Textos e cores da ficha, iguais aos do app atual (referencia/app-atual/app.js).
+ * Usados na tela da ficha, no PDF, nas imagens e no texto do WhatsApp.
+ */
+import { somarDias } from '@apice/core';
+import {
+  treinoDoDia,
+  type Bloco,
+  type Item,
+  type Plano,
+  type SemanaCorrida,
+  type Sessao,
+  type TreinoCorrida,
+} from '@apice/motor';
+
+/** Link da Base Científica (o documento do app atual). */
+export const URL_BASE_CIENTIFICA = 'https://claude.ai/artifact/GTx4j4ZTKQMNZYBz2eyA6u';
+
+/** Cor do texto sobre uma cor de fundo (o amarelo pede texto escuro). */
+export const textoSobre = (cor: string) =>
+  String(cor).toUpperCase() === '#E0A100' ? '#121A2F' : '#FFFFFF';
+
+export const COR_BLOCO: Record<string, string | null> = {
+  aquecimento: '#E0A100',
+  forca: null,
+  circuito: null,
+  potencia: '#7A4DD8',
+  core: '#14935F',
+  equilibrio: '#7A4DD8',
+  assoalho: '#C2477E',
+  diastase: '#C2477E',
+  isometria: '#1B5FD1',
+};
+export const corBloco = (b: Bloco, s: Sessao) => COR_BLOCO[b.tipo] || s.cor;
+
+export const COR_TREINO_CORRIDA: Record<string, string> = {
+  E: '#14935F',
+  Ea: '#14935F',
+  L: '#0E9AA7',
+  T: '#E0A100',
+  I: '#D7263D',
+  R: '#7A4DD8',
+  S: '#C2477E',
+  P: '#1B5FD1',
+  X: '#5B6683',
+};
+export const COR_FASE_CORRIDA: Record<string, string> = {
+  base: '#14935F',
+  subidas: '#E0A100',
+  qualidade: '#D7263D',
+  polimento: '#1B5FD1',
+  pos: '#5B6683',
+  leve: '#14935F',
+  alternativo: '#5B6683',
+};
+export const COR_FASE_FORCA: Record<string, string> = {
+  'Adaptação anatômica': '#14935F',
+  Hipertrofia: '#1B5FD1',
+  'Força máxima': '#D7263D',
+  'Conversão em potência': '#7A4DD8',
+  Manutenção: '#5B6683',
+  Deload: '#E0A100',
+};
+
+export const ORDEM_ALERTA = ['bloqueio', 'liberacao', 'atencao', 'info'];
+
+export function fmtPausa(seg: number | string | undefined): string {
+  const s = Number(seg) || 0;
+  if (s < 60) return s + ' s';
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m + ' min' + (r ? ' ' + r + ' s' : '');
+}
+
+const virgula = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
+export const kmTxt = (x: number) => `${virgula(x)} km`;
+export const minTxt = (m: number) =>
+  m >= 60
+    ? `≈ ${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, '0')}`
+    : `≈ ${Math.round(m)} min`;
+export const totalTreino = (t: TreinoCorrida) =>
+  [t.km != null ? kmTxt(t.km) : '', t.min != null ? minTxt(t.min) : ''].filter(Boolean).join(' · ');
+export const totalSemana = (w: SemanaCorrida) =>
+  [w.totalKm != null ? kmTxt(w.totalKm) : '', w.totalMin != null ? minTxt(w.totalMin) : '']
+    .filter(Boolean)
+    .join(' · ');
+
+export function resumoDias(pl: Plano): string {
+  const c = pl.corrida;
+  if (pl.modalidade === 'corrida' && c) return `${c.dias}× corrida por semana`;
+  if (pl.modalidade === 'ambos' && c)
+    return `${pl.dias}× musculação (${pl.duracao} min) + ${c.dias}× corrida`;
+  return `${pl.dias}× por semana · ${pl.duracao} min`;
+}
+
+export const fimDaFicha = (pl: Plano) => somarDias(pl.inicio, Number(pl.semanas) * 7 - 1);
+
+export function rotacaoTxt(pl: Plano): string {
+  if (!pl.rotacao || !pl.inicio) return '';
+  const sem = (w: number) => {
+    const l: string[] = [];
+    for (let k = 0; k < 7; k++) {
+      const t = treinoDoDia(pl, somarDias(pl.inicio, (w - 1) * 7 + k));
+      if (t?.forca) l.push(t.forca.letra);
+    }
+    return l.join(' ');
+  };
+  return pl.rotacao.alterna && pl.semanas > 1
+    ? `AB repetido: semana 1 = ${sem(1)}; semana 2 = ${sem(2)}; e assim alternando.`
+    : `AB repetido: ${sem(1)} toda semana.`;
+}
+
+/** Linha de um exercício no texto (WhatsApp, imagem). */
+export function linhaItem(it: Item, i: number, b: Bloco): string {
+  return `${i + 1}. ${it.nome} — ${it.series} × ${it.reps}${it.esforco ? ' · ' + it.esforco : ''}${it.pausa && b.tipo !== 'circuito' ? ' · pausa ' + fmtPausa(it.pausa) : ''}${it.kg ? ' · ≈' + String(it.kg).replace('.', ',') + ' kg' : ''}${it.cuidado ? ' · ⚠️ ' + it.cuidado : ''}`;
+}
+
+/** Quais orientações extras entram na ficha (padrão: todas). */
+export interface ExtrasLigados {
+  habitos: boolean;
+  alerta: boolean;
+  reav: boolean;
+}
+export function extrasLigados(extras: Record<string, unknown> | undefined): ExtrasLigados {
+  const on = (extras?.extras_on ?? {}) as Partial<ExtrasLigados>;
+  return { habitos: on.habitos ?? true, alerta: on.alerta ?? true, reav: on.reav ?? true };
+}
