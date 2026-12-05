@@ -8,3 +8,4 @@ export * from './tema/contraste';
 export * from './anamnese';
 export * from './acompanhamento';
 export * from './registro';
+export * from './modelos';

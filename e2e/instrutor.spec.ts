@@ -374,3 +374,73 @@ test('Ficha: calendário em PDF e arquivo para o Google Agenda', async ({ page }
   expect(conteudo).toMatch(/\/MediaBox \[0 0 841\.8\d* 595\.2\d*\]/);
   expect(erros).toEqual([]);
 });
+
+test('Biblioteca: filtra, busca e salva o meu vídeo de um exercício', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/biblioteca');
+  await expect(page.getByRole('heading', { name: 'Referências principais' })).toBeVisible();
+  const lista = page.getByRole('list', { name: 'Exercícios da biblioteca' });
+  await expect(lista.getByRole('listitem').first()).toBeVisible();
+  const total = await lista.getByRole('listitem').count();
+  expect(total).toBeGreaterThan(50);
+  await page.getByLabel('Local').selectOption({ label: 'Só peso do corpo' });
+  await expect.poll(() => lista.getByRole('listitem').count()).toBeLessThan(total);
+  await page.getByLabel('Local').selectOption('academia');
+  await page.getByLabel('Buscar pelo nome').fill('agachamento');
+  const achados = lista.getByRole('listitem');
+  await expect(achados.first()).toBeVisible();
+  await conferirCelular(page);
+
+  const primeiro = achados.first();
+  const nome = await primeiro.getAttribute('aria-label');
+  await primeiro.getByRole('button', { name: 'Adicionar meu vídeo' }).click();
+  const dialogo = page.getByRole('dialog', { name: `Meu vídeo · ${nome}` });
+  await dialogo.getByLabel('Link do vídeo').fill('youtube.com/x');
+  await dialogo.getByRole('button', { name: 'Salvar' }).click();
+  await expect(dialogo.getByText('Use um link completo começando com https://')).toBeVisible();
+  await dialogo.getByLabel('Link do vídeo').fill('https://youtu.be/meu-agachamento');
+  await dialogo.getByRole('button', { name: 'Salvar' }).click();
+  await expect(primeiro.getByRole('link', { name: 'Meu vídeo' })).toHaveAttribute(
+    'href',
+    'https://youtu.be/meu-agachamento',
+  );
+  expect(banco.videos_exercicios).toEqual([
+    expect.objectContaining({ url: 'https://youtu.be/meu-agachamento' }),
+  ]);
+  expect(erros).toEqual([]);
+});
+
+test('Modelos: salvar a ficha como modelo, usar numa ficha e excluir', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await page.getByRole('button', { name: 'Salvar como modelo' }).click();
+  const salvar = page.getByRole('dialog', { name: 'Salvar como modelo' });
+  await salvar.getByLabel('Nome do modelo').fill('Modelo de teste');
+  await conferirCelular(page);
+  await salvar.getByRole('button', { name: 'Salvar modelo' }).click();
+  await expect.poll(() => banco.modelos.length).toBe(1);
+  expect(banco.modelos[0]).toMatchObject({ nome: 'Modelo de teste' });
+
+  await page.getByRole('button', { name: 'Usar modelo' }).click();
+  const usar = page.getByRole('dialog', { name: 'Usar modelo' });
+  await usar.getByRole('button', { name: 'Usar' }).click();
+  const feito = page.getByRole('dialog', { name: 'Modelo aplicado' });
+  await expect(feito.getByText(/são compatíveis com a anamnese/)).toBeVisible();
+  await feito.getByRole('button', { name: 'Fechar' }).last().click();
+  await expect
+    .poll(() => JSON.stringify((banco.fichas[0].plano as { regras: { texto: string }[] }).regras))
+    .toContain('Treinos do modelo \\"Modelo de teste\\"');
+
+  await page.goto('/instrutor/#/modelos');
+  const lista = page.getByRole('list', { name: 'Modelos salvos' });
+  await expect(lista.getByText('Modelo de teste')).toBeVisible();
+  await conferirCelular(page);
+  await lista.getByRole('button', { name: 'Excluir' }).click();
+  await page
+    .getByRole('dialog', { name: 'Excluir modelo?' })
+    .getByRole('button', { name: 'Excluir' })
+    .click();
+  await expect(page.getByText('Nenhum modelo ainda.')).toBeVisible();
+  expect(banco.modelos).toEqual([]);
+  expect(erros).toEqual([]);
+});

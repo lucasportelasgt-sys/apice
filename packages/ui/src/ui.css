@@ -1290,3 +1290,39 @@ a.ap-botao {
   gap: 8px;
   margin-top: 8px;
 }
+
+/* Biblioteca */
+.ap-refs {
+  border-top: 1px solid var(--cor-borda);
+  padding: 4px 0;
+}
+.ap-refs summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ap-nivel {
+  display: inline-block;
+  min-width: 1.5em;
+  text-align: center;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 0 4px;
+  color: #fff;
+}
+.ap-nivel--A {
+  background: #14935f;
+}
+.ap-nivel--B {
+  background: #1b5fd1;
+}
+.ap-nivel--C {
+  background: #8a6a00;
+}
+.ap-lib li > div {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}

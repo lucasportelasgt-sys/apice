@@ -54,6 +54,7 @@ import {
 import { SessaoFicha, type AcoesItem } from '../ficha/Sessao';
 import { JanelaRegistro } from '../componentes/JanelaRegistro';
 import { JanelaResumo } from '../componentes/JanelaResumo';
+import { JanelaSalvarModelo, JanelaUsarModelo } from '../componentes/JanelasModelo';
 import {
   JanelaCalendario,
   JanelaImagens,
@@ -177,7 +178,15 @@ function TelaFicha({
   const [excluindo, setExcluindo] = useState(false);
   const [registros, setRegistros] = useState(registrosIniciais);
   const [janela, setJanela] = useState<
-    'registro' | 'resumo' | 'pdf' | 'texto' | 'imagens' | 'calendario' | null
+    | 'registro'
+    | 'resumo'
+    | 'pdf'
+    | 'texto'
+    | 'imagens'
+    | 'calendario'
+    | 'salvar-modelo'
+    | 'usar-modelo'
+    | null
   >(null);
   const ctx = useMemo(() => {
     try {
@@ -308,6 +317,18 @@ function TelaFicha({
                 {editando ? 'Concluir edição' : 'Editar'}
               </Botao>
             ) : null}
+            {!pl.bloqueado && pl.sessoes.length ? (
+              <>
+                <Botao variante="secundario" onClick={() => setJanela('salvar-modelo')}>
+                  Salvar como modelo
+                </Botao>
+                {ctx ? (
+                  <Botao variante="secundario" onClick={() => setJanela('usar-modelo')}>
+                    Usar modelo
+                  </Botao>
+                ) : null}
+              </>
+            ) : null}
             {!ficha.ativa ? (
               <Botao variante="secundario" onClick={ativar}>
                 Tornar a ficha atual
@@ -417,6 +438,20 @@ function TelaFicha({
           extrasOn={ligados}
           videos={videos}
           telefone={String(ficha.anamnese?.telefone || '') || aluno.telefone}
+          aoFechar={() => setJanela(null)}
+        />
+      ) : null}
+      {janela === 'salvar-modelo' ? (
+        <JanelaSalvarModelo plano={pl} aoFechar={() => setJanela(null)} />
+      ) : null}
+      {janela === 'usar-modelo' && ctx ? (
+        <JanelaUsarModelo
+          plano={pl}
+          ctx={ctx}
+          aoAplicar={(novo) => {
+            setEditando(false);
+            setPlano(novo);
+          }}
           aoFechar={() => setJanela(null)}
         />
       ) : null}
