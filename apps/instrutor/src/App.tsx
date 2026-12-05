@@ -14,6 +14,7 @@ import { Estrutura } from './Estrutura';
 import { Hoje } from './telas/Hoje';
 import { Alunos } from './telas/Alunos';
 import { Aluno } from './telas/Aluno';
+import { Anamnese } from './telas/Anamnese';
 import { EmConstrucao } from './telas/EmConstrucao';
 import { Biblioteca } from './telas/Biblioteca';
 import { Modelos } from './telas/Modelos';
@@ -55,10 +56,7 @@ export function App() {
           <Route index element={<Hoje />} />
           <Route path="alunos" element={<Alunos />} />
           <Route path="alunos/:id" element={<Aluno />} />
-          <Route
-            path="alunos/:id/anamnese"
-            element={<EmConstrucao etapa="1.5" titulo="Anamnese" />}
-          />
+          <Route path="alunos/:id/anamnese" element={<Anamnese />} />
           <Route path="fichas/:id" element={<EmConstrucao etapa="1.6" titulo="Ficha" />} />
           <Route path="biblioteca" element={<Biblioteca />} />
           <Route path="modelos" element={<Modelos />} />

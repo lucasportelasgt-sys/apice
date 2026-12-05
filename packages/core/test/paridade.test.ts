@@ -39,6 +39,15 @@ function motorDoAppAtual(): typeof Motor {
 }
 const AppAtual = motorDoAppAtual();
 
+/** Troca textos numéricos ("82.5") por números (82.5), como o formulário novo guarda. */
+function paraNumeros(o: unknown): unknown {
+  if (Array.isArray(o)) return o.map(paraNumeros);
+  if (o && typeof o === 'object')
+    return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, paraNumeros(v)]));
+  if (typeof o === 'string' && /^-?\d+([.,]\d+)?$/.test(o)) return parseFloat(o.replace(',', '.'));
+  return o;
+}
+
 const semHora = (p: Plano) => JSON.parse(JSON.stringify({ ...p, geradoEm: '' }));
 
 function conferir(a: FormAnamnese) {
@@ -135,6 +144,14 @@ describe.skipIf(!arquivoBackup)('Paridade com o backup real (dados/, fora do Git
     // Sem o nome no título do teste: nada do backup aparece na saída.
     it(`anamnese do aluno ${i + 1}`, () => {
       if (a.anamnese) conferir(a.anamnese);
+    });
+    // O formulário novo guarda números (82.5); o app atual guardava texto ("82.5").
+    it(`anamnese do aluno ${i + 1} com números no lugar de texto dá o mesmo plano`, () => {
+      if (!a.anamnese) return;
+      const comNumeros = paraNumeros(a.anamnese) as FormAnamnese;
+      expect(semHora(Motor.gerar(comNumeros).plano)).toEqual(
+        semHora(Motor.gerar(structuredClone(a.anamnese)).plano),
+      );
     });
   });
   fichas.forEach((f, i) => {

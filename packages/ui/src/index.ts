@@ -4,5 +4,6 @@ export * from './janela';
 export * from './carregar';
 export * from './navegacao';
 export * from './grafico';
+export * from './autosalvar';
 export * from './sessao';
 export * from './TelaLogin';

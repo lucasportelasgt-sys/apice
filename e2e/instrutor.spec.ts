@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { conferirCelular, vigiarErros } from './ajuda';
 import { bancoDoInstrutor, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
-import { entrarComo, ligarSupabaseFalso } from './supabase-falso';
+import { entrarComo, ligarSupabaseFalso, type BancoFalso } from './supabase-falso';
 
+let banco: BancoFalso;
 test.beforeEach(async ({ page }) => {
   await entrarComo(page, INSTRUTOR);
-  await ligarSupabaseFalso(page, bancoDoInstrutor(), RPCS_INSTRUTOR);
+  banco = await ligarSupabaseFalso(page, bancoDoInstrutor(), RPCS_INSTRUTOR);
 });
 
 test('Instrutor logado navega pelas abas', async ({ page }) => {
@@ -99,5 +100,63 @@ test('Aluno: gráficos e financeiro manual (configurar, pagar, histórico)', asy
   await pag.getByRole('button', { name: 'Registrar' }).click();
   await expect(page.getByText(/Pago em \d{2}\/\d{4}/)).toBeVisible();
   await expect(page.getByRole('list', { name: 'Pagamentos' }).getByRole('listitem')).toHaveCount(1);
+  expect(erros).toEqual([]);
+});
+
+test('Anamnese: preenche, PAR-Q pede liberação, pressão em cmHg, salva sozinha e com avaliação', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/alunos/00000000-0000-4000-8000-0000000000a2');
+  await page.getByRole('button', { name: 'Anamnese e nova ficha' }).click();
+  await expect(page.getByRole('heading', { name: 'Anamnese de Carlos Fictício' })).toBeVisible();
+  await expect(page.getByLabel('Nome completo')).toHaveValue('Carlos Fictício');
+
+  await page.getByLabel('Peso (kg)').fill('82,5');
+  await expect(page.getByLabel('Peso (kg)')).toHaveValue('82,5');
+  await page.getByLabel('Pressão sistólica (mmHg)').fill('12');
+  await page.getByLabel('Pressão diastólica (mmHg)').fill('8');
+  await expect(page.getByText('Parece cmHg: entendi 120 mmHg.')).toBeVisible();
+
+  // PAR-Q com "sim" mostra o aviso de liberação médica
+  await page.getByRole('radiogroup', { name: /^1\./ }).getByRole('radio', { name: 'Sim' }).check();
+  await expect(page.getByRole('alert')).toContainText('liberação médica');
+  await page.getByLabel('Apresentou liberação médica para exercício').check();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+
+  // Sexo feminino mostra a seção de gestação
+  await expect(page.getByText('Gestação, pós-parto e diástase')).toHaveCount(0);
+  await page
+    .getByRole('radiogroup', { name: 'Sexo biológico' })
+    .getByRole('radio', { name: 'Feminino' })
+    .check();
+  await expect(page.getByText('Gestação, pós-parto e diástase')).toBeVisible();
+
+  // Dor no joelho com intensidade
+  await page.getByText('Dores e lesões').click();
+  await page.getByLabel('Joelho', { exact: true }).check();
+  await expect(page.getByLabel(/Intensidade de joelho/)).toBeVisible();
+
+  // Corrida mostra os campos de corrida
+  await page
+    .getByRole('radiogroup', { name: 'O que periodizar' })
+    .getByRole('radio', { name: 'Musculação + corrida' })
+    .check();
+  await expect(page.getByLabel('Dias de corrida por semana')).toBeVisible();
+  await conferirCelular(page);
+
+  await expect(page.getByRole('status').filter({ hasText: 'Salvo' })).toBeVisible({
+    timeout: 5000,
+  });
+  expect(banco.anamneses).toHaveLength(1);
+  expect(banco.anamneses[0]).toMatchObject({ preenchida_por: 'instrutor', status: 'revisada' });
+  expect((banco.anamneses[0].dados as Record<string, unknown>).peso).toBe(82.5);
+  expect(banco.alunos.find((a) => a.nome === 'Carlos Fictício')?.sexo).toBe('F');
+
+  await page.getByRole('button', { name: 'Salvar com avaliação' }).click();
+  await expect(page.getByText(/Anamnese salva, com a avaliação/)).toBeVisible();
+  const av = banco.avaliacoes.find((a) => String(a.aluno_id).endsWith('a2'));
+  expect(av).toMatchObject({ peso: 82.5, pa_s: 120, pa_d: 80 });
+  expect(banco.anamneses).toHaveLength(1);
   expect(erros).toEqual([]);
 });
