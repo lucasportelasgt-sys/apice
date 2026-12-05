@@ -534,3 +534,39 @@ a.ap-botao {
   color: var(--cor-perigo);
   font-weight: 700;
 }
+
+/* ---------- Gráficos ---------- */
+.ap-graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--espaco-m);
+  margin-bottom: var(--espaco-l);
+}
+.ap-grafico {
+  margin: 0;
+  padding: var(--espaco-s);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-s);
+}
+.ap-grafico figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-s);
+  font-size: var(--tamanho-pequeno);
+}
+.ap-grafico svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ap-grafico__eixo {
+  font-size: 10px;
+  fill: var(--cor-texto-suave);
+}
+.ap-chip--sucesso {
+  background: var(--cor-sucesso);
+  color: var(--cor-fundo);
+}
+.ap-chips:empty {
+  display: none;
+}

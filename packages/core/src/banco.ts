@@ -17,10 +17,14 @@ export interface Instrutor {
 }
 
 export interface Financeiro {
-  plano?: string;
-  valor?: number;
-  dia_vencimento?: number;
+  /** pagante, familia, proprio ou cortesia (só o pagante tem vencimento). */
+  tipo?: TipoFinanceiro | null;
+  plano?: string | null;
+  valor?: number | null;
+  dia_vencimento?: number | null;
 }
+
+export type TipoFinanceiro = 'pagante' | 'familia' | 'proprio' | 'cortesia';
 
 export interface Aluno {
   id: string;

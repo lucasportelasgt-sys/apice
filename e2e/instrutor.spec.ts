@@ -76,3 +76,28 @@ test('Alunos: cadastra, edita e exclui (com confirmação)', async ({ page }) =>
   await expect(page.getByText('Eva Nova Silva')).toHaveCount(0);
   expect(erros).toEqual([]);
 });
+
+test('Aluno: gráficos e financeiro manual (configurar, pagar, histórico)', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/alunos/00000000-0000-4000-8000-0000000000a1');
+  await expect(page.getByRole('img', { name: /Peso: de 70 para 68,5 kg/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Flexões: de 12 para 16/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Configurar financeiro' }).click();
+  const fin = page.getByRole('dialog', { name: 'Financeiro' });
+  await fin.getByLabel('Valor (R$)').fill('180,00');
+  await fin.getByLabel('Dia do vencimento').fill('10');
+  await conferirCelular(page);
+  await fin.getByRole('button', { name: 'Salvar' }).click();
+  await expect(
+    page.getByText(/Aluno pagante · Mensal · R\$\s?180,00 · vence dia 10/),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Registrar pagamento' }).click();
+  const pag = page.getByRole('dialog', { name: 'Registrar pagamento' });
+  await expect(pag.getByLabel('Valor recebido (R$)')).toHaveValue('180');
+  await pag.getByRole('button', { name: 'Registrar' }).click();
+  await expect(page.getByText(/Pago em \d{2}\/\d{4}/)).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Pagamentos' }).getByRole('listitem')).toHaveCount(1);
+  expect(erros).toEqual([]);
+});

@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { formatarData, type Aluno, type Ficha } from '@apice/core';
 import { OBJETIVOS, type Objetivo } from '@apice/motor';
 import { Botao, Conteudo, useCarregar } from '@apice/ui';
-import { listarAlunos, listarFichasAtivas } from '../dados';
+import { listarAlunos, listarFichasAtivas, listarPagamentos } from '../dados';
+import { EtiquetaPagamento } from '../componentes/Financeiro';
 import { Avatar } from '../componentes/Avatar';
 import { FormAluno } from '../componentes/FormAluno';
 import { idadeDe } from '../util';
@@ -27,8 +28,12 @@ export function Alunos() {
   const [busca, setBusca] = useState('');
   const [novo, setNovo] = useState(false);
   const carga = useCarregar(async () => {
-    const [alunos, fichas] = await Promise.all([listarAlunos(), listarFichasAtivas()]);
-    return { alunos, fichas: new Map(fichas.map((f) => [f.aluno_id, f])) };
+    const [alunos, fichas, pagamentos] = await Promise.all([
+      listarAlunos(),
+      listarFichasAtivas(),
+      listarPagamentos(),
+    ]);
+    return { alunos, fichas: new Map(fichas.map((f) => [f.aluno_id, f])), pagamentos };
   }, []);
 
   const filtrados = useMemo(() => {
@@ -46,7 +51,7 @@ export function Alunos() {
         <Botao onClick={() => setNovo(true)}>+ Novo aluno</Botao>
       </div>
       <Conteudo carga={carga}>
-        {({ alunos, fichas }) => (
+        {({ alunos, fichas, pagamentos }) => (
           <>
             <p className="ap-suave">{alunos.length} aluno(s) cadastrado(s)</p>
             <div className="ap-campo">
@@ -87,15 +92,17 @@ export function Alunos() {
                               .filter(Boolean)
                               .join(' · ')}
                           </span>
-                          {a.perfis.length ? (
-                            <span className="ap-chips">
-                              {a.perfis.slice(0, 4).map((p) => (
-                                <span key={p} className="ap-chip">
-                                  {p}
-                                </span>
-                              ))}
-                            </span>
-                          ) : null}
+                          <span className="ap-chips">
+                            {a.perfis.slice(0, 4).map((p) => (
+                              <span key={p} className="ap-chip">
+                                {p}
+                              </span>
+                            ))}
+                            <EtiquetaPagamento
+                              aluno={a}
+                              pagamentos={pagamentos.filter((p) => p.aluno_id === a.id)}
+                            />
+                          </span>
                         </span>
                       </Link>
                       {f ? (

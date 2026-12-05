@@ -6,3 +6,4 @@ export * from './offline';
 export * from './tema/tokens';
 export * from './tema/contraste';
 export * from './anamnese';
+export * from './acompanhamento';
