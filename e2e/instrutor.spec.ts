@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { conferirCelular, vigiarErros } from './ajuda';
-import { bancoDoInstrutor, ID_FICHA_A1, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
+import { bancoDoInstrutor, ID_A1, ID_FICHA_A1, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
 import { entrarComo, ligarSupabaseFalso, type BancoFalso } from './supabase-falso';
 
 let banco: BancoFalso;
@@ -442,5 +442,50 @@ test('Modelos: salvar a ficha como modelo, usar numa ficha e excluir', async ({ 
     .click();
   await expect(page.getByText('Nenhum modelo ainda.')).toBeVisible();
   expect(banco.modelos).toEqual([]);
+  expect(erros).toEqual([]);
+});
+
+test('Perfil: exportar backup com todas as tabelas (em partes de 1000 linhas)', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  // 1001 registros fictícios: o backup precisa buscar em duas partes
+  for (let i = 0; i < 1001; i++)
+    banco.registros.push({
+      id: `r${i}`,
+      ficha_id: ID_FICHA_A1,
+      aluno_id: ID_A1,
+      data: '2026-12-01',
+      tipo: 'forca',
+      letra: String(i),
+      itens: [],
+    });
+  await page.goto('/instrutor/#/perfil');
+  await expect(page.getByRole('heading', { name: 'Backup dos seus dados' })).toBeVisible();
+  await expect(page.getByText(/Versão do app: \w+ · /)).toBeVisible();
+  await conferirCelular(page);
+  const baixado = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar backup' }).click();
+  const arquivo = await baixado;
+  expect(arquivo.suggestedFilename()).toMatch(/^backup-apice-\d{4}-\d\d-\d\d\.json$/);
+  const fs = await import('node:fs/promises');
+  const b = JSON.parse(await fs.readFile(await arquivo.path(), 'utf8'));
+  expect(b).toMatchObject({ app: 'Ápice Instrutor', formato: 1 });
+  expect(b.tabelas.alunos).toHaveLength(3);
+  expect(b.tabelas.fichas).toHaveLength(1);
+  expect(b.tabelas.avaliacoes).toHaveLength(2);
+  expect(b.tabelas.registros).toHaveLength(1001);
+  expect(Object.keys(b.tabelas)).toEqual(
+    expect.arrayContaining([
+      'instrutores',
+      'anamneses',
+      'pagamentos',
+      'modelos',
+      'videos_exercicios',
+    ]),
+  );
+  await expect(
+    page.getByText(/Backup com 3 aluno\(s\), 1 ficha\(s\) e 1001 registro\(s\)/),
+  ).toBeVisible();
   expect(erros).toEqual([]);
 });

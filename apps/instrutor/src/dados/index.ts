@@ -7,3 +7,4 @@ export * from './anamneses';
 export * from './fichas';
 export * from './videos';
 export * from './modelos';
+export * from './backup';

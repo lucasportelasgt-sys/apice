@@ -39,6 +39,7 @@ export function bancoDoInstrutor(): BancoFalso {
     alertas: [],
     comentarios: [],
     convites: [],
+    consentimentos: [],
     modelos: [],
     videos_exercicios: [],
   };
