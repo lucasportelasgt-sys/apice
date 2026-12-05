@@ -13,9 +13,11 @@ import {
 import {
   excluirAluno,
   listarAvaliacoes,
+  listarConvites,
   listarFichasDoAluno,
   listarPagamentos,
   listarRegistrosDoAluno,
+  meuPerfilInstrutor,
   obterAluno,
 } from '../dados';
 import { Financeiro } from '../componentes/Financeiro';
@@ -23,6 +25,8 @@ import { Graficos } from '../componentes/Graficos';
 import { Avatar } from '../componentes/Avatar';
 import { FormAluno } from '../componentes/FormAluno';
 import { PaginaDoAluno } from '../componentes/PaginaDoAluno';
+import { ConviteDoAluno } from '../componentes/ConviteDoAluno';
+import { identidadeDoPerfil } from '../exportar/identidade';
 import { TabelaEvolucao } from '../componentes/TabelaEvolucao';
 import { objetivoDaFicha } from './Alunos';
 import { idadeDe } from '../util';
@@ -35,14 +39,17 @@ export function Aluno() {
   const [editando, setEditando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const carga = useCarregar(async () => {
-    const [aluno, fichas, avaliacoes, pagamentos, registros] = await Promise.all([
+    const [aluno, fichas, avaliacoes, pagamentos, registros, convites, perfil] = await Promise.all([
       obterAluno(id),
       listarFichasDoAluno(id),
       listarAvaliacoes(id),
       listarPagamentos(id),
       listarRegistrosDoAluno(id),
+      listarConvites(id),
+      meuPerfilInstrutor(),
     ]);
-    return { aluno, fichas, avaliacoes, pagamentos, registros };
+    const marca = identidadeDoPerfil(perfil).marca;
+    return { aluno, fichas, avaliacoes, pagamentos, registros, convites, marca };
   }, [id]);
 
   async function excluir() {
@@ -57,7 +64,7 @@ export function Aluno() {
 
   return (
     <Conteudo carga={carga}>
-      {({ aluno, fichas, avaliacoes, pagamentos, registros }) => {
+      {({ aluno, fichas, avaliacoes, pagamentos, registros, convites, marca }) => {
         const atual = fichas.find((f) => f.ativa);
         const idade = idadeDe(aluno.nascimento);
         return (
@@ -139,6 +146,15 @@ export function Aluno() {
                 pagamentos={pagamentos}
                 aoMudarAluno={(al) => carga.setDados((d) => (d ? { ...d, aluno: al } : d))}
                 aoMudarPagamentos={(p) => carga.setDados((d) => (d ? { ...d, pagamentos: p } : d))}
+              />
+            </Cartao>
+
+            <Cartao titulo="App do aluno (convite)">
+              <ConviteDoAluno
+                aluno={aluno}
+                convites={convites}
+                marca={marca}
+                aoMudar={(c) => carga.setDados((d) => (d ? { ...d, convites: c } : d))}
               />
             </Cartao>
 

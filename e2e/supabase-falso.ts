@@ -144,7 +144,39 @@ function mesmaChave(a: Linha, b: Linha, cols: string[]) {
   return cols.every((c) => String(a[c]) === String(b[c]));
 }
 
-export function criarResponder(banco: BancoFalso, rpcs: Record<string, FuncaoRpc> = {}) {
+/** Como o login falso responde a "criar conta" e "entrar com e-mail e senha". */
+export interface AuthFalso {
+  /** Conta que o Supabase falso cria ou deixa entrar. */
+  usuario?: { id: string; email: string };
+  /** true = imita o "Confirm email" ligado: criar conta não entra na hora. */
+  confirmarEmail?: boolean;
+}
+
+export function sessaoFalsa(usuario: { id: string; email: string }) {
+  return {
+    access_token: 'token-falso',
+    refresh_token: 'refresh-falso',
+    token_type: 'bearer',
+    expires_in: 3600 * 24,
+    expires_at: Math.floor(Date.now() / 1000) + 3600 * 24,
+    user: {
+      id: usuario.id,
+      email: usuario.email,
+      aud: 'authenticated',
+      role: 'authenticated',
+      app_metadata: {},
+      user_metadata: {},
+      identities: [{ id: usuario.id, provider: 'email' }],
+      created_at: new Date().toISOString(),
+    },
+  };
+}
+
+export function criarResponder(
+  banco: BancoFalso,
+  rpcs: Record<string, FuncaoRpc> = {},
+  auth: AuthFalso = {},
+) {
   return async (route: Route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -167,6 +199,14 @@ export function criarResponder(banco: BancoFalso, rpcs: Record<string, FuncaoRpc
         },
       });
 
+    if (caminho === '/auth/v1/signup' && auth.usuario) {
+      banco['auth.signup'] = [
+        { email: req.postDataJSON()?.email, redirect_to: url.searchParams.get('redirect_to') },
+      ];
+      if (auth.confirmarEmail) return json(sessaoFalsa(auth.usuario).user);
+      return json(sessaoFalsa(auth.usuario));
+    }
+    if (caminho === '/auth/v1/token' && auth.usuario) return json(sessaoFalsa(auth.usuario));
     if (caminho.startsWith('/auth/v1/')) return json({});
 
     if (caminho.startsWith('/rest/v1/rpc/')) {
@@ -271,8 +311,9 @@ export async function ligarSupabaseFalso(
   page: Page,
   banco: BancoFalso,
   rpcs: Record<string, FuncaoRpc> = {},
+  auth: AuthFalso = {},
 ): Promise<BancoFalso> {
-  await page.route(`${URL_FALSA}/**`, criarResponder(banco, rpcs));
+  await page.route(`${URL_FALSA}/**`, criarResponder(banco, rpcs, auth));
   return banco;
 }
 

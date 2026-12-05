@@ -542,3 +542,43 @@ test('Perfil: dados da marca, CREF e logo (entram no PDF e no texto)', async ({ 
   expect(banco.instrutores[0].logo_url).toBeNull();
   expect(erros).toEqual([]);
 });
+
+test('Aluno: gerar convite para o app do aluno, mandar pelo WhatsApp e gerar outro', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/alunos/00000000-0000-4000-8000-0000000000a2');
+  const cartao = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'App do aluno (convite)' }),
+  });
+  await cartao.getByRole('button', { name: 'Gerar convite' }).click();
+  await expect(page.getByText('Convite gerado.', { exact: false })).toBeVisible();
+  expect(banco.convites).toHaveLength(1);
+  const token = String(banco.convites[0].token);
+  await expect(cartao.getByLabel('Link do convite')).toHaveText(
+    new RegExp('/aluno/#/convite/' + token + '$'),
+  );
+  const zap = cartao.getByRole('link', { name: 'Enviar convite pelo WhatsApp' });
+  await expect(zap).toHaveAttribute('href', /^https:\/\/wa\.me\/5511988887777\?text=/);
+  expect(decodeURIComponent((await zap.getAttribute('href')) ?? '')).toContain(
+    '#/convite/' + token,
+  );
+  await conferirCelular(page);
+
+  // Gerar outro link encerra o anterior
+  await cartao.getByRole('button', { name: 'Gerar novo link' }).click();
+  await expect.poll(() => banco.convites.length).toBe(2);
+  const antigo = banco.convites.find((c) => c.token === token)!;
+  expect(new Date(String(antigo.expira_em)).getTime()).toBeLessThanOrEqual(Date.now());
+  await cartao.getByText(/Convites anteriores \(2\)/).click();
+  await expect(cartao.getByRole('list', { name: 'Convites do aluno' })).toContainText('expirado');
+  await expect(cartao.getByRole('list', { name: 'Convites do aluno' })).toContainText(
+    'enviado, esperando o aluno',
+  );
+
+  // Depois que o aluno aceita, o cartão mostra a conta ligada
+  banco.alunos.find((a) => a.id.toString().endsWith('a2'))!.user_id = 'conta-do-aluno';
+  await page.reload();
+  await expect(cartao.getByText('conta ligada')).toBeVisible();
+  expect(erros).toEqual([]);
+});

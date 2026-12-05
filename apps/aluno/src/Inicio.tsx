@@ -3,7 +3,7 @@ import { formatarDataLonga, hojeISO, NOMES_APPS, sair, supabase } from '@apice/c
 import { Botao, Carregando, Cartao, Mensagem, Pagina, useSessao } from '@apice/ui';
 
 /** Tela mínima da Fase 0. O treino do dia, o registro e o timer chegam na Fase 2. */
-export function Inicio() {
+export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
   const { sessao } = useSessao();
   const [nome, setNome] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -41,6 +41,11 @@ export function Inicio() {
         <>
           <h1 className="ap-titulo">Olá, {nome.split(' ')[0]}</h1>
           <p className="ap-suave">{formatarDataLonga(hojeISO())}</p>
+          {boasVindas ? (
+            <Mensagem tipo="sucesso">
+              Convite aceito! A sua conta está ligada ao seu professor.
+            </Mensagem>
+          ) : null}
           <Cartao titulo="Seu treino">
             <p className="ap-suave">Em breve, o seu treino do dia aparece aqui.</p>
           </Cartao>

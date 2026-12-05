@@ -59,6 +59,23 @@ export async function entrarComEmail(email: string, senha: string) {
   return data.session;
 }
 
+/**
+ * Cria a conta com e-mail e senha. Com "Confirm email" ligado no Supabase, não entra na hora:
+ * devolve precisaConfirmar = true e o link do e-mail volta para `voltarPara`.
+ */
+export async function criarConta(email: string, senha: string, voltarPara: string) {
+  const { data, error } = await supabase().auth.signUp({
+    email,
+    password: senha,
+    options: { emailRedirectTo: voltarPara },
+  });
+  if (error) throw traduzirErroLogin(error.message);
+  // E-mail já cadastrado: o Supabase responde sem erro, mas com a lista de identidades vazia.
+  if (!data.session && data.user && data.user.identities?.length === 0)
+    throw new Error('Já existe uma conta com este e-mail. Toque em "Já tenho conta" e entre.');
+  return { sessao: data.session, precisaConfirmar: !data.session };
+}
+
 /** Abre o login do Google e volta para `voltarPara` (a página atual do app). */
 export async function entrarComGoogle(voltarPara: string) {
   const { error } = await supabase().auth.signInWithOAuth({
@@ -82,6 +99,12 @@ export function aoMudarSessao(fn: (sessao: Session | null) => void): () => void 
 export function traduzirErroLogin(msg: string): Error {
   const m = msg.toLowerCase();
   if (m.includes('invalid login credentials')) return new Error('E-mail ou senha incorretos.');
+  if (m.includes('already registered') || m.includes('already been registered'))
+    return new Error('Já existe uma conta com este e-mail. Toque em "Já tenho conta" e entre.');
+  if (m.includes('password should be') || m.includes('weak password'))
+    return new Error('A senha precisa ter pelo menos 8 letras ou números.');
+  if (m.includes('invalid') && m.includes('email'))
+    return new Error('Confira o e-mail: parece que está escrito errado.');
   if (m.includes('email not confirmed'))
     return new Error('Confirme o seu e-mail antes de entrar (veja a sua caixa de entrada).');
   if (m.includes('rate limit') || m.includes('too many'))

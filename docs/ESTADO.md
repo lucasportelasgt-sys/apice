@@ -24,7 +24,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 - [x] **1.11 Biblioteca e modelos**: a aba Biblioteca tem o link da Base Científica, as 37 referências principais por tema (nível A, B ou C) e os 160 exercícios com filtro por local, padrão de movimento e busca pelo nome, dica de execução e o botão "Adicionar meu vídeo" (link https, salvo em `videos_exercicios`), que entra no PDF, no calendário e no texto do WhatsApp. Na ficha, "Salvar como modelo" guarda os treinos de força, a semana e a rotação; "Usar modelo" aplica um modelo na ficha de outro aluno, confere cada exercício com a anamnese dele (`permitido`) e troca o que não for seguro pelo primeiro substituto seguro (ou remove, se não houver), mostrando a lista de trocas. Aquecimento, alertas, corrida e progressão continuam os do aluno. A aba Modelos lista e exclui os modelos. A lógica fica em `packages/core/src/modelos.ts`, com testes (em todos os exemplos só ficam exercícios seguros).
 - [x] **1.12 Backup**: no Perfil, "Exportar backup" baixa `backup-apice-AAAA-MM-DD.json` com **todas** as tabelas da sua conta (perfil, alunos, convites, termos aceitos, anamneses, avaliações, fichas, registros, comentários, alertas, pagamentos, modelos e vídeos), buscadas em partes de 1000 linhas para não perder nada. A tela avisa que o arquivo tem dados de saúde (LGPD). O formato é novo (`tabelas.<nome>`), diferente do backup do app atual; a importação (`npm run importar`) continua lendo o formato antigo. O Perfil também mostra a versão do app publicada. Teste de tela com 1001 registros.
 - [x] **1.13 Perfil do instrutor e logo**: no Perfil, nome, marca, WhatsApp e CREF (opcional), com prévia de como sai nos PDFs; envio do logo (PNG, JPG ou WEBP, reduzido no celular para até 512 px) para o Storage, em `logos/<seu id>/logo.png`, com trocar e remover. O logo entra no cabeçalho do PDF da ficha e do calendário; a assinatura (nome, CREF e WhatsApp) entra no rodapé dos PDFs e no fim do texto do WhatsApp. Migração nova `20261205000100_logos.sql` (bucket público `logos`, até 512 KB, cada instrutor só grava, troca e apaga na própria pasta) com 13 verificações no Postgres local (`supabase/testes/storage.sql`, só local). **Só funciona no app publicado depois que você aplicar a migração.**
-- [ ] 1.14 Convite do aluno
+- [x] **1.14 Convite do aluno**: na tela do aluno, cartão "App do aluno (convite)": "Gerar convite" cria um link de 7 dias para o Ápice Aluno, com mensagem pronta para o WhatsApp (ou copiar); "Gerar novo link" encerra o anterior; mostra a situação (enviado, expirado, aceito) e "conta ligada" depois do aceite. No Ápice Aluno, `#/convite/<código>` mostra "Você recebeu um convite": criar conta (e-mail e senha, mínimo 8), "Já tenho conta" ou Google; com a sessão aberta, o app chama `aceitar_convite` sozinho. O código fica guardado no aparelho e também vai no endereço de volta (`?convite=`), então funciona mesmo quando o link de confirmação do e-mail abre em outro navegador. Sem migração nova. Testes: 14 verificações no Postgres local (`supabase/testes/convite.sql`: só o instrutor certo convida, o convite liga a conta ao aluno e ao instrutor certos, outro instrutor não vê esse aluno) e 4 testes de tela.
 - [ ] 1.15 Termo e anamnese pelo aluno
 - [ ] 1.16 Painel do dia e comentários
 - [ ] 1.17 Relatório mensal
@@ -77,7 +77,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] login por e-mail e URLs de redirecionamento;
    - [ ] login com Google (passo 5);
    - [x] usuário de instrutor criado (passo 7);
-   - [ ] aplicar a migração `20261205000100_logos.sql` (logo do instrutor, etapa 1.13) no SQL Editor.
+   - [x] migração `20261205000100_logos.sql` (logo do instrutor, etapa 1.13) aplicada em 05/12/2026.
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos; falta só o login com Google (passo 5).
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
 3. **GitHub** (`docs/publicar.md`): [x] publicado em 04/12/2026 em `https://lucasportelasgt-sys.github.io/apice/` (instrutor, aluno e timer), já ligado ao Supabase e **testado no celular** ("Olá, Lucas" com os 6 alunos). Cada `git push` testa e publica de novo.
@@ -113,4 +113,4 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 ## Próximos passos
 
 - Terminar a lista "Falta fazer" acima e testar no celular.
-- Fase 1 em andamento: próxima etapa é a 1.14 (convite do aluno).
+- Fase 1 em andamento: próxima etapa é a 1.15 (termo v0.1 para você ler e anamnese pelo aluno; o termo é publicado por um SQL que você roda).
