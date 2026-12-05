@@ -1,5 +1,5 @@
 # Dados reais de alunos: NUNCA vão para o GitHub
-dados/
+/dados/
 
 # Chaves e segredos
 .env
