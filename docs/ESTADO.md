@@ -49,7 +49,7 @@ A base está pronta e testada no computador. **Falta a parte que só você pode 
 1. **Supabase** (`docs/supabase.md`):
    - [x] projeto criado em São Paulo, 3 primeiras migrações aplicadas e `rls.sql` com 49 de 49 (04/12/2026);
    - [x] `.env` preenchido, com a chave pública conferida;
-   - [ ] aplicar a migração nova `20261204000400_permissoes_service_role.sql` e rodar `rls.sql` de novo ("50 de 50");
+   - [x] migração `20261204000400_permissoes_service_role.sql` aplicada e `rls.sql` com 50 de 50; chave secreta conferida;
    - [ ] configurar o login (e-mail e Google) e as URLs de redirecionamento;
    - [ ] criar o seu usuário de instrutor (passo 7).
 2. **Importação**: preencher `IMPORTAR_EMAIL_INSTRUTOR` no `.env` e rodar `npm run importar`.
