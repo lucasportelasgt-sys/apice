@@ -11,7 +11,8 @@ A Fase 0 está pronta e publicada (só falta o login com Google). A Fase 1 está
 Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simples do aluno já nesta fase; termo provisório v0.1 escrito pelo Claude e lido por você; pressão "11/7" convertida no formulário; logo enviado para o Supabase Storage.
 
 - [x] **1.1 Esqueleto**: navegação no rodapé (Hoje, Alunos, Biblioteca, Modelos, Perfil), camada de dados em `apps/instrutor/src/dados/`, componentes novos em `packages/ui` (seleção, marcação, texto longo, janela, avisos, carregamento) e **testes de tela logados**: o Playwright responde às chamadas do Supabase com um banco falso em memória (`e2e/supabase-falso.ts`, dados fictícios em `e2e/dados-teste.ts`).
-- [ ] 1.2 Anamnese compartilhada e teste de paridade do motor
+- [x] **1.2 Anamnese compartilhada e paridade**: `packages/core/src/anamnese.ts` tem a anamnese em branco e os 5 exemplos do app atual, a conversão de pressão em cmHg (11/7 vira 110/70, com aviso) e a avaliação tirada da anamnese. O teste `packages/core/test/paridade.test.ts` tira o motor de dentro de `app-atual-publicado.html` e prova que `gerar()` e `treinoDoDia()` dão o mesmo resultado no Ápice: exemplos, uma anamnese fictícia completa e, no seu computador, as 6 anamneses e 7 fichas do backup (inclusive a do Lucas). No GitHub a parte do backup é pulada, porque `dados/` fica fora do Git.
+  - Observação: as fichas **gravadas** no backup foram geradas por versões antigas do motor, então não são idênticas a uma ficha gerada hoje com a mesma anamnese. O que vale é o motor atual: igual nos dois apps.
 - [ ] 1.3 Alunos
 - [ ] 1.4 Gráficos e financeiro
 - [ ] 1.5 Anamnese completa
