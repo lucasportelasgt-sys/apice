@@ -7,3 +7,4 @@ export * from './grafico';
 export * from './autosalvar';
 export * from './sessao';
 export * from './TelaLogin';
+export * from './atualizar';

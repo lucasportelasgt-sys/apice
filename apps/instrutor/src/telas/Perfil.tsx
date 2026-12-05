@@ -17,6 +17,7 @@ export function Perfil() {
       <Botao variante="secundario" onClick={() => sair()}>
         Sair
       </Botao>
+      <p className="ap-suave ap-pequeno">Versão do app: {__VERSAO_APP__}</p>
     </>
   );
 }

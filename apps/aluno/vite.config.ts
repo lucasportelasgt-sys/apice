@@ -1,9 +1,25 @@
+import { execSync } from 'node:child_process';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+/** Versão mostrada no app: o commit publicado (no GitHub) ou o atual (no computador), e a data. */
+function versao(): string {
+  let id = process.env.GITHUB_SHA?.slice(0, 7);
+  if (!id) {
+    try {
+      id = execSync('git rev-parse --short HEAD').toString().trim();
+    } catch {
+      id = 'local';
+    }
+  }
+  const data = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  return `${id} · ${data}`;
+}
+
 // base './' + HashRouter: o app funciona em qualquer endereço (ex.: /apice/aluno/ no GitHub Pages).
 export default defineConfig({
+  define: { __VERSAO_APP__: JSON.stringify(versao()) },
   base: './',
   envDir: '../..',
   plugins: [
