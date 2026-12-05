@@ -297,3 +297,50 @@ test('Ficha: colar o resumo que o aluno mandou vira registro', async ({ page }) 
   );
   expect(erros).toEqual([]);
 });
+
+test('Ficha: PDF A4 com links de vídeo, texto para WhatsApp e imagens', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await expect(page.getByRole('heading', { level: 1, name: 'Bruna Fictícia' })).toBeVisible();
+
+  // PDF: baixa o arquivo, com link clicável nos exercícios
+  await page.getByRole('button', { name: 'PDF A4' }).click();
+  const dialogoPdf = page.getByRole('dialog', { name: 'PDF A4 para imprimir' });
+  await expect(dialogoPdf.getByLabel(/link do vídeo/)).toBeChecked();
+  await conferirCelular(page);
+  const download = page.waitForEvent('download');
+  await dialogoPdf.getByRole('button', { name: 'Gerar PDF' }).click();
+  const arquivo = await download;
+  expect(arquivo.suggestedFilename()).toMatch(/^Ficha_Bruna_Ficticia_.*\.pdf$/);
+  const fs = await import('node:fs/promises');
+  const pdf = await fs.readFile(await arquivo.path(), 'latin1');
+  expect(pdf.startsWith('%PDF')).toBe(true);
+  expect((pdf.match(/\/S \/URI/g) ?? []).length).toBeGreaterThan(5);
+
+  // Texto para WhatsApp
+  await page.getByRole('button', { name: 'Texto WhatsApp' }).click();
+  const dialogoTexto = page.getByRole('dialog', { name: 'Texto para WhatsApp' });
+  const area = dialogoTexto.getByLabel('Texto (pode editar antes de copiar)');
+  await expect(area).toHaveValue(
+    /^\*PAULO TREINOS · TREINO PERSONALIZADO\*\n\*Aluno\(a\):\* Bruna/,
+  );
+  await expect(area).toHaveValue(/\*Semana:\*/);
+  // só uma sessão: sai o resumo da semana
+  await dialogoTexto.getByLabel('O que enviar').selectOption({ index: 1 });
+  await expect(area).not.toHaveValue(/\*Semana:\*/);
+  await expect(dialogoTexto.getByRole('link', { name: 'Abrir no WhatsApp' })).toHaveAttribute(
+    'href',
+    /^https:\/\/wa\.me\/\d*\?text=/,
+  );
+  await conferirCelular(page);
+  await dialogoTexto.getByRole('button', { name: 'Fechar' }).click();
+
+  // Imagens: uma por sessão
+  await page.getByRole('button', { name: 'Imagens', exact: true }).click();
+  const imagens = page.getByRole('list', { name: 'Imagens das sessões' }).getByRole('img');
+  await expect(imagens.first()).toBeVisible();
+  expect(await imagens.count()).toBeGreaterThan(1);
+  expect(await imagens.first().evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1080);
+  await conferirCelular(page);
+  expect(erros).toEqual([]);
+});

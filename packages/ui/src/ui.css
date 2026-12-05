@@ -1268,3 +1268,25 @@ a.ap-botao {
 .ap-sug--desce {
   color: var(--cor-perigo);
 }
+
+/* Imagens das sessões para o WhatsApp */
+.ap-imagens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.ap-imagens img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--cor-borda, #dde2ec);
+}
+.ap-imagens .ap-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

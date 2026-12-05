@@ -28,6 +28,7 @@ import {
   excluirFicha,
   listarRegistrosDaFicha,
   listarVideos,
+  meuPerfilInstrutor,
   obterAluno,
   obterFicha,
   salvarEdicaoFicha,
@@ -53,18 +54,21 @@ import {
 import { SessaoFicha, type AcoesItem } from '../ficha/Sessao';
 import { JanelaRegistro } from '../componentes/JanelaRegistro';
 import { JanelaResumo } from '../componentes/JanelaResumo';
+import { JanelaImagens, JanelaPdf, JanelaTexto } from '../componentes/JanelasExportar';
 import { extrasLigados, fimDaFicha, resumoDias, type ExtrasLigados } from '../ficha/textos';
 
 export function Ficha() {
   const { id = '' } = useParams();
   const carga = useCarregar(async () => {
     const ficha = await obterFicha(id);
-    const [aluno, registros, videos] = await Promise.all([
+    const [aluno, registros, videos, perfil] = await Promise.all([
       obterAluno(ficha.aluno_id),
       listarRegistrosDaFicha(id),
       listarVideos(),
+      meuPerfilInstrutor(),
     ]);
-    return { ficha, aluno, registros, videos };
+    const marca = perfil.nome_marca?.trim() || perfil.nome?.trim() || NOME_APP;
+    return { ficha, aluno, registros, videos, marca };
   }, [id]);
   return (
     <Conteudo carga={carga}>
@@ -150,12 +154,14 @@ function TelaFicha({
   aluno,
   registros: registrosIniciais,
   videos,
+  marca,
   aoMudarFicha,
 }: {
   ficha: TFicha;
   aluno: Aluno;
   registros: Registro[];
   videos: MapaVideos;
+  marca: string;
   aoMudarFicha: (f: TFicha) => void;
 }) {
   const avisar = useAviso();
@@ -165,7 +171,9 @@ function TelaFicha({
   const [editando, setEditando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [registros, setRegistros] = useState(registrosIniciais);
-  const [janela, setJanela] = useState<'registro' | 'resumo' | null>(null);
+  const [janela, setJanela] = useState<'registro' | 'resumo' | 'pdf' | 'texto' | 'imagens' | null>(
+    null,
+  );
   const ctx = useMemo(() => {
     try {
       return analisar(structuredClone(ficha.anamnese));
@@ -301,6 +309,19 @@ function TelaFicha({
               </Botao>
             ) : null}
           </div>
+          {!pl.bloqueado ? (
+            <div className="ap-linha-botoes" aria-label="Enviar e imprimir">
+              <Botao variante="secundario" onClick={() => setJanela('pdf')}>
+                PDF A4
+              </Botao>
+              <Botao variante="secundario" onClick={() => setJanela('imagens')}>
+                Imagens
+              </Botao>
+              <Botao variante="secundario" onClick={() => setJanela('texto')}>
+                Texto WhatsApp
+              </Botao>
+            </div>
+          ) : null}
         </div>
       </section>
       {auto.erro ? <Mensagem tipo="erro">{auto.erro}</Mensagem> : null}
@@ -371,6 +392,28 @@ function TelaFicha({
           aoFechar={() => setJanela(null)}
           aoMudar={setRegistros}
         />
+      ) : null}
+      {janela === 'pdf' ? (
+        <JanelaPdf
+          plano={pl}
+          marca={marca}
+          extrasOn={ligados}
+          videos={videos}
+          aoFechar={() => setJanela(null)}
+        />
+      ) : null}
+      {janela === 'texto' ? (
+        <JanelaTexto
+          plano={pl}
+          marca={marca}
+          extrasOn={ligados}
+          videos={videos}
+          telefone={String(ficha.anamnese?.telefone || '') || aluno.telefone}
+          aoFechar={() => setJanela(null)}
+        />
+      ) : null}
+      {janela === 'imagens' ? (
+        <JanelaImagens plano={pl} marca={marca} aoFechar={() => setJanela(null)} />
       ) : null}
       <JanelaConfirmar
         aberta={excluindo}
