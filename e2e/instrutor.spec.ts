@@ -211,3 +211,89 @@ test('Gerar ficha pela anamnese; gerar de novo no mesmo dia substitui', async ({
   expect(banco.fichas).toHaveLength(2);
   expect(erros).toEqual([]);
 });
+
+test('Hoje: treino do dia, navegar entre dias e registrar treino com sugestão de carga', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  await page.clock.setFixedTime(new Date('2026-12-02T10:00:00'));
+  await page.goto('/instrutor/');
+  await expect(page.getByRole('heading', { name: /^Hoje: / })).toBeVisible();
+  const lista = page.getByRole('list', { name: 'Treinos do dia' });
+  const bruna = lista.getByRole('listitem', { name: 'Bruna Fictícia' });
+  await expect(bruna).toBeVisible();
+  await expect(bruna.getByText(/Semana 1 de 8/)).toBeVisible();
+  await expect(page.getByText(/Sem ficha: Carlos Fictício, Dora Exemplo/)).toBeVisible();
+  await conferirCelular(page);
+
+  await page.getByRole('button', { name: 'Próximo dia' }).click();
+  await expect(page.getByRole('heading', { name: /^Dia: / })).toBeVisible();
+  await page.getByRole('button', { name: 'Hoje', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /^Hoje: / })).toBeVisible();
+
+  await bruna.getByRole('button', { name: 'Registrar treino' }).click();
+  const janela = page.getByRole('dialog', { name: 'Registrar treino · Bruna Fictícia' });
+  await janela.getByLabel('Sessão', { exact: true }).selectOption('f0');
+  const ex = janela.getByRole('group').first();
+  const nomeEx = (await ex.locator('legend').textContent())!;
+  await ex.getByLabel('kg').fill('20');
+  await ex.getByLabel('Repetições').fill('12, 12, 12');
+  await ex.getByLabel('RIR').fill('3');
+  await janela.getByLabel(/PSE/).selectOption('7');
+  await conferirCelular(page);
+  await janela.getByRole('button', { name: 'Salvar registro' }).click();
+  await expect(page.getByText('Treino registrado para Bruna Fictícia.')).toBeVisible();
+  expect(banco.registros).toHaveLength(1);
+  expect(banco.registros[0]).toMatchObject({
+    data: '2026-12-02',
+    tipo: 'forca',
+    pse: 7,
+    origem: 'instrutor',
+    itens: [{ nome: nomeEx, kg: 20, reps: '12, 12, 12', rir: 3 }],
+  });
+  await expect(bruna.getByText(/^Feito: treino /)).toBeVisible();
+
+  // No dia seguinte, o exercício mostra a última vez e a sugestão para a próxima.
+  await bruna.getByRole('button', { name: 'Registrar outro' }).click();
+  await janela.getByLabel('Data').fill('2026-12-05');
+  await janela.getByLabel('Sessão', { exact: true }).selectOption('f0');
+  const ex2 = janela.getByRole('group', { name: nomeEx });
+  await expect(ex2.getByText(/última: 20 kg × 12, 12, 12/)).toBeVisible();
+  await expect(ex2.getByLabel('kg')).not.toHaveValue('');
+  // Excluir o registro (pede confirmação)
+  const ultimos = janela.getByRole('list', { name: 'Últimos registros' });
+  await ultimos.getByRole('button', { name: 'Excluir' }).click();
+  await ultimos.getByRole('button', { name: 'Confirmar' }).click();
+  await expect.poll(() => banco.registros.length).toBe(0);
+  expect(erros).toEqual([]);
+});
+
+test('Ficha: colar o resumo que o aluno mandou vira registro', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.clock.setFixedTime(new Date('2026-12-04T10:00:00'));
+  await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await page.getByRole('button', { name: 'Colar resumo do aluno' }).click();
+  const janela = page.getByRole('dialog', { name: 'Colar resumo · Bruna Fictícia' });
+  await janela
+    .getByLabel('Mensagem do aluno')
+    .fill('03/12 (qui) · Corrida · 5 km em 30:00 · PSE 6\nObs: joelho ok');
+  await janela.getByRole('button', { name: 'Ler resumo' }).click();
+  await expect(janela.getByRole('list', { name: 'Treinos encontrados' })).toContainText(
+    'Corrida 5 km em 30:00 · PSE 6',
+  );
+  await janela.getByRole('button', { name: 'Salvar registros' }).click();
+  await expect(page.getByText('1 registro(s) do aluno salvos.')).toBeVisible();
+  expect(banco.registros[0]).toMatchObject({
+    data: '2026-12-03',
+    tipo: 'corrida',
+    km: 5,
+    tempo: 1800,
+    pse: 6,
+    nota: 'joelho ok',
+    origem: 'aluno',
+  });
+  await expect(page.getByRole('list', { name: 'Últimos registros' })).toContainText(
+    'Corrida 5 km em 30:00',
+  );
+  expect(erros).toEqual([]);
+});

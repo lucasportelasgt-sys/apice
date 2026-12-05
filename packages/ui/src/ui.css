@@ -1167,3 +1167,104 @@ a.ap-botao {
   padding: 0 var(--espaco-m);
   margin: var(--espaco-xs) var(--espaco-xs) 0 0;
 }
+
+/* ---------------- Hoje e registro ---------------- */
+.ap-hoje-cab {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco-s);
+  margin-bottom: var(--espaco-m);
+}
+.ap-hoje-cab .ap-subtitulo {
+  margin: 0;
+}
+.ap-hoje-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-m);
+}
+.ap-hoje-al {
+  display: flex;
+  gap: var(--espaco-s);
+  align-items: flex-start;
+}
+.ap-hoje-al__c {
+  flex: 1;
+  min-width: 0;
+}
+.ap-hoje-al__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-xs) var(--espaco-s);
+}
+.ap-hoje-al__topo h2 {
+  margin: 0;
+  font-size: var(--tamanho-base);
+}
+.ap-h-tr {
+  display: flex;
+  gap: var(--espaco-s);
+  align-items: flex-start;
+  margin: var(--espaco-s) 0;
+}
+.ap-h-tr__t {
+  flex: none;
+  min-width: 2.2em;
+  min-height: 2.2em;
+  padding: 0 var(--espaco-xs);
+  border-radius: var(--raio-s);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--cor-superficie-alta);
+}
+.ap-rg-ex {
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-s);
+  padding: var(--espaco-s);
+  margin: var(--espaco-s) 0;
+  min-width: 0;
+}
+.ap-rg-ex legend {
+  font-weight: 600;
+  padding: 0 var(--espaco-xs);
+}
+.ap-rg-ex p {
+  margin: 0 0 var(--espaco-xs);
+}
+.ap-rg-ex__campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 0.8fr);
+  gap: var(--espaco-s);
+}
+.ap-rg-ex__campos label {
+  display: grid;
+  gap: var(--espaco-xs);
+  font-size: var(--tamanho-pequeno);
+}
+.ap-rg-ex__campos input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: var(--toque-minimo);
+  padding: 0 var(--espaco-s);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-s);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+}
+.ap-sug {
+  font-weight: 600;
+}
+.ap-sug--sobe {
+  color: var(--cor-sucesso);
+}
+.ap-sug--desce {
+  color: var(--cor-perigo);
+}

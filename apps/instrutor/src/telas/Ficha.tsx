@@ -6,6 +6,7 @@ import {
   formatarData,
   hojeISO,
   somarDias,
+  textoRegistro,
   type Aluno,
   type Ficha as TFicha,
   type Registro,
@@ -50,6 +51,8 @@ import {
   Volume,
 } from '../ficha/Secoes';
 import { SessaoFicha, type AcoesItem } from '../ficha/Sessao';
+import { JanelaRegistro } from '../componentes/JanelaRegistro';
+import { JanelaResumo } from '../componentes/JanelaResumo';
 import { extrasLigados, fimDaFicha, resumoDias, type ExtrasLigados } from '../ficha/textos';
 
 export function Ficha() {
@@ -76,7 +79,17 @@ export function Ficha() {
   );
 }
 
-function Acompanhamento({ ficha, registros }: { ficha: TFicha; registros: Registro[] }) {
+function Acompanhamento({
+  ficha,
+  registros,
+  aoRegistrar,
+  aoColar,
+}: {
+  ficha: TFicha;
+  registros: Registro[];
+  aoRegistrar: () => void;
+  aoColar: () => void;
+}) {
   const hoje = hojeISO();
   const ad = adesao(ficha.plano, registros, somarDias(hoje, -1));
   const t = treinoDoDia(ficha.plano, hoje);
@@ -111,13 +124,7 @@ function Acompanhamento({ ficha, registros }: { ficha: TFicha; registros: Regist
         <ul className="ap-lista-simples" aria-label="Últimos registros">
           {registros.slice(0, 5).map((r) => (
             <li key={r.id}>
-              <b>{formatarData(r.data)}</b> ·{' '}
-              {r.tipo === 'corrida'
-                ? 'Corrida' + (r.km ? ' ' + String(r.km).replace('.', ',') + ' km' : '')
-                : r.tipo === 'mob'
-                  ? 'Mobilidade'
-                  : `Treino ${r.letra ?? ''} · ${r.itens.length} exercício(s) anotado(s)`}
-              {r.pse != null ? ' · PSE ' + r.pse : ''}
+              <b>{formatarData(r.data)}</b> · {textoRegistro(r)}
               {r.nota ? ' · ' + r.nota : ''}
             </li>
           ))}
@@ -128,6 +135,12 @@ function Acompanhamento({ ficha, registros }: { ficha: TFicha; registros: Regist
           última vez e a sugestão para a próxima.
         </p>
       )}
+      <div className="ap-linha-botoes">
+        <Botao onClick={aoRegistrar}>Registrar treino</Botao>
+        <Botao variante="secundario" onClick={aoColar}>
+          Colar resumo do aluno
+        </Botao>
+      </div>
     </Cartao>
   );
 }
@@ -135,7 +148,7 @@ function Acompanhamento({ ficha, registros }: { ficha: TFicha; registros: Regist
 function TelaFicha({
   ficha,
   aluno,
-  registros,
+  registros: registrosIniciais,
   videos,
   aoMudarFicha,
 }: {
@@ -151,6 +164,8 @@ function TelaFicha({
   const [extras, setExtras] = useState<Record<string, unknown>>(ficha.extras ?? {});
   const [editando, setEditando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
+  const [registros, setRegistros] = useState(registrosIniciais);
+  const [janela, setJanela] = useState<'registro' | 'resumo' | null>(null);
   const ctx = useMemo(() => {
     try {
       return analisar(structuredClone(ficha.anamnese));
@@ -302,7 +317,12 @@ function TelaFicha({
           <Seguranca plano={pl} />
           <Resumo plano={pl} />
           <Semana plano={pl} />
-          <Acompanhamento ficha={{ ...ficha, plano: pl }} registros={registros} />
+          <Acompanhamento
+            ficha={{ ...ficha, plano: pl }}
+            registros={registros}
+            aoRegistrar={() => setJanela('registro')}
+            aoColar={() => setJanela('resumo')}
+          />
           <Corrida plano={pl} />
           <FasesForca plano={pl} />
           <Volume plano={pl} />
@@ -333,6 +353,25 @@ function TelaFicha({
       <Botao variante="perigo" onClick={() => setExcluindo(true)}>
         Excluir esta ficha
       </Botao>
+      {janela === 'registro' ? (
+        <JanelaRegistro
+          aluno={aluno}
+          ficha={{ ...ficha, plano: pl }}
+          registros={registros}
+          dataInicial={hojeISO()}
+          aoFechar={() => setJanela(null)}
+          aoMudar={setRegistros}
+        />
+      ) : null}
+      {janela === 'resumo' ? (
+        <JanelaResumo
+          aluno={aluno}
+          ficha={{ ...ficha, plano: pl }}
+          registros={registros}
+          aoFechar={() => setJanela(null)}
+          aoMudar={setRegistros}
+        />
+      ) : null}
       <JanelaConfirmar
         aberta={excluindo}
         titulo="Excluir ficha?"
