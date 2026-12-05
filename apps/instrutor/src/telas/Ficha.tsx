@@ -61,6 +61,7 @@ import {
   JanelaPdf,
   JanelaTexto,
 } from '../componentes/JanelasExportar';
+import { identidadeDoPerfil, type Identidade } from '../exportar/identidade';
 import { extrasLigados, fimDaFicha, resumoDias, type ExtrasLigados } from '../ficha/textos';
 
 export function Ficha() {
@@ -73,8 +74,7 @@ export function Ficha() {
       listarVideos(),
       meuPerfilInstrutor(),
     ]);
-    const marca = perfil.nome_marca?.trim() || perfil.nome?.trim() || NOME_APP;
-    return { ficha, aluno, registros, videos, marca };
+    return { ficha, aluno, registros, videos, identidade: identidadeDoPerfil(perfil) };
   }, [id]);
   return (
     <Conteudo carga={carga}>
@@ -160,16 +160,17 @@ function TelaFicha({
   aluno,
   registros: registrosIniciais,
   videos,
-  marca,
+  identidade,
   aoMudarFicha,
 }: {
   ficha: TFicha;
   aluno: Aluno;
   registros: Registro[];
   videos: MapaVideos;
-  marca: string;
+  identidade: Identidade;
   aoMudarFicha: (f: TFicha) => void;
 }) {
+  const { marca, assinatura, logoUrl } = identidade;
   const avisar = useAviso();
   const navegar = useNavigate();
   const [plano, setPlano] = useState<Plano>(ficha.plano);
@@ -426,6 +427,8 @@ function TelaFicha({
         <JanelaPdf
           plano={pl}
           marca={marca}
+          assinatura={assinatura}
+          logoUrl={logoUrl}
           extrasOn={ligados}
           videos={videos}
           aoFechar={() => setJanela(null)}
@@ -435,6 +438,8 @@ function TelaFicha({
         <JanelaTexto
           plano={pl}
           marca={marca}
+          assinatura={assinatura}
+          logoUrl={logoUrl}
           extrasOn={ligados}
           videos={videos}
           telefone={String(ficha.anamnese?.telefone || '') || aluno.telefone}
@@ -459,6 +464,8 @@ function TelaFicha({
         <JanelaCalendario
           plano={pl}
           marca={marca}
+          assinatura={assinatura}
+          logoUrl={logoUrl}
           videos={videos}
           aoFechar={() => setJanela(null)}
         />

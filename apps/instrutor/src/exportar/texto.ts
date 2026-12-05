@@ -112,7 +112,7 @@ interface Diastase {
 export function textoFicha(
   pl: Plano,
   qual: string,
-  op: { marca: string; extrasOn: ExtrasLigados; videos?: MapaVideos },
+  op: { marca: string; extrasOn: ExtrasLigados; videos?: MapaVideos; assinatura?: string },
 ): string {
   const videos = op.videos ?? {};
   const cab = [
@@ -203,5 +203,6 @@ export function textoFicha(
     partes.push('_RIR = repetições que ainda daria para fazer ao terminar a série._');
   if (pl.corrida?.modo === 'completo')
     partes.push('_E = fácil · M = maratona · T = limiar · I = intervalado · R = repetição._');
+  if (op.assinatura) partes.push('_' + op.assinatura + '_');
   return partes.join('\n\n');
 }

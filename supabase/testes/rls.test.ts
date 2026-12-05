@@ -16,6 +16,7 @@ interface Linha {
 }
 
 let linhas: Linha[] = [];
+let linhasStorage: Linha[] = [];
 
 beforeAll(async () => {
   const db = new PGlite();
@@ -27,6 +28,9 @@ beforeAll(async () => {
   for (const m of migracoes) await db.exec(ler(path.join('migrations', m)));
   const resultados = await db.exec(ler('testes/rls.sql'));
   linhas = resultados[resultados.length - 1].rows as unknown as Linha[];
+  // Só local: o Storage é imitado em supabase-falso.sql.
+  const rStorage = await db.exec(ler('testes/storage.sql'));
+  linhasStorage = rStorage[rStorage.length - 1].rows as unknown as Linha[];
   await db.close();
 }, 60_000);
 
@@ -38,6 +42,16 @@ describe('regras de acesso (RLS) e gatilhos', () => {
     const falhas = linhas
       .filter((l) => l.n > 0 && !l.ok)
       .map((l) => `${l.teste} (${l.detalhe ?? ''})`);
+    expect(falhas).toEqual([]);
+  });
+});
+
+describe('Storage: logo do instrutor', () => {
+  it('rodou as verificações', () => {
+    expect(linhasStorage.length).toBeGreaterThanOrEqual(12);
+  });
+  it('todas passaram', () => {
+    const falhas = linhasStorage.filter((l) => !l.ok).map((l) => `${l.teste} (${l.detalhe ?? ''})`);
     expect(falhas).toEqual([]);
   });
 });

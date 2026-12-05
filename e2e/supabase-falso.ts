@@ -180,7 +180,7 @@ export function criarResponder(banco: BancoFalso, rpcs: Record<string, FuncaoRpc
       }
     }
 
-    if (caminho.startsWith('/storage/v1/')) return json({ Key: 'falso' });
+    if (caminho.startsWith('/storage/v1/')) return storage(req, caminho, banco, json, route);
 
     const tabela = caminho.replace('/rest/v1/', '');
     banco[tabela] ??= [];
@@ -274,4 +274,53 @@ export async function ligarSupabaseFalso(
 ): Promise<BancoFalso> {
   await page.route(`${URL_FALSA}/**`, criarResponder(banco, rpcs));
   return banco;
+}
+
+/**
+ * Storage falso: guarda os arquivos enviados em banco['storage.objects'] (conteúdo em base64)
+ * e devolve pelo endereço público, para a tela e os PDFs conseguirem mostrar a imagem.
+ */
+function storage(
+  req: ReturnType<Route['request']>,
+  caminho: string,
+  banco: BancoFalso,
+  json: (dados: unknown, status?: number) => Promise<void>,
+  route: Route,
+) {
+  const objetos = (banco['storage.objects'] ??= []);
+  const publico = caminho.match(/^\/storage\/v1\/object\/public\/([^/]+)\/(.+)$/);
+  if (publico && req.method() === 'GET') {
+    const o = objetos.find((x) => x.bucket_id === publico[1] && x.name === publico[2]);
+    if (!o) return json({ message: 'Object not found' }, 404);
+    return route.fulfill({
+      status: 200,
+      contentType: String(o.tipo),
+      headers: { 'access-control-allow-origin': '*' },
+      body: Buffer.from(String(o.corpo), 'base64'),
+    });
+  }
+  const arquivo = caminho.match(/^\/storage\/v1\/object\/([^/]+)\/(.+)$/);
+  if (arquivo && (req.method() === 'POST' || req.method() === 'PUT')) {
+    const [, bucket_id, name] = arquivo;
+    const novo = {
+      bucket_id,
+      name,
+      tipo: req.headers()['content-type'] ?? 'application/octet-stream',
+      corpo: (req.postDataBuffer() ?? Buffer.alloc(0)).toString('base64'),
+    };
+    const i = objetos.findIndex((x) => x.bucket_id === bucket_id && x.name === name);
+    if (i >= 0) objetos[i] = novo;
+    else objetos.push(novo);
+    return json({ Key: `${bucket_id}/${name}` });
+  }
+  const balde = caminho.match(/^\/storage\/v1\/object\/([^/]+)$/);
+  if (balde && req.method() === 'DELETE') {
+    const nomes: string[] = req.postDataJSON()?.prefixes ?? [];
+    const apagados = objetos.filter(
+      (x) => x.bucket_id === balde[1] && nomes.includes(String(x.name)),
+    );
+    banco['storage.objects'] = objetos.filter((x) => !apagados.includes(x));
+    return json(apagados.map((x) => ({ name: x.name })));
+  }
+  return json({ message: 'rota do Storage não existe no Supabase falso' }, 404);
 }

@@ -489,3 +489,56 @@ test('Perfil: exportar backup com todas as tabelas (em partes de 1000 linhas)', 
   ).toBeVisible();
   expect(erros).toEqual([]);
 });
+
+test('Perfil: dados da marca, CREF e logo (entram no PDF e no texto)', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/perfil');
+  const dados = page.getByRole('form', { name: 'Seus dados' });
+  await expect(dados.getByLabel('Seu nome')).toHaveValue('Paulo Teste');
+  await dados.getByLabel('Nome da marca (opcional)').fill('Marca Nova');
+  await dados.getByLabel('CREF (opcional)').fill('000000-G/SP');
+  await expect(dados.getByText(/CREF 000000-G\/SP · WhatsApp \(11\) 99999-0000/)).toBeVisible();
+  await dados.getByRole('button', { name: 'Salvar dados' }).click();
+  await expect(page.getByText('Perfil salvo.')).toBeVisible();
+  expect(banco.instrutores[0]).toMatchObject({ nome_marca: 'Marca Nova', cref: '000000-G/SP' });
+
+  // Logo: envia, aparece a prévia e o arquivo vai para a pasta do instrutor
+  await page.getByLabel('Arquivo do logo').setInputFiles({
+    name: 'logo.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    ),
+  });
+  await expect(page.getByText('Logo salvo.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Seu logo' })).toBeVisible();
+  expect(banco['storage.objects'].map((o) => o.name)).toEqual([`${INSTRUTOR.id}/logo.png`]);
+  const [endereco, versao] = String(banco.instrutores[0].logo_url).split('?v=');
+  expect(endereco).toMatch(/\/storage\/v1\/object\/public\/logos\/[\w-]+\/logo\.png$/);
+  expect(endereco).toContain(INSTRUTOR.id);
+  expect(versao).toMatch(/^\d+$/);
+  await conferirCelular(page);
+
+  // PDF e texto da ficha usam a marca nova, o logo e a assinatura
+  await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await page.getByRole('button', { name: 'PDF A4' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Gerar PDF' }).click();
+  const fs = await import('node:fs/promises');
+  const pdf = await fs.readFile(await (await download).path(), 'latin1');
+  expect(pdf).toContain('/Subtype /Image');
+  expect(pdf).toContain('CREF 000000-G/SP');
+  await page.getByRole('button', { name: 'Texto WhatsApp' }).click();
+  const area = page.getByLabel('Texto (pode editar antes de copiar)');
+  await expect(area).toHaveValue(/^\*MARCA NOVA · TREINO PERSONALIZADO\*/);
+  await expect(area).toHaveValue(/_Paulo Teste · CREF 000000-G\/SP · WhatsApp \(11\) 99999-0000_$/);
+
+  // Remover o logo
+  await page.goto('/instrutor/#/perfil');
+  await page.getByRole('button', { name: 'Remover logo' }).click();
+  await expect(page.getByText('Logo removido.')).toBeVisible();
+  expect(banco['storage.objects']).toEqual([]);
+  expect(banco.instrutores[0].logo_url).toBeNull();
+  expect(erros).toEqual([]);
+});

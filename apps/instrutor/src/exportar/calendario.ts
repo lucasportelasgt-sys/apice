@@ -20,6 +20,7 @@ import {
   totalTreino,
 } from '../ficha/textos';
 import { mesesDoCiclo, repsDoItem } from './agenda';
+import { tamanhoLogo, type LogoPdf } from './identidade';
 import { pdfTxt } from './pdfFicha';
 
 type Rgb = [number, number, number];
@@ -62,6 +63,10 @@ function corFaseDia(t: TreinoDoDia): string {
 
 export interface OpcoesCalendario {
   marca: string;
+  /** Nome, CREF e WhatsApp do instrutor, no rodapé. */
+  assinatura?: string;
+  /** Logo no cabeçalho, antes do mês. */
+  logo?: LogoPdf | null;
   videos: MapaVideos;
   /** Folhas de cada treino no final, com colunas para a carga de cada semana. */
   detalhes: boolean;
@@ -106,7 +111,15 @@ export function montarCalendarioPdf(pl: Plano, op: OpcoesCalendario): jsPDF {
     doc.setFontSize(13);
     doc.text(pdfTxt(pl.aluno), M + largMarca, 9.5);
     doc.setFontSize(14);
-    doc.text(pdfTxt(`${MESES[m - 1]} ${y}`), W - M, 9.5, { align: 'right' });
+    const mesTitulo = pdfTxt(`${MESES[m - 1]} ${y}`);
+    doc.text(mesTitulo, W - M, 9.5, { align: 'right' });
+    if (op.logo) {
+      const t = tamanhoLogo(op.logo, 34, 10);
+      const lx = W - M - doc.getTextWidth(mesTitulo) - 6 - t.w;
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(lx - 1.5, 1.5, t.w + 3, 12, 1.2, 1.2, 'F');
+      doc.addImage(op.logo.dataUrl, 'PNG', lx, 2.5 + (10 - t.h) / 2, t.w, t.h);
+    }
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.text(
@@ -339,7 +352,9 @@ export function montarCalendarioPdf(pl: Plano, op: OpcoesCalendario): jsPDF {
       .forEach((ln, i) => doc.text(ln, lx, ly + i * 2.8));
     doc.setFontSize(6);
     doc.text(
-      pdfTxt(`${op.marca} · Feriados nacionais em itálico · Revise com o profissional responsável`),
+      pdfTxt(
+        `${op.marca}${op.assinatura ? ' · ' + op.assinatura : ''} · Feriados nacionais em itálico · Revise com o profissional responsável`,
+      ),
       M,
       H - 3.5,
     );

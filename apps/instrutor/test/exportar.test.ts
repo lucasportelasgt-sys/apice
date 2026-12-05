@@ -5,6 +5,7 @@ import { csvAgenda, eventosCiclo, mesesDoCiclo } from '../src/exportar/agenda';
 import { montarCalendarioPdf } from '../src/exportar/calendario';
 import { montarPdfFicha, pdfTxt } from '../src/exportar/pdfFicha';
 import { opcoesTexto, slug, telWhats, textoFicha } from '../src/exportar/texto';
+import { formatarTelefone, identidadeDoPerfil, tamanhoLogo } from '../src/exportar/identidade';
 
 const plano = gerar(formDeExemplo('ex1', '2027-01-04')).plano;
 const extrasOn = { habitos: true, alerta: true, reav: true };
@@ -115,5 +116,81 @@ describe('calendário e agenda', () => {
       ).toBeGreaterThan(0);
       expect(csvAgenda(p).csv.length).toBeGreaterThan(50);
     }
+  });
+});
+
+describe('identidade do instrutor (1.13)', () => {
+  // PNG de 1×1 pixel.
+  const PNG =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const logo = { dataUrl: PNG, w: 1, h: 1 };
+
+  it('monta marca e assinatura com o que existir', () => {
+    const id = identidadeDoPerfil({
+      nome: 'Paulo Teste',
+      nome_marca: '  ',
+      whatsapp: '5511999990000',
+      cref: 'CREF 000000-G/SP',
+      logo_url: null,
+    });
+    expect(id.marca).toBe('Paulo Teste');
+    expect(id.assinatura).toBe('Paulo Teste · CREF 000000-G/SP · WhatsApp (11) 99999-0000');
+    expect(
+      identidadeDoPerfil({
+        nome: 'X',
+        nome_marca: 'Marca',
+        whatsapp: null,
+        cref: null,
+        logo_url: null,
+      }),
+    ).toMatchObject({ marca: 'Marca', assinatura: 'X' });
+    expect(formatarTelefone('1133334444')).toBe('(11) 3333-4444');
+    expect(formatarTelefone('+1 555 0100')).toBe('+1 555 0100');
+  });
+
+  it('cabe o logo na caixa sem distorcer', () => {
+    expect(tamanhoLogo({ dataUrl: '', w: 400, h: 100 }, 40, 11)).toEqual({ w: 40, h: 10 });
+    expect(tamanhoLogo({ dataUrl: '', w: 100, h: 100 }, 40, 11)).toEqual({ w: 11, h: 11 });
+  });
+
+  it('PDF da ficha e calendário levam o logo e a assinatura', () => {
+    const assinatura = 'Paulo Teste · CREF 000000-G/SP';
+    const ficha = montarPdfFicha(plano, {
+      marca: 'Marca',
+      extrasOn,
+      videos: {},
+      dicas: false,
+      video: false,
+      assinatura,
+      logo,
+    }).output();
+    expect(ficha).toContain('/Subtype /Image');
+    expect(ficha).toContain('CREF 000000-G/SP');
+    const cal = montarCalendarioPdf(plano, {
+      marca: 'Marca',
+      videos: {},
+      detalhes: false,
+      assinatura,
+      logo,
+    }).output();
+    expect(cal).toContain('/Subtype /Image');
+    expect(cal).toContain('CREF 000000-G/SP');
+    const semLogo = montarPdfFicha(plano, {
+      marca: 'Marca',
+      extrasOn,
+      videos: {},
+      dicas: false,
+      video: false,
+    }).output();
+    expect(semLogo).not.toContain('/Subtype /Image');
+  });
+
+  it('texto do WhatsApp termina com a assinatura', () => {
+    const t = textoFicha(plano, 'todas', {
+      marca: 'Marca',
+      extrasOn,
+      assinatura: 'Paulo · CREF 1',
+    });
+    expect(t.endsWith('_Paulo · CREF 1_')).toBe(true);
   });
 });

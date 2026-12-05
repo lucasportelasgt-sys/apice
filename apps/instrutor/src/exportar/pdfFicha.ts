@@ -9,6 +9,7 @@ import { autoTable, type CellInput, type RowInput, type Styles } from 'jspdf-aut
 import { formatarData } from '@apice/core';
 import type { Plano } from '@apice/motor';
 import { linkVideo, type MapaVideos } from '../dados/videos';
+import { tamanhoLogo, type LogoPdf } from './identidade';
 import {
   fimDaFicha,
   fmtPausa,
@@ -49,6 +50,10 @@ export interface OpcoesPdf {
   dicas: boolean;
   /** Coluna "Vídeo" com link clicável. */
   video: boolean;
+  /** Nome, CREF e WhatsApp do instrutor, no rodapé. */
+  assinatura?: string;
+  /** Logo no canto do cabeçalho. */
+  logo?: LogoPdf | null;
 }
 
 interface Condicionamento {
@@ -118,6 +123,12 @@ export function montarPdfFicha(pl: Plano, op: OpcoesPdf): jsPDF {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.text('Treino Personalizado', M + largMarca + 4, 12);
+  if (op.logo) {
+    const t = tamanhoLogo(op.logo, 40, 11);
+    doc.setFillColor(255, 255, 255);
+    doc.roundedRect(W - M - t.w - 2, 3, t.w + 4, t.h + 2, 1.5, 1.5, 'F');
+    doc.addImage(op.logo.dataUrl, 'PNG', W - M - t.w, 4, t.w, t.h);
+  }
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
   doc.text(pdfTxt(pl.aluno), M, 21);
@@ -691,6 +702,7 @@ export function montarPdfFicha(pl: Plano, op: OpcoesPdf): jsPDF {
       291,
     );
     doc.text(`${i}/${n}`, W - M, 291, { align: 'right' });
+    if (op.assinatura) doc.text(pdfTxt(op.assinatura), M, 287.5);
   }
   return doc;
 }

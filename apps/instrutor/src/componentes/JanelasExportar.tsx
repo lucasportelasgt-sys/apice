@@ -8,17 +8,21 @@ import { csvAgenda, mesesDoCiclo } from '../exportar/agenda';
 import { baixarArquivo, compartilharArquivo, podeCompartilhar } from '../exportar/arquivo';
 import { linkWhats, opcoesTexto, slug, telWhats, textoFicha } from '../exportar/texto';
 import type { FolhaImagem } from '../exportar/imagens';
+import { carregarLogo } from '../exportar/identidade';
 
 interface Base {
   plano: Plano;
   marca: string;
+  /** Nome, CREF e WhatsApp do instrutor. */
+  assinatura?: string;
+  logoUrl?: string | null;
   extrasOn: ExtrasLigados;
   videos: MapaVideos;
   aoFechar: () => void;
 }
 
 /** PDF A4: escolhe dicas e vídeos, gera e baixa (a biblioteca só carrega aqui). */
-export function JanelaPdf({ plano, marca, extrasOn, videos, aoFechar }: Base) {
+export function JanelaPdf({ plano, marca, assinatura, logoUrl, extrasOn, videos, aoFechar }: Base) {
   const avisar = useAviso();
   const [dicas, setDicas] = useState(true);
   const [video, setVideo] = useState(true);
@@ -28,7 +32,16 @@ export function JanelaPdf({ plano, marca, extrasOn, videos, aoFechar }: Base) {
     setGerando(true);
     try {
       const { montarPdfFicha } = await import('../exportar/pdfFicha');
-      const doc = montarPdfFicha(plano, { marca, extrasOn, videos, dicas, video });
+      const logo = await carregarLogo(logoUrl);
+      const doc = montarPdfFicha(plano, {
+        marca,
+        assinatura,
+        logo,
+        extrasOn,
+        videos,
+        dicas,
+        video,
+      });
       const nome = `Ficha_${slug(plano.aluno)}_${plano.inicio}.pdf`;
       baixarArquivo(nome, doc.output('blob'));
       avisar('PDF pronto: ' + nome, 'sucesso');
@@ -72,13 +85,14 @@ export function JanelaPdf({ plano, marca, extrasOn, videos, aoFechar }: Base) {
 export function JanelaTexto({
   plano,
   marca,
+  assinatura,
   extrasOn,
   videos,
   telefone,
   aoFechar,
 }: Base & { telefone: string | null | undefined }) {
   const avisar = useAviso();
-  const montar = (q: string) => textoFicha(plano, q, { marca, extrasOn, videos });
+  const montar = (q: string) => textoFicha(plano, q, { marca, extrasOn, videos, assinatura });
   const [qual, setQual] = useState('todas');
   const [texto, setTexto] = useState(() => montar('todas'));
   const tel = telWhats(telefone);
@@ -218,7 +232,14 @@ export function JanelaImagens({ plano, marca, aoFechar }: Omit<Base, 'extrasOn' 
 }
 
 /** Calendário do ciclo em PDF (um mês por folha) e o arquivo para o Google Agenda. */
-export function JanelaCalendario({ plano, marca, videos, aoFechar }: Omit<Base, 'extrasOn'>) {
+export function JanelaCalendario({
+  plano,
+  marca,
+  assinatura,
+  logoUrl,
+  videos,
+  aoFechar,
+}: Omit<Base, 'extrasOn'>) {
   const avisar = useAviso();
   const [detalhes, setDetalhes] = useState(true);
   const [gerando, setGerando] = useState(false);
@@ -228,7 +249,8 @@ export function JanelaCalendario({ plano, marca, videos, aoFechar }: Omit<Base, 
     setGerando(true);
     try {
       const { montarCalendarioPdf } = await import('../exportar/calendario');
-      const doc = montarCalendarioPdf(plano, { marca, videos, detalhes });
+      const logo = await carregarLogo(logoUrl);
+      const doc = montarCalendarioPdf(plano, { marca, assinatura, logo, videos, detalhes });
       const nome = `Calendario_${slug(plano.aluno)}_${plano.inicio}.pdf`;
       baixarArquivo(nome, doc.output('blob'));
       avisar('Calendário pronto: ' + nome, 'sucesso');
