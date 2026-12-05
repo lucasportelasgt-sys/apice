@@ -52,7 +52,8 @@ A base está pronta e testada no computador. **Falta a parte que só você pode 
    - [x] migração `20261204000400_permissoes_service_role.sql` aplicada e `rls.sql` com 50 de 50; chave secreta conferida;
    - [ ] configurar o login (e-mail e Google) e as URLs de redirecionamento;
    - [ ] criar o seu usuário de instrutor (passo 7).
-2. **Importação**: preencher `IMPORTAR_EMAIL_INSTRUTOR` no `.env` e rodar `npm run importar`.
+2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos; falta só o login com Google (passo 5).
+   - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
 3. **GitHub** (`docs/publicar.md`): criar o repositório `apice` (público), fazer `git push`, ligar o Pages (GitHub Actions) e criar as 2 variáveis.
 4. **Marca**: mandar as cores e o logo do Ápice. Hoje as cores e o ícone (um pico de montanha) são **provisórios**:
    - troca das cores: `packages/core/src/tema/tokens.ts`;
