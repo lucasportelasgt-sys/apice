@@ -30,3 +30,49 @@ test('Instrutor logado navega pelas abas', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Olá, Paulo' })).toBeVisible();
   expect(erros).toEqual([]);
 });
+
+test('Alunos: busca, abre o aluno, vê fichas e evolução', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/alunos');
+  const lista = page.getByRole('list', { name: 'Lista de alunos' });
+  await page.getByLabel('Buscar aluno').fill('carlos');
+  await expect(lista.getByRole('listitem')).toHaveCount(1);
+  await page.getByLabel('Buscar aluno').fill('');
+  await expect(lista.getByRole('button', { name: 'Ficha atual de Bruna Fictícia' })).toBeVisible();
+
+  await lista.getByRole('link', { name: /Bruna Fictícia/ }).click();
+  await expect(page.getByRole('heading', { name: 'Bruna Fictícia' })).toBeVisible();
+  await expect(
+    page.getByRole('list', { name: 'Fichas do aluno' }).getByText('atual'),
+  ).toBeVisible();
+  const tabela = page.getByRole('table');
+  await expect(tabela.getByRole('row', { name: /Flexões/ })).toContainText('+4');
+  await conferirCelular(page);
+  expect(erros).toEqual([]);
+});
+
+test('Alunos: cadastra, edita e exclui (com confirmação)', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/alunos');
+  await page.getByRole('button', { name: '+ Novo aluno' }).click();
+  const janela = page.getByRole('dialog', { name: 'Novo aluno' });
+  await janela.getByLabel('Nome').fill('Eva Nova');
+  await janela.getByLabel('WhatsApp (com DDD)').fill('11 97777-6666');
+  await conferirCelular(page);
+  await janela.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('heading', { name: 'Eva Nova' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Editar dados' }).click();
+  const editar = page.getByRole('dialog', { name: 'Editar dados do aluno' });
+  await editar.getByLabel('Nome').fill('Eva Nova Silva');
+  await editar.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('heading', { name: 'Eva Nova Silva' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Excluir aluno' }).click();
+  const conf = page.getByRole('dialog', { name: 'Excluir aluno?' });
+  await expect(conf).toContainText('Não tem como desfazer');
+  await conf.getByRole('button', { name: 'Excluir para sempre' }).click();
+  await expect(page.getByRole('heading', { name: 'Alunos' })).toBeVisible();
+  await expect(page.getByText('Eva Nova Silva')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});

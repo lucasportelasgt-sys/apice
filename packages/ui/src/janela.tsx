@@ -100,3 +100,46 @@ export function useAviso() {
   if (!c) throw new Error('useAviso precisa estar dentro de <ProvedorAvisos>.');
   return c;
 }
+
+/** Pergunta antes de algo difícil de desfazer (excluir, substituir). */
+export function JanelaConfirmar({
+  aberta,
+  titulo,
+  children,
+  textoConfirmar,
+  perigo = false,
+  aoConfirmar,
+  aoFechar,
+}: {
+  aberta: boolean;
+  titulo: string;
+  children: ReactNode;
+  textoConfirmar: string;
+  perigo?: boolean;
+  aoConfirmar: () => void;
+  aoFechar: () => void;
+}) {
+  return (
+    <Janela
+      aberta={aberta}
+      titulo={titulo}
+      aoFechar={aoFechar}
+      rodape={
+        <>
+          <button type="button" className="ap-botao ap-botao--secundario" onClick={aoFechar}>
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className={`ap-botao ap-botao--${perigo ? 'perigo' : 'principal'}`}
+            onClick={aoConfirmar}
+          >
+            {textoConfirmar}
+          </button>
+        </>
+      }
+    >
+      {children}
+    </Janela>
+  );
+}

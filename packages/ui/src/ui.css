@@ -380,3 +380,157 @@
   background: var(--cor-perigo);
   color: #fff;
 }
+
+/* ---------- Listas de alunos, avatar, etiquetas ---------- */
+.ap-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-m);
+}
+.ap-cabecalho .ap-botao {
+  width: auto;
+}
+.ap-cartoes {
+  list-style: none;
+  margin: var(--espaco-l) 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-s);
+}
+.ap-aluno {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-s);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+  padding: var(--espaco-s) var(--espaco-m);
+}
+.ap-aluno__abrir {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-m);
+  min-height: var(--toque-minimo);
+  color: inherit;
+  text-decoration: none;
+}
+.ap-aluno__texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ap-aluno__nome {
+  font-weight: 700;
+}
+.ap-aluno .ap-aluno__acao {
+  width: auto;
+  padding: var(--espaco-s) var(--espaco-m);
+  font-size: var(--tamanho-pequeno);
+}
+.ap-avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+}
+.ap-cabecalho-aluno {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-m);
+}
+.ap-cabecalho-aluno .ap-titulo {
+  margin: 0;
+}
+.ap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-xs);
+  margin: var(--espaco-xs) 0;
+}
+.ap-chip {
+  display: inline-block;
+  padding: 0 var(--espaco-s);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie-alta);
+  font-size: 12px;
+  line-height: 22px;
+  margin-left: var(--espaco-xs);
+}
+.ap-chips .ap-chip {
+  margin-left: 0;
+}
+.ap-chip--destaque {
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+.ap-chip--perigo {
+  background: var(--cor-perigo);
+  color: #fff;
+}
+.ap-chip--aviso {
+  background: var(--cor-aviso);
+  color: var(--cor-fundo);
+}
+.ap-voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
+  color: var(--cor-primaria);
+  font-weight: 600;
+}
+.ap-quebra {
+  overflow-wrap: anywhere;
+}
+a.ap-botao {
+  text-decoration: none;
+}
+.ap-botao--curto {
+  width: auto;
+  flex: none;
+}
+
+/* ---------- Tabelas ---------- */
+.ap-tabela-rolagem {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.ap-tabela {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--tamanho-pequeno);
+}
+.ap-tabela th,
+.ap-tabela td {
+  padding: var(--espaco-xs) var(--espaco-s);
+  border-bottom: 1px solid var(--cor-borda);
+  text-align: left;
+  white-space: nowrap;
+}
+.ap-tabela thead th {
+  color: var(--cor-texto-suave);
+}
+.ap-tabela tbody th {
+  font-weight: 600;
+  white-space: normal;
+}
+.ap-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.ap-melhorou {
+  color: var(--cor-sucesso);
+  font-weight: 700;
+}
+.ap-piorou {
+  color: var(--cor-perigo);
+  font-weight: 700;
+}

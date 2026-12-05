@@ -1,6 +1,8 @@
 /**
  * Dados FICTÍCIOS para os testes de tela. Nunca coloque dados reais de alunos aqui.
  */
+import { gerar } from '@apice/motor';
+import { formDeExemplo } from '../packages/core/src/anamnese';
 import type { BancoFalso, FuncaoRpc } from './supabase-falso';
 
 export const INSTRUTOR = {
@@ -26,9 +28,12 @@ export function bancoDoInstrutor(): BancoFalso {
       aluno('a2', 'Carlos Fictício', 'M'),
       aluno('a3', 'Dora Exemplo', 'F', { status: 'pausado' }),
     ],
-    fichas: [],
+    fichas: [fichaAtiva(ID_A1)],
     registros: [],
-    avaliacoes: [],
+    avaliacoes: [
+      avaliacao('av1', '2026-09-01', 70, 82, { flexoes: 12, prancha: 40 }),
+      avaliacao('av2', '2026-11-01', 68.5, 79, { flexoes: 16, prancha: 55 }),
+    ],
     anamneses: [],
     pagamentos: [],
     alertas: [],
@@ -45,7 +50,7 @@ export const RPCS_INSTRUTOR: Record<string, FuncaoRpc> = {
 
 function aluno(n: string, nome: string, sexo: 'M' | 'F', extra: Record<string, unknown> = {}) {
   return {
-    id: `00000000-0000-4000-8000-0000000000${n.replace('a', 'a0')}`,
+    id: `00000000-0000-4000-8000-0000000000${n}`,
     instrutor_id: INSTRUTOR.id,
     user_id: null,
     nome,
@@ -59,5 +64,53 @@ function aluno(n: string, nome: string, sexo: 'M' | 'F', extra: Record<string, u
     extras: {},
     criado_em: '2026-01-01T00:00:00Z',
     ...extra,
+  };
+}
+
+export const ID_A1 = '00000000-0000-4000-8000-0000000000a1';
+export const ID_FICHA_A1 = '00000000-0000-4000-8000-0000000000f1';
+
+/** Ficha gerada pelo motor de verdade, com a anamnese de exemplo 1 do app atual. */
+function fichaAtiva(alunoId: string) {
+  const anamnese = {
+    ...formDeExemplo('ex1', '2026-11-30'),
+    nome: 'Bruna Fictícia',
+    sexo: 'F' as const,
+  };
+  const { plano } = gerar(anamnese);
+  return {
+    id: ID_FICHA_A1,
+    aluno_id: alunoId,
+    instrutor_id: INSTRUTOR.id,
+    criada_em: '2026-11-30T10:00:00Z',
+    inicio: plano.inicio,
+    semanas: plano.semanas,
+    ativa: true,
+    anamnese,
+    plano,
+    extras: {},
+    atualizado_em: '2026-11-30T10:00:00Z',
+  };
+}
+
+function avaliacao(
+  id: string,
+  data: string,
+  peso: number,
+  cintura: number,
+  testes: Record<string, number>,
+) {
+  return {
+    id,
+    aluno_id: ID_A1,
+    data,
+    peso,
+    cintura,
+    pa_s: 120,
+    pa_d: 80,
+    fc_rep: 60,
+    testes,
+    rm: {},
+    criado_em: data,
   };
 }

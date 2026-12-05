@@ -1,0 +1,171 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { formatarData } from '@apice/core';
+import {
+  Botao,
+  Cartao,
+  Conteudo,
+  JanelaConfirmar,
+  mensagemDeErro,
+  useAviso,
+  useCarregar,
+} from '@apice/ui';
+import { excluirAluno, listarAvaliacoes, listarFichasDoAluno, obterAluno } from '../dados';
+import { Avatar } from '../componentes/Avatar';
+import { FormAluno } from '../componentes/FormAluno';
+import { PaginaDoAluno } from '../componentes/PaginaDoAluno';
+import { TabelaEvolucao } from '../componentes/TabelaEvolucao';
+import { objetivoDaFicha } from './Alunos';
+import { idadeDe } from '../util';
+
+/** Tudo de um aluno: fichas, avaliações, evolução, financeiro e página. */
+export function Aluno() {
+  const { id = '' } = useParams();
+  const navegar = useNavigate();
+  const avisar = useAviso();
+  const [editando, setEditando] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+  const carga = useCarregar(async () => {
+    const [aluno, fichas, avaliacoes] = await Promise.all([
+      obterAluno(id),
+      listarFichasDoAluno(id),
+      listarAvaliacoes(id),
+    ]);
+    return { aluno, fichas, avaliacoes };
+  }, [id]);
+
+  async function excluir() {
+    try {
+      await excluirAluno(id);
+      avisar('Aluno excluído.', 'sucesso');
+      navegar('/alunos');
+    } catch (e) {
+      avisar(mensagemDeErro(e), 'erro');
+    }
+  }
+
+  return (
+    <Conteudo carga={carga}>
+      {({ aluno, fichas, avaliacoes }) => {
+        const atual = fichas.find((f) => f.ativa);
+        const idade = idadeDe(aluno.nascimento);
+        return (
+          <>
+            <p>
+              <Link to="/alunos" className="ap-voltar">
+                ← Alunos
+              </Link>
+            </p>
+            <div className="ap-cabecalho-aluno">
+              <Avatar id={aluno.id} nome={aluno.nome} />
+              <div>
+                <h1 className="ap-titulo">{aluno.nome}</h1>
+                <p className="ap-etiqueta">
+                  {[idade != null ? `${idade} anos` : null, objetivoDaFicha(atual), aluno.telefone]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              </div>
+            </div>
+            {aluno.perfis.length ? (
+              <p className="ap-chips">
+                {aluno.perfis.map((p) => (
+                  <span key={p} className="ap-chip">
+                    {p}
+                  </span>
+                ))}
+              </p>
+            ) : null}
+
+            <div className="ap-linha-botoes">
+              {atual ? (
+                <Botao onClick={() => navegar(`/fichas/${atual.id}`)}>Abrir ficha atual</Botao>
+              ) : null}
+              <Botao
+                variante={atual ? 'secundario' : 'principal'}
+                onClick={() => navegar(`/alunos/${aluno.id}/anamnese`)}
+              >
+                Anamnese e nova ficha
+              </Botao>
+              <Botao variante="secundario" onClick={() => setEditando(true)}>
+                Editar dados
+              </Botao>
+            </div>
+            <p />
+
+            <Cartao titulo="Fichas">
+              {fichas.length === 0 ? (
+                <p className="ap-suave">Nenhuma ficha ainda.</p>
+              ) : (
+                <ul className="ap-lista" aria-label="Fichas do aluno">
+                  {fichas.map((f) => (
+                    <li key={f.id}>
+                      <span>
+                        <b>{formatarData(f.criada_em)}</b> · {f.plano.objetivoNome} · {f.semanas}{' '}
+                        semanas · {f.plano.dias}x/semana
+                        {f.ativa ? <span className="ap-chip ap-chip--destaque">atual</span> : null}
+                      </span>
+                      <Link
+                        className="ap-botao ap-botao--secundario ap-botao--curto"
+                        to={`/fichas/${f.id}`}
+                      >
+                        Abrir
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Cartao>
+
+            <Cartao titulo="Evolução">
+              <TabelaEvolucao avaliacoes={avaliacoes} />
+            </Cartao>
+
+            <Cartao titulo="Financeiro">
+              <p className="ap-suave">Em construção (etapa 1.4).</p>
+            </Cartao>
+
+            <Cartao titulo="Página do aluno">
+              <PaginaDoAluno
+                aluno={aluno}
+                aoMudar={(a) => carga.setDados((d) => (d ? { ...d, aluno: a } : d))}
+              />
+            </Cartao>
+
+            <Botao variante="perigo" onClick={() => setExcluindo(true)}>
+              Excluir aluno
+            </Botao>
+
+            {editando ? (
+              <FormAluno
+                aberta
+                aluno={aluno}
+                aoFechar={() => setEditando(false)}
+                aoSalvar={(a) => {
+                  setEditando(false);
+                  carga.setDados((d) => (d ? { ...d, aluno: a } : d));
+                }}
+              />
+            ) : null}
+            <JanelaConfirmar
+              aberta={excluindo}
+              titulo="Excluir aluno?"
+              textoConfirmar="Excluir para sempre"
+              perigo
+              aoConfirmar={excluir}
+              aoFechar={() => setExcluindo(false)}
+            >
+              <p>
+                Isto apaga <b>{aluno.nome}</b> e tudo dele: fichas, registros, avaliações,
+                pagamentos e anamneses. <b>Não tem como desfazer.</b>
+              </p>
+              <p className="ap-suave">
+                Se quiser só parar de ver, mude a situação para Inativo em Editar dados.
+              </p>
+            </JanelaConfirmar>
+          </>
+        );
+      }}
+    </Conteudo>
+  );
+}

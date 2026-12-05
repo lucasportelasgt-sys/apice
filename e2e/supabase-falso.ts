@@ -90,9 +90,45 @@ function escolherColunas(linhas: Linha[], params: URLSearchParams): Linha[] {
   return linhas.map((l) => Object.fromEntries(cols.map((c) => [c, l[c] ?? null])));
 }
 
+/** Valores padrão das colunas, iguais às migrações (supabase/migrations). */
+const PADROES: Record<string, Linha> = {
+  alunos: {
+    user_id: null,
+    status: 'ativo',
+    perfis: [],
+    financeiro: {},
+    extras: {},
+    nascimento: null,
+    sexo: null,
+    telefone: null,
+    email: null,
+  },
+  fichas: { ativa: false, anamnese: {}, extras: {} },
+  anamneses: { dados: {}, parq: null, status: 'pendente', revisada_em: null },
+  avaliacoes: { testes: {}, rm: {} },
+  registros: {
+    itens: [],
+    origem: 'aluno',
+    letra: null,
+    pse: null,
+    nota: null,
+    km: null,
+    tempo: null,
+    dor: null,
+  },
+  comentarios: { lido_em: null },
+  alertas: { destaque: false, resolvido_em: null, registro_id: null, detalhe: null },
+  pagamentos: { metodo: 'pix' },
+  convites: { usado_em: null, usado_por: null, email: null },
+};
+
 function preencher(tabela: string, l: Linha): Linha {
   const agora = new Date().toISOString();
-  const n: Linha = { ...l };
+  const n: Linha = { ...structuredClone(PADROES[tabela] ?? {}), ...l };
+  if (['fichas', 'anamneses', 'registros'].includes(tabela)) n.atualizado_em ??= agora;
+  if (tabela === 'anamneses') n.criada_em ??= agora;
+  if (tabela === 'fichas') n.criada_em ??= agora;
+  if (tabela === 'convites') n.expira_em ??= new Date(Date.now() + 7 * 86400000).toISOString();
   if (
     !('id' in n) &&
     !['convites', 'termos', 'consentimentos', 'videos_exercicios'].includes(tabela)
