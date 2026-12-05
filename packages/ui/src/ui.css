@@ -1326,3 +1326,17 @@ a.ap-botao {
   gap: 4px;
   width: 100%;
 }
+.ap-refs li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.ap-refs li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 0;
+}
+.ap-refs .ap-nivel {
+  margin-top: 12px;
+}
