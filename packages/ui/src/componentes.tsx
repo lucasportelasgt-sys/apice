@@ -64,14 +64,17 @@ export function Mensagem({
 export function Pagina({
   titulo,
   acoes,
+  nav,
   children,
 }: {
   titulo: string;
   acoes?: ReactNode;
+  /** Barra de navegação do rodapé (NavInferior). */
+  nav?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className="ap-pagina">
+    <div className={`ap-pagina${nav ? ' ap-pagina--com-nav' : ''}`}>
       <header className="ap-topo">
         <span className="ap-topo__marca" aria-hidden="true">
           ▲
@@ -80,6 +83,20 @@ export function Pagina({
         {acoes ? <div className="ap-topo__acoes">{acoes}</div> : null}
       </header>
       <main className="ap-conteudo">{children}</main>
+      {nav}
     </div>
   );
+}
+
+/** Mostra carregando, erro ou o conteúdo de uma carga (useCarregar). */
+export function Conteudo<T>({
+  carga,
+  children,
+}: {
+  carga: { dados: T | null; erro: string | null };
+  children: (dados: T) => ReactNode;
+}) {
+  if (carga.erro) return <Mensagem tipo="erro">{carga.erro}</Mensagem>;
+  if (carga.dados === null) return <Carregando />;
+  return <>{children(carga.dados)}</>;
 }

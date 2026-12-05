@@ -6,10 +6,16 @@ import {
   Carregando,
   Mensagem,
   Pagina,
+  ProvedorAvisos,
   TelaLogin,
   useSessao,
 } from '@apice/ui';
-import { Inicio } from './Inicio';
+import { Estrutura } from './Estrutura';
+import { Hoje } from './telas/Hoje';
+import { Alunos } from './telas/Alunos';
+import { Biblioteca } from './telas/Biblioteca';
+import { Modelos } from './telas/Modelos';
+import { Perfil } from './telas/Perfil';
 
 const TITULO = NOMES_APPS.instrutor;
 
@@ -41,8 +47,17 @@ export function App() {
   }
 
   return (
-    <Routes>
-      <Route path="*" element={<Inicio />} />
-    </Routes>
+    <ProvedorAvisos>
+      <Routes>
+        <Route element={<Estrutura />}>
+          <Route index element={<Hoje />} />
+          <Route path="alunos" element={<Alunos />} />
+          <Route path="biblioteca" element={<Biblioteca />} />
+          <Route path="modelos" element={<Modelos />} />
+          <Route path="perfil" element={<Perfil />} />
+          <Route path="*" element={<Hoje />} />
+        </Route>
+      </Routes>
+    </ProvedorAvisos>
   );
 }

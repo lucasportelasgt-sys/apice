@@ -1,20 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-/** Nada pode passar da largura da tela, e os botões precisam ter pelo menos 44 px. */
-async function conferirCelular(page: Page) {
-  const larguras = await page.evaluate(() => [
-    document.documentElement.scrollWidth,
-    window.innerWidth,
-  ]);
-  expect(larguras[0], 'rolagem para o lado').toBeLessThanOrEqual(larguras[1]);
-  const pequenos = await page.evaluate(() =>
-    [...document.querySelectorAll('button, a[href], input')]
-      .filter((el) => (el as HTMLElement).offsetParent !== null)
-      .map((el) => ({ el: el.outerHTML.slice(0, 60), h: el.getBoundingClientRect().height }))
-      .filter((x) => x.h < 44),
-  );
-  expect(pequenos, 'alvos de toque menores que 44 px').toEqual([]);
-}
+import { expect, test } from '@playwright/test';
+import { conferirCelular } from './ajuda';
 
 test('Ápice Instrutor abre e pede login', async ({ page }) => {
   const erros: string[] = [];

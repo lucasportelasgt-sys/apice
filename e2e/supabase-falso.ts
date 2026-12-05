@@ -1,0 +1,240 @@
+/**
+ * Supabase FALSO para os testes de tela.
+ * O build do e2e aponta para https://teste-e2e.supabase.invalid (scripts/e2e.mjs).
+ * Aqui o Playwright responde a essas chamadas com um banco em memória, com dados fictícios.
+ * Imita só o que os apps usam do PostgREST: filtros simples, ordem, limite, insert, upsert,
+ * update, delete e algumas funções (rpc). Não há RLS aqui: o RLS é testado em supabase/testes.
+ */
+import type { Page, Route } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+
+export const URL_FALSA = 'https://teste-e2e.supabase.invalid';
+type Linha = Record<string, unknown>;
+export type BancoFalso = Record<string, Linha[]>;
+export type FuncaoRpc = (args: Linha, banco: BancoFalso) => unknown;
+
+const CHAVES = ['id', 'token', 'versao'];
+const CONTROLE = new Set(['select', 'order', 'limit', 'offset', 'on_conflict', 'columns']);
+
+function comparar(valor: unknown, op: string, alvo: string): boolean {
+  const v = valor === null || valor === undefined ? null : String(valor);
+  switch (op) {
+    case 'eq':
+      return v === alvo;
+    case 'neq':
+      return v !== alvo;
+    case 'gt':
+      return v !== null && (isNum(v, alvo) ? +v > +alvo : v > alvo);
+    case 'gte':
+      return v !== null && (isNum(v, alvo) ? +v >= +alvo : v >= alvo);
+    case 'lt':
+      return v !== null && (isNum(v, alvo) ? +v < +alvo : v < alvo);
+    case 'lte':
+      return v !== null && (isNum(v, alvo) ? +v <= +alvo : v <= alvo);
+    case 'in':
+      return alvo
+        .replace(/^\(|\)$/g, '')
+        .split(',')
+        .map((s) => s.replace(/^"|"$/g, ''))
+        .includes(v ?? '');
+    case 'is':
+      return alvo === 'null' ? v === null : v === alvo;
+    default:
+      throw new Error(`Supabase falso: filtro "${op}" não implementado`);
+  }
+}
+const isNum = (a: string, b: string) => a !== '' && b !== '' && !isNaN(+a) && !isNaN(+b);
+
+function filtrar(linhas: Linha[], params: URLSearchParams): Linha[] {
+  let r = linhas;
+  for (const [col, expr] of params) {
+    if (CONTROLE.has(col)) continue;
+    const neg = expr.startsWith('not.');
+    const e = neg ? expr.slice(4) : expr;
+    const i = e.indexOf('.');
+    const op = e.slice(0, i);
+    const alvo = decodeURIComponent(e.slice(i + 1));
+    r = r.filter((l) => comparar(l[col], op, alvo) !== neg);
+  }
+  return r;
+}
+
+function ordenar(linhas: Linha[], params: URLSearchParams): Linha[] {
+  const ordem = params.get('order');
+  let r = [...linhas];
+  if (ordem) {
+    const partes = ordem.split(',').map((p) => p.split('.'));
+    r.sort((a, b) => {
+      for (const [col, dir] of partes) {
+        const x = a[col] as string | number;
+        const y = b[col] as string | number;
+        if (x === y) continue;
+        const s = x > y ? 1 : -1;
+        return dir === 'desc' ? -s : s;
+      }
+      return 0;
+    });
+  }
+  const off = Number(params.get('offset') || 0);
+  const lim = params.get('limit');
+  r = r.slice(off, lim ? off + Number(lim) : undefined);
+  return r;
+}
+
+function escolherColunas(linhas: Linha[], params: URLSearchParams): Linha[] {
+  const sel = params.get('select');
+  if (!sel || sel === '*') return linhas;
+  if (sel.includes('('))
+    throw new Error(`Supabase falso: select com junção não implementado (${sel})`);
+  const cols = sel.split(',').map((c) => c.trim());
+  return linhas.map((l) => Object.fromEntries(cols.map((c) => [c, l[c] ?? null])));
+}
+
+function preencher(tabela: string, l: Linha): Linha {
+  const agora = new Date().toISOString();
+  const n: Linha = { ...l };
+  if (
+    !('id' in n) &&
+    !['convites', 'termos', 'consentimentos', 'videos_exercicios'].includes(tabela)
+  )
+    n.id = randomUUID();
+  if (tabela === 'convites' && !n.token) n.token = randomUUID().replace(/-/g, '');
+  n.criado_em ??= agora;
+  return n;
+}
+
+function mesmaChave(a: Linha, b: Linha, cols: string[]) {
+  return cols.every((c) => String(a[c]) === String(b[c]));
+}
+
+export function criarResponder(banco: BancoFalso, rpcs: Record<string, FuncaoRpc> = {}) {
+  return async (route: Route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const caminho = url.pathname;
+    const json = (dados: unknown, status = 200) =>
+      route.fulfill({
+        status,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*' },
+        body: JSON.stringify(dados),
+      });
+
+    if (req.method() === 'OPTIONS')
+      return route.fulfill({
+        status: 204,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-headers': '*',
+          'access-control-allow-methods': '*',
+        },
+      });
+
+    if (caminho.startsWith('/auth/v1/')) return json({});
+
+    if (caminho.startsWith('/rest/v1/rpc/')) {
+      const fn = caminho.slice('/rest/v1/rpc/'.length);
+      const f = rpcs[fn];
+      if (!f) return json({ message: `função ${fn} não existe no Supabase falso` }, 404);
+      try {
+        return json(f(req.postDataJSON() ?? {}, banco) ?? null);
+      } catch (e) {
+        return json({ message: (e as Error).message, code: 'P0001' }, 400);
+      }
+    }
+
+    if (caminho.startsWith('/storage/v1/')) return json({ Key: 'falso' });
+
+    const tabela = caminho.replace('/rest/v1/', '');
+    banco[tabela] ??= [];
+    const params = url.searchParams;
+    const prefer = req.headers()['prefer'] ?? '';
+    const umSo = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object');
+    const devolver = (linhas: Linha[], status = 200) => {
+      const r = escolherColunas(linhas, params);
+      if (umSo) {
+        if (r.length !== 1)
+          return json(
+            { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' },
+            406,
+          );
+        return json(r[0], status);
+      }
+      return json(r, status);
+    };
+
+    switch (req.method()) {
+      case 'GET':
+      case 'HEAD':
+        return devolver(ordenar(filtrar(banco[tabela], params), params));
+      case 'POST': {
+        const corpo = req.postDataJSON();
+        const novas = (Array.isArray(corpo) ? corpo : [corpo]).map((l: Linha) =>
+          preencher(tabela, l),
+        );
+        const upsert = prefer.includes('merge-duplicates') || prefer.includes('ignore-duplicates');
+        const cols =
+          params.get('on_conflict')?.split(',') ??
+          CHAVES.filter((c) => novas[0] && c in novas[0]).slice(0, 1);
+        const gravadas: Linha[] = [];
+        for (const n of novas) {
+          const i = upsert ? banco[tabela].findIndex((l) => mesmaChave(l, n, cols)) : -1;
+          if (i >= 0) {
+            if (prefer.includes('ignore-duplicates')) continue;
+            banco[tabela][i] = { ...banco[tabela][i], ...n };
+            gravadas.push(banco[tabela][i]);
+          } else {
+            banco[tabela].push(n);
+            gravadas.push(n);
+          }
+        }
+        return prefer.includes('return=representation') ? devolver(gravadas, 201) : json(null, 201);
+      }
+      case 'PATCH': {
+        const mudanca = req.postDataJSON() as Linha;
+        const alvo = filtrar(banco[tabela], params);
+        for (const l of alvo) Object.assign(l, mudanca);
+        return prefer.includes('return=representation') ? devolver(alvo) : json(null, 204);
+      }
+      case 'DELETE': {
+        const alvo = new Set(filtrar(banco[tabela], params));
+        banco[tabela] = banco[tabela].filter((l) => !alvo.has(l));
+        return prefer.includes('return=representation') ? devolver([...alvo]) : json(null, 204);
+      }
+    }
+    return json({ message: 'método não suportado' }, 405);
+  };
+}
+
+/** Coloca uma sessão de login falsa no navegador (o supabase-js lê do localStorage). */
+export async function entrarComo(page: Page, usuario: { id: string; email: string }) {
+  const sessao = {
+    access_token: 'token-falso',
+    refresh_token: 'refresh-falso',
+    token_type: 'bearer',
+    expires_in: 3600 * 24,
+    expires_at: Math.floor(Date.now() / 1000) + 3600 * 24,
+    user: {
+      id: usuario.id,
+      email: usuario.email,
+      aud: 'authenticated',
+      role: 'authenticated',
+      app_metadata: {},
+      user_metadata: {},
+      created_at: new Date().toISOString(),
+    },
+  };
+  await page.addInitScript((s) => {
+    localStorage.setItem('sb-teste-e2e-auth-token', s);
+  }, JSON.stringify(sessao));
+}
+
+/** Liga o Supabase falso nesta página. Devolve o banco, para o teste conferir o que foi gravado. */
+export async function ligarSupabaseFalso(
+  page: Page,
+  banco: BancoFalso,
+  rpcs: Record<string, FuncaoRpc> = {},
+): Promise<BancoFalso> {
+  await page.route(`${URL_FALSA}/**`, criarResponder(banco, rpcs));
+  return banco;
+}

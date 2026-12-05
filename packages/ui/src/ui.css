@@ -192,3 +192,191 @@
     transform: rotate(360deg);
   }
 }
+
+/* ---------- Formulário ---------- */
+.ap-campo select,
+.ap-campo textarea {
+  min-height: var(--toque-minimo);
+  padding: var(--espaco-s) var(--espaco-m);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-s);
+  background: var(--cor-superficie);
+  width: 100%;
+}
+.ap-campo__ajuda {
+  margin: 0;
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-suave);
+}
+.ap-marcacao {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-s);
+  min-height: var(--toque-minimo);
+}
+.ap-marcacao input {
+  margin: 0;
+  accent-color: var(--cor-primaria);
+}
+.ap-marcacao label {
+  cursor: pointer;
+}
+.ap-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--espaco-m);
+}
+.ap-so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.ap-linha-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-s);
+}
+.ap-linha-botoes .ap-botao {
+  width: auto;
+  flex: 1 1 auto;
+}
+
+/* ---------- Navegação no rodapé ---------- */
+.ap-pagina--com-nav .ap-conteudo {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+.ap-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-around;
+  background: var(--cor-superficie);
+  border-top: 1px solid var(--cor-borda);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.ap-nav__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  font-size: 12px;
+  color: var(--cor-texto-suave);
+  text-decoration: none;
+}
+.ap-nav__item--ativo {
+  color: var(--cor-primaria);
+  font-weight: 700;
+}
+.ap-nav__icone {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+.ap-nav__icone svg {
+  width: 24px;
+  height: 24px;
+}
+.ap-nav__contador {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-perigo);
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* ---------- Janela (modal) ---------- */
+.ap-janela {
+  width: min(640px, 100vw);
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-l) var(--raio-l) 0 0;
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+@media (min-width: 700px) {
+  .ap-janela {
+    margin: auto;
+    border-radius: var(--raio-l);
+  }
+}
+.ap-janela::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.ap-janela__topo {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-s);
+  padding: var(--espaco-m) var(--espaco-l);
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+.ap-janela__topo h2 {
+  margin: 0;
+  font-size: var(--tamanho-base);
+  flex: 1;
+}
+.ap-janela__fechar {
+  background: none;
+  border: 0;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ap-janela__corpo {
+  padding: var(--espaco-l);
+}
+.ap-janela__rodape {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--espaco-s);
+  padding: var(--espaco-m) var(--espaco-l);
+  padding-bottom: max(var(--espaco-m), env(safe-area-inset-bottom));
+  background: var(--cor-superficie);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* ---------- Avisos rápidos ---------- */
+.ap-avisos {
+  position: fixed;
+  left: 50%;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-s);
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.ap-aviso {
+  padding: var(--espaco-m) var(--espaco-l);
+  border-radius: var(--raio-m);
+  background: var(--cor-texto);
+  color: var(--cor-fundo);
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+}
+.ap-aviso--erro {
+  background: var(--cor-perigo);
+  color: #fff;
+}

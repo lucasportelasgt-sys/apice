@@ -1,10 +1,33 @@
 # Estado do projeto Ápice
 
-_Atualizado em 04/12/2026, no fim da Fase 0 (Fundação)._
+_Atualizado em 04/12/2026, durante a Fase 1 (Ápice Instrutor)._
 
 ## Resumo
 
-A base está pronta e testada no computador. **Falta a parte que só você pode fazer:** criar o Supabase e o repositório no GitHub (lista abaixo). Depois disso, o app do instrutor publicado mostra "Olá, Lucas" com os seus alunos importados.
+A Fase 0 está pronta e publicada (só falta o login com Google). A Fase 1 está em andamento: veja a lista abaixo.
+
+## Fase 1: andamento
+
+Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simples do aluno já nesta fase; termo provisório v0.1 escrito pelo Claude e lido por você; pressão "11/7" convertida no formulário; logo enviado para o Supabase Storage.
+
+- [x] **1.1 Esqueleto**: navegação no rodapé (Hoje, Alunos, Biblioteca, Modelos, Perfil), camada de dados em `apps/instrutor/src/dados/`, componentes novos em `packages/ui` (seleção, marcação, texto longo, janela, avisos, carregamento) e **testes de tela logados**: o Playwright responde às chamadas do Supabase com um banco falso em memória (`e2e/supabase-falso.ts`, dados fictícios em `e2e/dados-teste.ts`).
+- [ ] 1.2 Anamnese compartilhada e teste de paridade do motor
+- [ ] 1.3 Alunos
+- [ ] 1.4 Gráficos e financeiro
+- [ ] 1.5 Anamnese completa
+- [ ] 1.6 Gerar e ver a ficha
+- [ ] 1.7 Editar a ficha
+- [ ] 1.8 Tela Hoje e registro pelo instrutor
+- [ ] 1.9 Exportações: PDF, WhatsApp, imagens
+- [ ] 1.10 Exportações: calendário e agenda
+- [ ] 1.11 Biblioteca e modelos
+- [ ] 1.12 Backup
+- [ ] 1.13 Perfil do instrutor e logo
+- [ ] 1.14 Convite do aluno
+- [ ] 1.15 Termo e anamnese pelo aluno
+- [ ] 1.16 Painel do dia e comentários
+- [ ] 1.17 Relatório mensal
+- [ ] 1.18 Vários instrutores e fechamento
 
 ## Fase 0: o que está pronto
 
@@ -88,4 +111,4 @@ A base está pronta e testada no computador. **Falta a parte que só você pode 
 ## Próximos passos
 
 - Terminar a lista "Falta fazer" acima e testar no celular.
-- Depois: **Fase 1** (`prompts/01-instrutor.md`), numa conversa nova.
+- Fase 1 em andamento: próxima etapa é a 1.2.
