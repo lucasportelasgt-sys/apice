@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { formatarData } from '@apice/core';
 import type { Plano } from '@apice/motor';
 import { AreaTexto, Botao, Janela, Marcacao, Selecao, mensagemDeErro, useAviso } from '@apice/ui';
 import type { MapaVideos } from '../dados/videos';
-import type { ExtrasLigados } from '../ficha/textos';
+import { fimDaFicha, type ExtrasLigados } from '../ficha/textos';
+import { csvAgenda, mesesDoCiclo } from '../exportar/agenda';
 import { baixarArquivo, compartilharArquivo, podeCompartilhar } from '../exportar/arquivo';
 import { linkWhats, opcoesTexto, slug, telWhats, textoFicha } from '../exportar/texto';
 import type { FolhaImagem } from '../exportar/imagens';
@@ -211,6 +213,73 @@ export function JanelaImagens({ plano, marca, aoFechar }: Omit<Base, 'extrasOn' 
           ))}
         </ul>
       )}
+    </Janela>
+  );
+}
+
+/** Calendário do ciclo em PDF (um mês por folha) e o arquivo para o Google Agenda. */
+export function JanelaCalendario({ plano, marca, videos, aoFechar }: Omit<Base, 'extrasOn'>) {
+  const avisar = useAviso();
+  const [detalhes, setDetalhes] = useState(true);
+  const [gerando, setGerando] = useState(false);
+  const meses = mesesDoCiclo(plano);
+
+  async function gerarPdf() {
+    setGerando(true);
+    try {
+      const { montarCalendarioPdf } = await import('../exportar/calendario');
+      const doc = montarCalendarioPdf(plano, { marca, videos, detalhes });
+      const nome = `Calendario_${slug(plano.aluno)}_${plano.inicio}.pdf`;
+      baixarArquivo(nome, doc.output('blob'));
+      avisar('Calendário pronto: ' + nome, 'sucesso');
+      aoFechar();
+    } catch (e) {
+      avisar(mensagemDeErro(e), 'erro');
+      setGerando(false);
+    }
+  }
+
+  function gerarCsv() {
+    const { csv, n } = csvAgenda(plano, videos);
+    baixarArquivo(
+      `Agenda_${slug(plano.aluno)}_${plano.inicio}.csv`,
+      new Blob([csv], { type: 'text/csv;charset=utf-8' }),
+    );
+    avisar(`${n} treinos no arquivo. Importe pelo Google Agenda no computador.`, 'sucesso');
+  }
+
+  return (
+    <Janela
+      aberta
+      titulo="Calendário do ciclo"
+      aoFechar={aoFechar}
+      rodape={
+        <>
+          <Botao variante="secundario" onClick={gerarCsv}>
+            Arquivo para o Google Agenda
+          </Botao>
+          <Botao onClick={gerarPdf} disabled={gerando}>
+            {gerando ? 'Gerando…' : 'Gerar calendário em PDF'}
+          </Botao>
+        </>
+      }
+    >
+      <p>
+        {meses.length} folha(s) A4 deitada(s), um mês por folha, de {formatarData(plano.inicio)} a{' '}
+        {formatarData(fimDaFicha(plano))}. Cada dia traz o treino com séries e repetições da semana,
+        a corrida com distância e ritmo, os feriados nacionais e um quadrado &quot;feito&quot; com
+        espaço para a carga e o PSE.
+      </p>
+      <Marcacao
+        rotulo="Incluir no final uma folha de cada treino com colunas para anotar a carga de cada semana"
+        checked={detalhes}
+        onChange={(e) => setDetalhes(e.target.checked)}
+      />
+      <p className="ap-suave ap-pequeno">
+        O arquivo para o Google Agenda (.csv) cria um evento de dia inteiro para cada treino do
+        ciclo. A importação é feita no Google Agenda pelo computador: Configurações → Importar e
+        exportar → Importar → escolha o arquivo e a agenda.
+      </p>
     </Janela>
   );
 }

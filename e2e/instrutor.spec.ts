@@ -344,3 +344,33 @@ test('Ficha: PDF A4 com links de vídeo, texto para WhatsApp e imagens', async (
   await conferirCelular(page);
   expect(erros).toEqual([]);
 });
+
+test('Ficha: calendário em PDF e arquivo para o Google Agenda', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await page.getByRole('button', { name: 'Calendário' }).click();
+  const dialogo = page.getByRole('dialog', { name: 'Calendário do ciclo' });
+  await expect(dialogo.getByText(/folha\(s\) A4 deitada\(s\)/)).toBeVisible();
+  await conferirCelular(page);
+  const fs = await import('node:fs/promises');
+
+  const csvBaixado = page.waitForEvent('download');
+  await dialogo.getByRole('button', { name: 'Arquivo para o Google Agenda' }).click();
+  const csv = await csvBaixado;
+  expect(csv.suggestedFilename()).toMatch(/^Agenda_Bruna_Ficticia_.*\.csv$/);
+  const texto = await fs.readFile(await csv.path(), 'utf8');
+  expect(texto.startsWith('Subject,Start Date,All Day Event,End Date,Description,Private')).toBe(
+    true,
+  );
+  expect(texto).toMatch(/"Treino [A-Z].* · Bruna Fictícia",\d\d\/\d\d\/\d{4},True/);
+
+  const pdfBaixado = page.waitForEvent('download');
+  await dialogo.getByRole('button', { name: 'Gerar calendário em PDF' }).click();
+  const pdf = await pdfBaixado;
+  expect(pdf.suggestedFilename()).toMatch(/^Calendario_Bruna_Ficticia_.*\.pdf$/);
+  const conteudo = await fs.readFile(await pdf.path(), 'latin1');
+  expect(conteudo.startsWith('%PDF')).toBe(true);
+  // A4 deitada: largura 841,89 pt e altura 595,28 pt
+  expect(conteudo).toMatch(/\/MediaBox \[0 0 841\.8\d* 595\.2\d*\]/);
+  expect(erros).toEqual([]);
+});

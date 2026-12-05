@@ -54,7 +54,12 @@ import {
 import { SessaoFicha, type AcoesItem } from '../ficha/Sessao';
 import { JanelaRegistro } from '../componentes/JanelaRegistro';
 import { JanelaResumo } from '../componentes/JanelaResumo';
-import { JanelaImagens, JanelaPdf, JanelaTexto } from '../componentes/JanelasExportar';
+import {
+  JanelaCalendario,
+  JanelaImagens,
+  JanelaPdf,
+  JanelaTexto,
+} from '../componentes/JanelasExportar';
 import { extrasLigados, fimDaFicha, resumoDias, type ExtrasLigados } from '../ficha/textos';
 
 export function Ficha() {
@@ -171,9 +176,9 @@ function TelaFicha({
   const [editando, setEditando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [registros, setRegistros] = useState(registrosIniciais);
-  const [janela, setJanela] = useState<'registro' | 'resumo' | 'pdf' | 'texto' | 'imagens' | null>(
-    null,
-  );
+  const [janela, setJanela] = useState<
+    'registro' | 'resumo' | 'pdf' | 'texto' | 'imagens' | 'calendario' | null
+  >(null);
   const ctx = useMemo(() => {
     try {
       return analisar(structuredClone(ficha.anamnese));
@@ -311,6 +316,9 @@ function TelaFicha({
           </div>
           {!pl.bloqueado ? (
             <div className="ap-linha-botoes" aria-label="Enviar e imprimir">
+              <Botao variante="secundario" onClick={() => setJanela('calendario')}>
+                Calendário
+              </Botao>
               <Botao variante="secundario" onClick={() => setJanela('pdf')}>
                 PDF A4
               </Botao>
@@ -409,6 +417,14 @@ function TelaFicha({
           extrasOn={ligados}
           videos={videos}
           telefone={String(ficha.anamnese?.telefone || '') || aluno.telefone}
+          aoFechar={() => setJanela(null)}
+        />
+      ) : null}
+      {janela === 'calendario' ? (
+        <JanelaCalendario
+          plano={pl}
+          marca={marca}
+          videos={videos}
           aoFechar={() => setJanela(null)}
         />
       ) : null}

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { EXEMPLOS_ANAMNESE, formDeExemplo } from '@apice/core';
 import { gerar } from '@apice/motor';
+import { csvAgenda, eventosCiclo, mesesDoCiclo } from '../src/exportar/agenda';
+import { montarCalendarioPdf } from '../src/exportar/calendario';
 import { montarPdfFicha, pdfTxt } from '../src/exportar/pdfFicha';
 import { opcoesTexto, slug, telWhats, textoFicha } from '../src/exportar/texto';
 
@@ -75,5 +77,43 @@ describe('texto para WhatsApp', () => {
     expect(telWhats('(71) 99999-0000')).toBe('5571999990000');
     expect(telWhats('')).toBe('');
     expect(slug('Ana Lúcia Souza')).toBe('Ana_Lucia_Souza');
+  });
+});
+
+describe('calendário e agenda', () => {
+  it('um mês por folha, mais as folhas de treino com link do vídeo em cada exercício', () => {
+    const meses = mesesDoCiclo(plano);
+    expect(meses).toEqual([
+      [2027, 1],
+      [2027, 2],
+    ]);
+    const doc = montarCalendarioPdf(plano, { marca: 'Marca Teste', videos: {}, detalhes: true });
+    const folhasTreino = plano.sessoes.length + (plano.mobilidade ? 1 : 0);
+    expect(doc.getNumberOfPages()).toBe(meses.length + folhasTreino);
+    expect(contar(doc.output(), /\/S \/URI/g)).toBe(exercicios.length);
+    const so = montarCalendarioPdf(plano, { marca: 'M', videos: {}, detalhes: false });
+    expect(so.getNumberOfPages()).toBe(meses.length);
+  });
+
+  it('CSV do Google Agenda: um evento por dia de treino, datas MM/DD/AAAA', () => {
+    const ev = eventosCiclo(plano);
+    const { csv, n } = csvAgenda(plano);
+    expect(n).toBe(ev.length);
+    expect(n).toBe(plano.semanas * plano.dias + (plano.mobilidade ? plano.semanas : 0));
+    const linhas = csv.trimEnd().split('\r\n');
+    expect(linhas[0]).toBe('Subject,Start Date,All Day Event,End Date,Description,Private');
+    expect(linhas[1]).toMatch(/^"Treino A.* · .+",01\/04\/2027,True,01\/04\/2027,"Semana 1 de 8/);
+    expect(ev.every((e) => e.data >= plano.inicio && !e.titulo.startsWith(' ·'))).toBe(true);
+  });
+
+  it('todos os exemplos geram calendário e agenda sem erro', () => {
+    for (const ex of EXEMPLOS_ANAMNESE) {
+      const p = gerar(formDeExemplo(ex.id, '2027-01-04')).plano;
+      expect(
+        montarCalendarioPdf(p, { marca: 'M', videos: {}, detalhes: true }).getNumberOfPages(),
+        ex.id,
+      ).toBeGreaterThan(0);
+      expect(csvAgenda(p).csv.length).toBeGreaterThan(50);
+    }
   });
 });
