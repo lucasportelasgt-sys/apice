@@ -55,7 +55,7 @@ A base está pronta e testada no computador. **Falta a parte que só você pode 
    - [x] usuário de instrutor criado (passo 7).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos; falta só o login com Google (passo 5).
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
-3. **GitHub** (`docs/publicar.md`): criar o repositório `apice` (público), fazer `git push`, ligar o Pages (GitHub Actions) e criar as 2 variáveis.
+3. **GitHub** (`docs/publicar.md`): [x] publicado em 04/12/2026 em `https://lucasportelasgt-sys.github.io/apice/` (instrutor, aluno e timer), já ligado ao Supabase. Cada `git push` testa e publica de novo.
 4. **Marca**: mandar as cores e o logo do Ápice. Hoje as cores e o ícone (um pico de montanha) são **provisórios**:
    - troca das cores: `packages/core/src/tema/tokens.ts`;
    - troca dos ícones: `apps/*/public/icones/`.
