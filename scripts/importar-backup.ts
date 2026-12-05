@@ -130,11 +130,15 @@ async function gravarSupabase(backup: unknown) {
   }
   if (!instrutorId)
     throw new Error(`Não achei o usuário ${email} no Supabase (docs/supabase.md, passo 7).`);
-  const { data: inst } = await sb
+  const { data: inst, error: erroInst } = await sb
     .from('instrutores')
     .select('id, nome')
     .eq('id', instrutorId)
     .maybeSingle();
+  if (erroInst)
+    throw new Error(
+      `Não consegui ler a tabela de instrutores: ${erroInst.message}. Confira se a migração 20261204000400 foi aplicada.`,
+    );
   if (!inst)
     throw new Error(`O usuário ${email} ainda não é instrutor (docs/supabase.md, passo 7).`);
 

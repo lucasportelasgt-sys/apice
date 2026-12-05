@@ -61,6 +61,11 @@ insert into public.videos_exercicios (instrutor_id, exercicio_id, url) values
   ('a0000000-0000-4000-8000-00000000000a', 'supino_barra', 'https://youtu.be/a'),
   ('b0000000-0000-4000-8000-00000000000b', 'supino_barra', 'https://youtu.be/b');
 
+-- Chave secreta (importação e Edge Functions): precisa alcançar todas as tabelas.
+select set_config('teste.r', (current_setting('teste.r')::jsonb || jsonb_build_object('teste', 'service_role: alcança todas as tabelas (importação)', 'ok',
+  (select bool_and(has_table_privilege('service_role', format('public.%I', tablename), 'select, insert, update, delete'))
+     from pg_tables where schemaname = 'public')))::text, false);
+
 -- ============================================================================
 -- Visitante sem login (anon)
 -- ============================================================================

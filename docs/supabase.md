@@ -21,25 +21,28 @@ Tudo aqui é no **plano gratuito**.
 
 ## 2. Aplicar as migrações (criar as tabelas e as regras)
 
-"Migração" é um arquivo SQL que cria ou muda o banco. São 3, e a ordem importa.
+"Migração" é um arquivo SQL que cria ou muda o banco. São 4, e a ordem importa. Abra sempre uma **New query** para cada arquivo.
 
 1. No menu da esquerda, abra **SQL Editor** → **New query**.
 2. No seu computador, abra `supabase/migrations/20261204000100_tabelas.sql`, copie tudo (Ctrl+A, Ctrl+C), cole no editor e clique em **Run**. Deve aparecer "Success. No rows returned".
 3. Repita com `20261204000200_regras_de_acesso.sql`.
 4. Repita com `20261204000300_gatilhos.sql`.
+5. Repita com `20261204000400_permissoes_service_role.sql`.
 
 **Conferir as regras de acesso:**
 
-5. **New query** → cole o arquivo `supabase/testes/rls.sql` inteiro → **Run**.
-6. Aparece uma tabela. A primeira linha deve dizer **"49 de 49 verificações ok"**, e a coluna `ok` deve estar toda `true`.
+6. **New query** → cole o arquivo `supabase/testes/rls.sql` inteiro → **Run**.
+7. Aparece uma tabela. A primeira linha deve dizer **"50 de 50 verificações ok"**, e a coluna `ok` deve estar toda `true`.
    O teste apaga sozinho os dados de mentira que cria.
+
+> Se o editor parecer "preso" num usuário de teste, rode `reset role;` numa query nova.
 
 > ⚠️ **Não** rode `supabase/testes/supabase-falso.sql` no Supabase. Ele é só para o teste no computador.
 
 ## 3. Pegar as chaves e colocar no `.env`
 
 1. Menu da esquerda → **Project Settings** (engrenagem) → **Data API** (ou **API**).
-2. Copie o **Project URL** (algo como `https://abcdefgh.supabase.co`).
+2. Copie o **Project URL** (algo como `https://abcdefgh.supabase.co`). Use só o endereço base: **sem** `/rest/v1` e sem `/` no fim.
 3. Em **API Keys**, copie a chave pública: **anon / public**, ou **publishable** (começa com `sb_publishable_`) nos projetos novos.
 4. Na pasta do projeto, copie o arquivo `.env.exemplo` para `.env` e preencha:
    ```

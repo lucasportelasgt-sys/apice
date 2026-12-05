@@ -23,7 +23,7 @@ A base está pronta e testada no computador. **Falta a parte que só você pode 
   - conflito offline resolvido pelo `atualizado_em`;
   - uma ficha ativa por aluno;
   - convite de aluno;
-  - **49 verificações de acesso** (`supabase/testes/rls.sql`), que rodam no `npm test` (Postgres local, PGlite) e no SQL Editor do Supabase;
+  - **50 verificações de acesso** (`supabase/testes/rls.sql`), que rodam no `npm test` (Postgres local, PGlite) e no SQL Editor do Supabase;
   - passo a passo em `docs/supabase.md`.
 - [x] **5. `packages/core`**:
   - cliente do Supabase com login por e-mail e por Google (PKCE);
@@ -47,11 +47,12 @@ A base está pronta e testada no computador. **Falta a parte que só você pode 
 ## Falta fazer (você)
 
 1. **Supabase** (`docs/supabase.md`):
-   - criar o projeto em São Paulo e aplicar as 3 migrações;
-   - rodar `rls.sql` e conferir "49 de 49";
-   - configurar o login (e-mail e Google) e as URLs de redirecionamento;
-   - criar o seu usuário de instrutor (passo 7).
-2. **`.env`**: copiar `.env.exemplo` para `.env` e preencher. Depois, `npm run importar`.
+   - [x] projeto criado em São Paulo, 3 primeiras migrações aplicadas e `rls.sql` com 49 de 49 (04/12/2026);
+   - [x] `.env` preenchido, com a chave pública conferida;
+   - [ ] aplicar a migração nova `20261204000400_permissoes_service_role.sql` e rodar `rls.sql` de novo ("50 de 50");
+   - [ ] configurar o login (e-mail e Google) e as URLs de redirecionamento;
+   - [ ] criar o seu usuário de instrutor (passo 7).
+2. **Importação**: preencher `IMPORTAR_EMAIL_INSTRUTOR` no `.env` e rodar `npm run importar`.
 3. **GitHub** (`docs/publicar.md`): criar o repositório `apice` (público), fazer `git push`, ligar o Pages (GitHub Actions) e criar as 2 variáveis.
 4. **Marca**: mandar as cores e o logo do Ápice. Hoje as cores e o ícone (um pico de montanha) são **provisórios**:
    - troca das cores: `packages/core/src/tema/tokens.ts`;
