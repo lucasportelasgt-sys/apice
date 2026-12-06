@@ -25,7 +25,7 @@ import {
   type Registro,
 } from '@apice/core';
 import { treinoDoDia, type Plano, type TreinoCorrida, type TreinoDoDia } from '@apice/motor';
-import { Cartao } from '../componentes';
+import { Botao, Cartao } from '../componentes';
 import { Abas } from '../navegacao';
 
 export interface DadosTreinoAluno {
@@ -38,7 +38,18 @@ export interface DadosTreinoAluno {
 
 type Aba = 'semana' | 'corrida' | 'dados' | 'ciclo';
 
-export function TreinoAluno({ dados, hoje }: { dados: DadosTreinoAluno; hoje: string }) {
+/** Começar o treino do dia (o instrutor, em "Ver como o aluno vê", não passa). */
+export type AoComecar = (data: string, tipo: 'forca' | 'corrida') => void;
+
+export function TreinoAluno({
+  dados,
+  hoje,
+  aoComecar,
+}: {
+  dados: DadosTreinoAluno;
+  hoje: string;
+  aoComecar?: AoComecar;
+}) {
   const [aba, setAba] = useState<Aba>('semana');
   const plano = dados.ficha?.plano;
   const primeiroNome = dados.nome.split(' ')[0];
@@ -81,9 +92,11 @@ export function TreinoAluno({ dados, hoje }: { dados: DadosTreinoAluno; hoje: st
       <Abas rotulo="Partes do treino" abas={abas} atual={aba} aoMudar={setAba} />
       <div role="tabpanel" aria-label={abas.find(([v]) => v === aba)?.[1]}>
         {aba === 'semana' ? (
-          <SemanaDeTreino plano={plano} hoje={hoje} videos={dados.videos} />
+          <SemanaDeTreino plano={plano} hoje={hoje} videos={dados.videos} aoComecar={aoComecar} />
         ) : null}
-        {aba === 'corrida' ? <CorridaPeriodizada plano={plano} hoje={hoje} /> : null}
+        {aba === 'corrida' ? (
+          <CorridaPeriodizada plano={plano} hoje={hoje} aoComecar={aoComecar} />
+        ) : null}
         {aba === 'dados' ? <DadosResumo dados={dados} plano={plano} hoje={hoje} /> : null}
         {aba === 'ciclo' ? <CicloCompleto plano={plano} hoje={hoje} /> : null}
       </div>
@@ -179,16 +192,26 @@ function SemanaDeTreino({
   plano,
   hoje,
   videos,
+  aoComecar,
 }: {
   plano: Plano;
   hoje: string;
   videos: MapaVideos;
+  aoComecar?: AoComecar;
 }) {
   const s = useSemana(plano, hoje, () => true);
   return (
     <>
       <ChipsDosDias s={s} hoje={hoje} rotulo="Dias com treino" />
-      {s.dia ? <TreinoDoDiaAluno plano={plano} t={s.dia.t} hoje={hoje} videos={videos} /> : null}
+      {s.dia ? (
+        <TreinoDoDiaAluno
+          plano={plano}
+          t={s.dia.t}
+          hoje={hoje}
+          videos={videos}
+          aoComecar={aoComecar}
+        />
+      ) : null}
     </>
   );
 }
@@ -209,12 +232,16 @@ function TreinoDoDiaAluno({
   t,
   hoje,
   videos,
+  aoComecar,
 }: {
   plano: Plano;
   t: TreinoDoDia;
   hoje: string;
   videos: MapaVideos;
+  aoComecar?: AoComecar;
 }) {
+  // Só dá para começar o treino de hoje ou de um dia que passou (treino atrasado).
+  const pode = !!aoComecar && t.data <= hoje;
   const ex = exerciciosDoDia(plano, t);
   return (
     <>
@@ -257,10 +284,19 @@ function TreinoDoDiaAluno({
               );
             })}
           </ul>
+          {pode ? (
+            <Botao className="ap-al-comecar" onClick={() => aoComecar!(t.data, 'forca')}>
+              ▶ Começar treino
+            </Botao>
+          ) : null}
         </section>
       ) : null}
       {t.corrida ? (
-        <CorridaDoDia c={t.corrida} marcas={!t.forca ? <Marcas t={t} hoje={hoje} /> : null} />
+        <CorridaDoDia
+          c={t.corrida}
+          marcas={!t.forca ? <Marcas t={t} hoje={hoje} /> : null}
+          aoComecar={pode ? () => aoComecar!(t.data, 'corrida') : undefined}
+        />
       ) : null}
       {t.cond ? (
         <section className="ap-al-treino" style={{ borderLeftColor: t.cond.cor }}>
@@ -283,7 +319,15 @@ function TreinoDoDiaAluno({
   );
 }
 
-function CorridaDoDia({ c, marcas }: { c: TreinoCorrida; marcas?: React.ReactNode }) {
+function CorridaDoDia({
+  c,
+  marcas,
+  aoComecar,
+}: {
+  c: TreinoCorrida;
+  marcas?: React.ReactNode;
+  aoComecar?: () => void;
+}) {
   const passos = passosDaCorrida(c.partes);
   const total = [
     c.min ? `cerca de ${c.min} min` : '',
@@ -306,13 +350,26 @@ function CorridaDoDia({ c, marcas }: { c: TreinoCorrida; marcas?: React.ReactNod
           </li>
         ))}
       </ol>
+      {aoComecar ? (
+        <Botao className="ap-al-comecar" onClick={aoComecar}>
+          ▶ Começar corrida
+        </Botao>
+      ) : null}
     </section>
   );
 }
 
 // ---------------- Corrida ----------------
 
-function CorridaPeriodizada({ plano, hoje }: { plano: Plano; hoje: string }) {
+function CorridaPeriodizada({
+  plano,
+  hoje,
+  aoComecar,
+}: {
+  plano: Plano;
+  hoje: string;
+  aoComecar?: AoComecar;
+}) {
   const s = useSemana(plano, hoje, (d) => !!d.t.corrida);
   const c = plano.corrida!;
   const sem = c.semanas[s.semana - 1];
@@ -320,7 +377,13 @@ function CorridaPeriodizada({ plano, hoje }: { plano: Plano; hoje: string }) {
     <>
       <ChipsDosDias s={s} hoje={hoje} rotulo="Dias de corrida" />
       {s.dia?.t.corrida ? (
-        <CorridaDoDia c={s.dia.t.corrida} marcas={<Marcas t={s.dia.t} hoje={hoje} />} />
+        <CorridaDoDia
+          c={s.dia.t.corrida}
+          marcas={<Marcas t={s.dia.t} hoje={hoje} />}
+          aoComecar={
+            aoComecar && s.dia.data <= hoje ? () => aoComecar(s.dia!.data, 'corrida') : undefined
+          }
+        />
       ) : null}
       {sem ? (
         <Cartao titulo={`Semana ${s.semana}: ${sem.faseNome}`}>

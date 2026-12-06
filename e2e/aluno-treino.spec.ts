@@ -3,7 +3,7 @@ import { gerar } from '@apice/motor';
 import { formDeExemplo } from '../packages/core/src/anamnese';
 import { conferirCelular, vigiarErros } from './ajuda';
 import { bancoDoInstrutor, ID_A1, ID_FICHA_A1, INSTRUTOR } from './dados-teste';
-import { entrarComo, ligarSupabaseFalso, type BancoFalso } from './supabase-falso';
+import { entrarComo, ligarSupabaseFalso, URL_FALSA, type BancoFalso } from './supabase-falso';
 
 /** Conta (fictícia) da aluna Bruna, que já tem ficha ativa (exemplo 1: Seg, Ter, Qui e Sex). */
 const BRUNA = { id: '00000000-0000-4000-8000-0000000000b1', email: 'bruna@teste.invalid' };
@@ -26,6 +26,7 @@ function bancoDaBruna(): BancoFalso {
       tempo: null,
       dor: null,
       criado_em: '2026-11-30T19:00:00Z',
+      atualizado_em: '2026-11-30T19:00:00Z',
     },
   ];
   b.videos_exercicios = [
@@ -128,4 +129,126 @@ test('Treino do aluno: sem ficha, avisa que o professor está montando', async (
   await abrir(page, banco);
   await expect(page.getByText('O seu professor ainda está montando o seu treino')).toBeVisible();
   await conferirCelular(page);
+});
+
+/** Vídeo do professor (YouTube) em todos os exercícios da ficha, para abrir dentro do app. */
+function comVideos(b: BancoFalso): BancoFalso {
+  const plano = b.fichas[0].plano as { sessoes: { blocos: { itens: { id: string }[] }[] }[] };
+  const ids = new Set(
+    plano.sessoes.flatMap((s) => s.blocos.flatMap((bl) => bl.itens.map((i) => i.id))),
+  );
+  b.videos_exercicios = [...ids].map((id) => ({
+    instrutor_id: INSTRUTOR.id,
+    exercicio_id: id,
+    url: 'https://youtu.be/video' + id.length,
+  }));
+  return b;
+}
+
+const novoRegistro = (b: BancoFalso) => b.registros.find((r) => r.data === '2026-12-03');
+
+test('Treino em andamento: séries, descanso, vídeo, aviso de dor e finalizar com PSE', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  await page.route('https://www.youtube-nocookie.com/**', (r) =>
+    r.fulfill({ contentType: 'text/html', body: '<p>vídeo</p>' }),
+  );
+  const banco = comVideos(bancoDaBruna());
+  await abrir(page, banco);
+  await page.getByRole('button', { name: '▶ Começar treino' }).click();
+
+  await expect(page.getByRole('heading', { name: /^Treino C/ })).toBeVisible();
+  await expect(page.getByLabel(/^Tempo de treino/)).toBeVisible();
+  const primeiro = page.locator('.ap-al-exa').first();
+  const nome = (await primeiro.locator('h2').textContent())!;
+  await conferirCelular(page);
+
+  // Série 1: repetições e feito; o descanso começa sozinho
+  await primeiro.getByLabel(`Repetições da série 1 de ${nome}`).fill('10');
+  await primeiro.getByRole('button', { name: `Série 1 de ${nome} feita` }).click();
+  await expect(page.getByRole('status')).toContainText('Descanso');
+  await page.getByRole('button', { name: 'Pular' }).click();
+  await expect(page.getByRole('status')).toHaveCount(0);
+
+  // Adicionar série
+  const antes = await primeiro.locator('.ap-al-serie:not(.ap-al-serie--cab)').count();
+  await primeiro.getByRole('button', { name: '+ Adicionar série' }).click();
+  await expect(primeiro.locator('.ap-al-serie:not(.ap-al-serie--cab)')).toHaveCount(antes + 1);
+
+  // Vídeo dentro do app
+  await primeiro.getByRole('button', { name: `Ver vídeo de ${nome}` }).click();
+  const janela = page.getByRole('dialog', { name: nome });
+  await expect(janela.locator('iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\//);
+  await janela.getByRole('button', { name: 'Fechar' }).click();
+
+  // Avisar o professor: dor forte no joelho
+  await page.getByRole('button', { name: 'Avisar o professor' }).click();
+  const aviso = page.getByRole('dialog', { name: 'Avisar o professor' });
+  await aviso.getByRole('button', { name: 'Senti dor' }).click();
+  await aviso.getByLabel('Onde dói?').selectOption('joelho');
+  await aviso.getByRole('radio', { name: '8' }).click();
+  await expect(aviso.getByText(/Dor forte: pare este exercício/)).toBeVisible();
+  await conferirCelular(page);
+  await aviso.getByRole('button', { name: 'Enviar aviso' }).click();
+  await expect(page.getByText('Aviso enviado ao professor.')).toBeVisible();
+  await expect.poll(() => novoRegistro(banco)?.dor).toEqual([{ regiao: 'joelho', intensidade: 8 }]);
+
+  // Finalizar: resumo e esforço em carinhas
+  await page.getByRole('button', { name: 'Finalizar treino' }).click();
+  await expect(page.getByRole('heading', { name: 'Fim do treino' })).toBeVisible();
+  await expect(page.getByText(/^1 de \d+$/)).toBeVisible();
+  const salvar = page.getByRole('button', { name: 'Salvar treino' });
+  await expect(salvar).toBeDisabled();
+  await page.getByRole('radio', { name: '7: Difícil' }).click();
+  await page.getByLabel('Recado para o professor (opcional)').fill('Foi puxado hoje');
+  await conferirCelular(page);
+  await salvar.click();
+  await expect(page.getByRole('heading', { name: 'Treino salvo!' })).toBeVisible();
+  await expect(page.getByText('Enviado ao professor')).toBeVisible();
+
+  const r = novoRegistro(banco)!;
+  expect(banco.registros.filter((x) => x.data === '2026-12-03')).toHaveLength(1);
+  expect(r).toMatchObject({ tipo: 'forca', letra: 'C', pse: 7, origem: 'aluno', aluno_id: ID_A1 });
+  expect(r.nota).toContain('Senti dor (Joelho, 8/10)');
+  expect(r.nota).toContain('Foi puxado hoje');
+  expect(r.itens).toEqual([
+    expect.objectContaining({ nome, reps: '10', series: [expect.objectContaining({ reps: 10 })] }),
+  ]);
+
+  // De volta ao início
+  await page.getByRole('button', { name: 'Voltar ao início' }).click();
+  await expect(page.getByRole('heading', { name: /^Semana 1 de 8/ })).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
+test('Treino em andamento: sem internet, fica salvo no celular e vai depois', async ({ page }) => {
+  const banco = bancoDaBruna();
+  await abrir(page, banco);
+  await page.getByRole('button', { name: '▶ Começar treino' }).click();
+  const primeiro = page.locator('.ap-al-exa').first();
+  await primeiro.getByRole('button', { name: /^Série 1 de .* feita$/ }).click();
+  await page.getByRole('button', { name: 'Pular' }).click();
+
+  // Fecha e abre o app no meio: volta ao treino com o progresso
+  await page.reload();
+  await expect(
+    page
+      .locator('.ap-al-exa')
+      .first()
+      .getByRole('button', { name: /^Série 1 de .* feita$/ }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  // Sem internet para gravar
+  await page.route(`${URL_FALSA}/rest/v1/registros**`, (r) => r.abort('internetdisconnected'));
+  await page.getByRole('button', { name: 'Finalizar treino' }).click();
+  await page.getByRole('radio', { name: '5: Moderado' }).click();
+  await page.getByRole('button', { name: 'Salvar treino' }).click();
+  await expect(page.getByText(/Salvo no celular/)).toBeVisible();
+  expect(novoRegistro(banco)).toBeUndefined();
+
+  // A internet volta: envia sozinho
+  await page.unroute(`${URL_FALSA}/rest/v1/registros**`);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect.poll(() => novoRegistro(banco)?.pse).toBe(5);
 });

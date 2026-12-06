@@ -15,6 +15,8 @@ import { conviteAtual, esquecerConvite, limparEndereco } from './convite';
 import { EmBreve } from './Estrutura';
 import { Inicio } from './Inicio';
 import { Perfil } from './Perfil';
+import { sincronizarAoVoltarInternet } from './fila';
+import { TelaTreino } from './TelaTreino';
 import { TelaAnamnese } from './TelaAnamnese';
 import { TelaConvite } from './TelaConvite';
 
@@ -31,6 +33,10 @@ export function App() {
     window.addEventListener('hashchange', ver);
     return () => window.removeEventListener('hashchange', ver);
   }, []);
+
+  // Treinos salvos sem internet vão para o professor quando a conexão voltar.
+  const ehAluno = perfil === 'aluno';
+  useEffect(() => (ehAluno ? sincronizarAoVoltarInternet() : undefined), [ehAluno]);
 
   const terminarConvite = useCallback(() => {
     esquecerConvite();
@@ -92,6 +98,7 @@ export function App() {
     <Routes>
       <Route path="/anamnese" element={<TelaAnamnese />} />
       <Route path="/perfil" element={<Perfil />} />
+      <Route path="/treino/:data/:tipo" element={<TelaTreino />} />
       <Route
         path="/timer"
         element={

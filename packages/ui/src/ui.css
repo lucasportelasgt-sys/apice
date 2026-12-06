@@ -1849,3 +1849,210 @@ a.ap-botao {
   background: var(--cor-primaria);
   color: var(--cor-sobre-primaria);
 }
+
+/* ---------------- App do aluno: treino em andamento ---------------- */
+.ap-al-comecar {
+  width: 100%;
+  margin-top: var(--espaco-s);
+}
+.ap-al-andamento {
+  padding-bottom: 96px;
+}
+.ap-al-andamento__topo {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-s);
+  padding: var(--espaco-s) 0;
+  background: var(--cor-fundo);
+}
+.ap-al-relogio {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--cor-primaria);
+}
+.ap-al-exa__cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-s);
+}
+.ap-al-exa__nome {
+  margin: 0;
+  font-size: 1rem;
+}
+.ap-al-exa p {
+  margin: var(--espaco-xs) 0;
+}
+.ap-al-series {
+  margin-top: var(--espaco-s);
+}
+.ap-al-serie {
+  display: grid;
+  grid-template-columns: 2.5em 1fr 1fr 52px;
+  align-items: center;
+  gap: var(--espaco-s);
+  padding: var(--espaco-xs) 0;
+}
+.ap-al-serie--cab {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-suave);
+}
+.ap-al-serie input {
+  width: 100%;
+  min-height: var(--toque-minimo);
+  text-align: center;
+  font: inherit;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-s);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  box-sizing: border-box;
+}
+.ap-al-serie--feita input {
+  border-color: var(--cor-sucesso);
+}
+.ap-al-check {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--cor-borda);
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+.ap-al-check[aria-pressed='true'] {
+  background: var(--cor-sucesso);
+  border-color: var(--cor-sucesso);
+  color: var(--cor-fundo);
+}
+.ap-al-andamento__fim {
+  display: grid;
+  gap: var(--espaco-s);
+  margin-top: var(--espaco-l);
+}
+.ap-al-descanso {
+  position: fixed;
+  left: var(--espaco-s);
+  right: var(--espaco-s);
+  bottom: calc(var(--espaco-s) + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--espaco-xs) var(--espaco-s);
+  padding: var(--espaco-s) var(--espaco-l);
+  border-radius: var(--raio-m);
+  background: var(--cor-marca-grafite, #1c1c22);
+  color: #f2f2f4;
+  border: 1px solid var(--cor-marca-laranja);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
+}
+.ap-al-descanso b {
+  font-size: 1.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.ap-al-descanso__barra {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.15);
+  overflow: hidden;
+}
+.ap-al-descanso__barra span {
+  display: block;
+  height: 100%;
+  background: var(--degrade-marca);
+  transition: width 0.25s linear;
+}
+.ap-al-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.ap-al-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: var(--raio-s);
+}
+.ap-al-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-xs);
+}
+.ap-al-opcoes .ap-seg__opcao,
+.ap-al-notas .ap-seg__opcao {
+  flex: none;
+  min-height: var(--toque-minimo);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  padding: 0 var(--espaco-l);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  cursor: pointer;
+}
+.ap-al-opcoes .ap-seg__opcao--marcada,
+.ap-al-notas .ap-seg__opcao--marcada {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+.ap-al-notas {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--espaco-xs);
+}
+.ap-al-notas .ap-seg__opcao {
+  padding: 0;
+}
+.ap-al-pse {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--espaco-xs);
+}
+.ap-al-pse__op {
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-s);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: inherit;
+  cursor: pointer;
+}
+.ap-al-pse__op span {
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+.ap-al-pse__op--marcada {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+.ap-al-recorde {
+  padding: var(--espaco-s) var(--espaco-l);
+  border-radius: var(--raio-s);
+  background: var(--cor-superficie-alta);
+  font-weight: 600;
+}
+.ap-al-exa button.ap-link-toque {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--cor-primaria);
+  cursor: pointer;
+}
