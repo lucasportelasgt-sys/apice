@@ -87,7 +87,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [ ] login com Google (passo 5);
    - [x] usuário de instrutor criado (passo 7);
    - [x] migração `20261205000100_logos.sql` (logo do instrutor, etapa 1.13) aplicada em 05/12/2026;
-   - [ ] ler o termo `docs/termo-v0.1.md` e, se estiver de acordo, rodar `supabase/termos/publicar-termo-v0.1.sql` no SQL Editor (etapa 1.15). Sem isso, o aluno não consegue mandar a anamnese.
+   - [x] termo `docs/termo-v0.1.md` lido e publicado com `supabase/termos/publicar-termo-v0.1.sql` em 06/12/2026 (etapa 1.15): o aluno já pode aceitar o termo e mandar a anamnese.
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos; falta só o login com Google (passo 5).
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
 3. **GitHub** (`docs/publicar.md`): [x] publicado em 04/12/2026 em `https://lucasportelasgt-sys.github.io/apice/` (instrutor, aluno e timer), já ligado ao Supabase e **testado no celular** ("Olá, Lucas" com os 6 alunos). Cada `git push` testa e publica de novo.
@@ -102,7 +102,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
   - duas avaliações do backup estão em cmHg; a importação converte para 110/70 mmHg e avisa;
   - a **anamnese** guarda o valor como foi digitado, e o motor recebe isso como hoje;
   - revisar na Fase 1 se o motor deve converter também.
-- **Termo de consentimento**: sem um termo publicado na tabela `termos`, o aluno **não consegue** preencher a anamnese (regra de LGPD no banco). O texto provisório é o v0.1 (`docs/termo-v0.1.md`); a revisão com advogado fica para a Fase 4. Depois de publicado, não mudar o texto: publicar uma versão nova (os alunos aceitam de novo antes de mandar dados de saúde).
+- **Termo de consentimento**: a versão 0.1 está publicada desde 06/12/2026 (sem termo publicado, o aluno não conseguiria mandar a anamnese, pela regra de LGPD no banco). O texto provisório é o v0.1 (`docs/termo-v0.1.md`); a revisão com advogado fica para a Fase 4. Depois de publicado, não mudar o texto: publicar uma versão nova (os alunos aceitam de novo antes de mandar dados de saúde).
 - **`npm audit`**: 4 alertas moderados no `workbox-build`, que o gerador de PWA usa só durante o build. Não afetam o app publicado. A correção sugerida quebra o plugin, então esperar uma versão nova.
 - **E-mails do Supabase grátis**: o limite por hora é baixo. Serve para o beta; um SMTP próprio fica para a Fase 4.
 
