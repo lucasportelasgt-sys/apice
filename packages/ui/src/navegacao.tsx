@@ -65,6 +65,24 @@ export const ICONES = {
     </>,
   ),
   zap: svg(<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z" />),
+  treino: svg(
+    <>
+      <path d="M6.5 6.5v11M17.5 6.5v11M6.5 12h11" />
+      <path d="M3.5 9v6M20.5 9v6" />
+    </>,
+  ),
+  timer: svg(
+    <>
+      <circle cx="12" cy="13.5" r="7.5" />
+      <path d="M12 9.5v4l2.5 2M9.5 2.5h5M19 6.5l1.5-1.5" />
+    </>,
+  ),
+  evolucao: svg(
+    <>
+      <path d="M3 3v18h18" />
+      <path d="m7 15 4-4 3 3 5-6" />
+    </>,
+  ),
 };
 
 export interface ItemNav {

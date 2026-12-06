@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest';
+import { gerar, type Item, type TreinoDoDia } from '@apice/motor';
+import { formDeExemplo } from '../src/anamnese';
+import {
+  dataNoCiclo,
+  diasComTreino,
+  exerciciosDoDia,
+  passosDaCorrida,
+  segundaDaSemana,
+  semanaDoCiclo,
+  seriesDaSemana,
+  textoPausa,
+} from '../src/treino-aluno';
+
+const plano = gerar(formDeExemplo('ex1', '2027-01-04')).plano; // começa numa segunda
+
+const item = (series: number, papel = 'A') => ({ series, papel, reps: '10–12' }) as unknown as Item;
+const dia = (extra: Partial<TreinoDoDia>) => extra as TreinoDoDia;
+
+describe('semana do aluno', () => {
+  it('acha a segunda-feira', () => {
+    expect(segundaDaSemana('2027-01-07')).toBe('2027-01-04');
+    expect(segundaDaSemana('2027-01-10')).toBe('2027-01-04');
+    expect(segundaDaSemana('2027-01-04')).toBe('2027-01-04');
+  });
+  it('mostra só os dias com treino', () => {
+    const dias = diasComTreino(plano, '2027-01-06');
+    expect(dias.map((d) => d.curto)).toEqual(['Seg', 'Ter', 'Qui', 'Sex']);
+    expect(dias[0].numero).toBe(4);
+    expect(dias[0].t.forca?.letra).toBe('A');
+  });
+  it('não passa do ciclo', () => {
+    expect(diasComTreino(plano, '2026-12-30')).toEqual([]);
+    expect(dataNoCiclo(plano, '2026-12-01')).toBe('2027-01-04');
+    expect(dataNoCiclo(plano, '2030-01-01')).toBe('2027-02-28');
+    expect(dataNoCiclo(plano, '2027-01-20')).toBe('2027-01-20');
+    expect(semanaDoCiclo(plano, '2027-01-20')).toBe(3);
+  });
+});
+
+describe('séries da semana', () => {
+  it('segue a progressão', () => {
+    expect(
+      seriesDaSemana(item(4), dia({ prog: { series: 'Base −1 série (mínimo 1)' } as never })),
+    ).toBe(3);
+    expect(seriesDaSemana(item(1), dia({ prog: { series: 'Base −1 série' } as never }))).toBe(1);
+    expect(
+      seriesDaSemana(item(3, 'P'), dia({ prog: { series: 'Base +1 no principal' } as never })),
+    ).toBe(4);
+    expect(
+      seriesDaSemana(item(3), dia({ prog: { series: 'Base +1 no principal' } as never })),
+    ).toBe(3);
+    expect(seriesDaSemana(item(3), dia({ prog: { series: 'Base +1' } as never }), true)).toBe(4);
+    expect(seriesDaSemana(item(4), dia({ prog: { series: 'Metade das séries' } as never }))).toBe(
+      2,
+    );
+    expect(seriesDaSemana(item(3), dia({ prog: { series: 'Base' } as never }))).toBe(3);
+  });
+  it('corta pela metade no deload', () => {
+    expect(seriesDaSemana(item(3), dia({ faseForca: { nome: 'Deload' } as never }))).toBe(2);
+  });
+  it('monta os exercícios do dia com a semana', () => {
+    const [seg] = diasComTreino(plano, '2027-01-04');
+    const ex = exerciciosDoDia(plano, seg.t);
+    expect(ex.length).toBeGreaterThan(3);
+    expect(ex[0].item.nome).toBe('Supino reto com barra');
+    expect(ex[0].series).toBe(3); // 4 da base, semana 1 tira uma
+    expect(ex[0].pausa).toBe(120);
+    expect(exerciciosDoDia(plano, null)).toEqual([]);
+  });
+});
+
+describe('textos', () => {
+  it('pausa', () => {
+    expect(textoPausa(45)).toBe('45 s');
+    expect(textoPausa(90)).toBe('1 min 30 s');
+    expect(textoPausa(120)).toBe('2 min');
+    expect(textoPausa(0)).toBe('');
+  });
+  it('corrida em aquecer, principal e desacelerar', () => {
+    expect(
+      passosDaCorrida([
+        'Aquecimento: 2 km em ritmo E (6:44/km)',
+        '5 × 1 km em ritmo T (5:10/km), com 1 min de trote entre eles',
+        'Volta à calma: 1,5 km em ritmo E',
+      ]),
+    ).toEqual([
+      { titulo: 'Aquecer', texto: '2 km em ritmo E (6:44/km)' },
+      {
+        titulo: 'Principal',
+        texto: '5 × 1 km em ritmo T (5:10/km), com 1 min de trote entre eles',
+      },
+      { titulo: 'Desacelerar', texto: '1,5 km em ritmo E' },
+    ]);
+    expect(passosDaCorrida(['6 km em ritmo E (6:44/km)'])).toEqual([
+      { titulo: 'Principal', texto: '6 km em ritmo E (6:44/km)' },
+    ]);
+    expect(passosDaCorrida([])).toEqual([]);
+  });
+});

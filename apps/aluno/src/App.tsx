@@ -12,7 +12,9 @@ import {
 } from '@apice/ui';
 import { AceitarConvite } from './AceitarConvite';
 import { conviteAtual, esquecerConvite, limparEndereco } from './convite';
+import { EmBreve } from './Estrutura';
 import { Inicio } from './Inicio';
+import { Perfil } from './Perfil';
 import { TelaAnamnese } from './TelaAnamnese';
 import { TelaConvite } from './TelaConvite';
 
@@ -89,6 +91,25 @@ export function App() {
   return (
     <Routes>
       <Route path="/anamnese" element={<TelaAnamnese />} />
+      <Route path="/perfil" element={<Perfil />} />
+      <Route
+        path="/timer"
+        element={
+          <EmBreve
+            titulo="Timer"
+            texto="Em breve: o timer já preenchido com o seu treino do dia, para musculação e corrida."
+          />
+        }
+      />
+      <Route
+        path="/evolucao"
+        element={
+          <EmBreve
+            titulo="Evolução"
+            texto="Em breve: as suas cargas, os treinos feitos e as medidas ao longo do tempo."
+          />
+        }
+      />
       <Route path="*" element={<Inicio boasVindas={boasVindas} />} />
     </Routes>
   );

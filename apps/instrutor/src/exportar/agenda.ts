@@ -2,17 +2,12 @@
  * Eventos do ciclo (um por dia com treino) e o CSV para importar no Google Agenda, iguais aos do app atual
  * (referencia/app-atual/app.js, "Calendário do ciclo … e Google Agenda").
  */
-import { somarDias } from '@apice/core';
-import { treinoDoDia, type Item, type Plano, type TreinoDoDia } from '@apice/motor';
+import { repsDoItem, somarDias } from '@apice/core';
+import { treinoDoDia, type Plano } from '@apice/motor';
 import { linkVideo, type MapaVideos } from '../dados/videos';
 import { fimDaFicha, totalTreino } from '../ficha/textos';
 
-/** Repetições do exercício na fase da semana (periodização por fases). */
-export function repsDoItem(it: Item, t: TreinoDoDia | null): string {
-  const ff = t?.faseForca;
-  if (!ff || ff.nome === 'Deload') return String(it.reps);
-  return it.papel === 'P' ? ff.repsP.replace(/ \(.*\)/, '') : ff.repsA;
-}
+export { repsDoItem };
 
 /** Meses do ciclo: [[2027, 1], [2027, 2]…]. */
 export function mesesDoCiclo(pl: Plano): [number, number][] {

@@ -12,3 +12,4 @@ export * from './modelos';
 export * from './termo';
 export * from './painel';
 export * from './relatorio';
+export * from './treino-aluno';

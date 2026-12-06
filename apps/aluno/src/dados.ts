@@ -6,7 +6,12 @@ import {
   normalizarAnamnese,
   supabase,
   type AnamneseRegistro,
+  type Avaliacao,
+  type Ficha,
   type FormAnamnese,
+  type MapaVideos,
+  type Registro,
+  type VideoExercicio,
   type Termo,
 } from '@apice/core';
 
@@ -130,4 +135,44 @@ export async function enviarAnamnese(id: string, form: FormAnamnese): Promise<st
     'enviar a anamnese',
   );
   return aviso ?? null;
+}
+
+/** A ficha ativa do aluno (o treino que vale agora), ou null se o professor ainda não montou. */
+export async function minhaFicha(alunoId: string): Promise<Ficha | null> {
+  const r = checar(
+    await supabase().from('fichas').select('*').eq('aluno_id', alunoId).eq('ativa', true).limit(1),
+    'carregar o seu treino',
+  ) as Ficha[];
+  return r[0] ?? null;
+}
+
+export async function meusRegistros(alunoId: string): Promise<Registro[]> {
+  return checar(
+    await supabase()
+      .from('registros')
+      .select('*')
+      .eq('aluno_id', alunoId)
+      .order('data', { ascending: false }),
+    'carregar os seus treinos feitos',
+  ) as Registro[];
+}
+
+export async function minhasAvaliacoes(alunoId: string): Promise<Avaliacao[]> {
+  return checar(
+    await supabase()
+      .from('avaliacoes')
+      .select('*')
+      .eq('aluno_id', alunoId)
+      .order('data', { ascending: true }),
+    'carregar as suas avaliações',
+  ) as Avaliacao[];
+}
+
+/** Os vídeos que o professor gravou ({ id do exercício: link }). */
+export async function videosDoProfessor(instrutorId: string): Promise<MapaVideos> {
+  const l = checar(
+    await supabase().from('videos_exercicios').select('*').eq('instrutor_id', instrutorId),
+    'carregar os vídeos dos exercícios',
+  ) as VideoExercicio[];
+  return Object.fromEntries(l.map((v) => [v.exercicio_id, v.url]));
 }

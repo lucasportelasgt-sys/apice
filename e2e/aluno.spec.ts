@@ -88,7 +88,7 @@ test('Convite: cria a conta pelo link e a conta fica ligada ao aluno', async ({ 
   await conferirCelular(page);
   await form.getByRole('button', { name: 'Criar conta e aceitar' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Olá, Carlos' })).toBeVisible();
+  await expect(page.getByText('Olá, Carlos')).toBeVisible();
   await expect(page.getByText('Convite aceito!')).toBeVisible();
   expect(banco.alunos.find((a) => a.id === ID_A2)?.user_id).toBe(NOVO.id);
   expect(banco.convites[0]).toMatchObject({ usado_por: NOVO.id });
@@ -125,7 +125,7 @@ test('Convite: com "Confirm email" ligado, pede para confirmar o e-mail', async 
   await entrar.getByLabel('E-mail').fill(NOVO.email);
   await entrar.getByLabel('Senha', { exact: true }).fill('senha-de-teste-1');
   await entrar.getByRole('button', { name: 'Entrar e aceitar' }).click();
-  await expect(page.getByRole('heading', { name: 'Olá, Carlos' })).toBeVisible();
+  await expect(page.getByText('Olá, Carlos')).toBeVisible();
   expect(banco.alunos.find((a) => a.id === ID_A2)?.user_id).toBe(NOVO.id);
 });
 
@@ -149,7 +149,7 @@ test('Convite: "Já tenho conta" entra com o código de 6 números do e-mail', a
 
   await entrar.getByLabel('Código de 6 números').fill('123 456');
   await entrar.getByRole('button', { name: 'Entrar e aceitar' }).click();
-  await expect(page.getByRole('heading', { name: 'Olá, Carlos' })).toBeVisible();
+  await expect(page.getByText('Olá, Carlos')).toBeVisible();
   expect(banco.alunos.find((a) => a.id === ID_A2)?.user_id).toBe(NOVO.id);
   expect(erros).toEqual([]);
 });
