@@ -1,6 +1,15 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { sair, type Instrutor } from '@apice/core';
-import { Botao, Campo, Cartao, Conteudo, mensagemDeErro, useAviso, useCarregar } from '@apice/ui';
+import {
+  Botao,
+  Campo,
+  Cartao,
+  Conteudo,
+  mensagemDeErro,
+  SeletorTema,
+  useAviso,
+  useCarregar,
+} from '@apice/ui';
 import {
   enviarLogo,
   meuPerfilInstrutor,
@@ -26,6 +35,9 @@ export function Perfil() {
           </>
         )}
       </Conteudo>
+      <Cartao titulo="Aparência">
+        <SeletorTema />
+      </Cartao>
       <CartaoBackup />
       <Botao variante="secundario" onClick={() => sair()}>
         Sair

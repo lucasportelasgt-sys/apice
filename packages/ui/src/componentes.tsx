@@ -1,5 +1,7 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
 import { useId } from 'react';
+import { LogoApice } from './marca';
+import { BotaoTema } from './tema';
 
 type VarianteBotao = 'principal' | 'secundario' | 'perigo';
 
@@ -76,11 +78,12 @@ export function Pagina({
   return (
     <div className={`ap-pagina${nav ? ' ap-pagina--com-nav' : ''}`}>
       <header className="ap-topo">
-        <span className="ap-topo__marca" aria-hidden="true">
-          ▲
-        </span>
+        <LogoApice />
         <span className="ap-topo__titulo">{titulo}</span>
-        {acoes ? <div className="ap-topo__acoes">{acoes}</div> : null}
+        <div className="ap-topo__acoes">
+          {acoes}
+          <BotaoTema />
+        </div>
       </header>
       <main className="ap-conteudo">{children}</main>
       {nav}

@@ -1,110 +1,49 @@
-// Gera os ícones PROVISÓRIOS dos apps (PNG), sem programas externos.
-// Desenho: um pico de montanha ("ápice") sobre o azul-noite da marca.
-// Quando houver o logo oficial, substitua os arquivos em apps/*/public/icones/.
+// Gera os ícones dos apps (PNG) a partir do logo Ápice, desenhado em SVG.
+// Fundo grafite em toda a área (o celular arredonda os cantos sozinho), o "A" sem traço
+// em degradê e o acento amarelo. Usa o Chromium do Playwright, que já vem nos testes.
 //
 // Uso: node scripts/gerar-icones.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const FUNDO = [0x12, 0x1a, 0x2f];
-const PICO = [0x8a, 0xae, 0xff];
-const NEVE = [0xee, 0xf2, 0xfa];
 
-// ---- PNG mínimo ----
-const tabelaCrc = Array.from({ length: 256 }, (_, n) => {
-  let c = n;
-  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  return c >>> 0;
-});
-function crc32(buf) {
-  let c = 0xffffffff;
-  for (const b of buf) c = tabelaCrc[(c ^ b) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-function bloco(tipo, dados) {
-  const t = Buffer.from(tipo, 'ascii');
-  const tam = Buffer.alloc(4);
-  tam.writeUInt32BE(dados.length);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(Buffer.concat([t, dados])));
-  return Buffer.concat([tam, t, dados, crc]);
-}
-function png(lado, rgb) {
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(lado, 0);
-  ihdr.writeUInt32BE(lado, 4);
-  ihdr[8] = 8; // bits
-  ihdr[9] = 2; // RGB
-  const linhas = Buffer.alloc(lado * (lado * 3 + 1));
-  for (let y = 0; y < lado; y++) {
-    linhas[y * (lado * 3 + 1)] = 0;
-    rgb.copy(linhas, y * (lado * 3 + 1) + 1, y * lado * 3, (y + 1) * lado * 3);
-  }
-  return Buffer.concat([
-    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-    bloco('IHDR', ihdr),
-    bloco('IDAT', zlib.deflateSync(linhas, { level: 9 })),
-    bloco('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-// ---- Desenho ----
-const dentro = (px, py, [a, b, c]) => {
-  const s = (p1, p2, p3) => (p1[0] - p3[0]) * (p2[1] - p3[1]) - (p2[0] - p3[0]) * (p1[1] - p3[1]);
-  const d1 = s([px, py], a, b),
-    d2 = s([px, py], b, c),
-    d3 = s([px, py], c, a);
-  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+/** `escala` < 1 deixa margem em volta do desenho (ícone "maskable" do Android). */
+const svg = (escala) => {
+  const m = (56 * (1 - escala)) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="100%" height="100%">
+  <defs><linearGradient id="g" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#E8432E"/><stop offset="1" stop-color="#FF8A1E"/></linearGradient></defs>
+  <rect width="56" height="56" fill="#1C1C22"/>
+  <g transform="translate(${m} ${m}) scale(${escala})">
+    <path d="M14 42 L28 20 L42 42" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M32 14 L39 9" stroke="#FFC23A" stroke-width="5" stroke-linecap="round"/>
+  </g></svg>`;
 };
 
-function desenhar(lado, escala) {
-  // Coordenadas de 0 a 1; `escala` < 1 deixa margem (ícone "maskable").
-  const m = (1 - escala) / 2;
-  const P = (x, y) => [m + x * escala, m + y * escala];
-  const pico = [P(0.5, 0.16), P(0.9, 0.82), P(0.1, 0.82)];
-  const neve = [P(0.5, 0.16), P(0.6, 0.34), P(0.4, 0.34)];
-  const rgb = Buffer.alloc(lado * lado * 3);
-  const AA = 4; // suavização
-  for (let y = 0; y < lado; y++) {
-    for (let x = 0; x < lado; x++) {
-      let r = 0,
-        g = 0,
-        b = 0;
-      for (let sy = 0; sy < AA; sy++) {
-        for (let sx = 0; sx < AA; sx++) {
-          const px = (x + (sx + 0.5) / AA) / lado,
-            py = (y + (sy + 0.5) / AA) / lado;
-          const cor = dentro(px, py, neve) ? NEVE : dentro(px, py, pico) ? PICO : FUNDO;
-          r += cor[0];
-          g += cor[1];
-          b += cor[2];
-        }
-      }
-      const i = (y * lado + x) * 3;
-      rgb[i] = r / (AA * AA);
-      rgb[i + 1] = g / (AA * AA);
-      rgb[i + 2] = b / (AA * AA);
-    }
-  }
-  return png(lado, rgb);
-}
-
 const icones = [
-  ['icone-192.png', 192, 0.84],
-  ['icone-512.png', 512, 0.84],
-  ['icone-maskable-512.png', 512, 0.62],
-  ['apple-touch-icon.png', 180, 0.8],
-  ['favicon-32.png', 32, 1],
+  ['icone-192.png', 192, 1],
+  ['icone-512.png', 512, 1],
+  ['icone-maskable-512.png', 512, 0.78],
+  ['apple-touch-icon.png', 180, 0.95],
+  ['favicon-32.png', 32, 1.15],
 ];
-for (const app of ['instrutor', 'aluno']) {
-  const pasta = path.join(raiz, 'apps', app, 'public', 'icones');
-  fs.mkdirSync(pasta, { recursive: true });
-  for (const [nome, lado, escala] of icones)
-    fs.writeFileSync(path.join(pasta, nome), desenhar(lado, escala));
+
+const navegador = await chromium.launch();
+const pagina = await navegador.newPage();
+for (const [nome, lado, escala] of icones) {
+  await pagina.setViewportSize({ width: lado, height: lado });
+  await pagina.setContent(
+    `<body style="margin:0;width:${lado}px;height:${lado}px">${svg(escala)}</body>`,
+  );
+  const png = await pagina.screenshot({ clip: { x: 0, y: 0, width: lado, height: lado } });
+  for (const app of ['instrutor', 'aluno']) {
+    const pasta = path.join(raiz, 'apps', app, 'public', 'icones');
+    fs.mkdirSync(pasta, { recursive: true });
+    fs.writeFileSync(path.join(pasta, nome), png);
+  }
 }
-console.log(
-  'Ícones provisórios gerados em apps/instrutor/public/icones e apps/aluno/public/icones.',
-);
+await navegador.close();
+console.log('Ícones gerados em apps/instrutor/public/icones e apps/aluno/public/icones.');

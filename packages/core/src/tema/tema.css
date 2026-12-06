@@ -7,6 +7,11 @@
   --cor-treino-c: #E0A100;
   --cor-treino-corrida: #0E9AA7;
   --cor-treino-mobilidade: #5B6683;
+  --cor-marca-grafite: #1C1C22;
+  --cor-marca-vermelho: #E8432E;
+  --cor-marca-laranja: #FF8A1E;
+  --cor-marca-amarelo: #FFC23A;
+  --degrade-marca: linear-gradient(90deg, #E8432E, #FF8A1E);
   --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --fonte-numeros: ui-monospace, "SF Mono", "Roboto Mono", Menlo, Consolas, monospace;
   --tamanho-pequeno: 14px;
@@ -26,53 +31,53 @@
   --raio-l: 20px;
   --raio-pilula: 999px;
   --toque-minimo: 44px;
-  --cor-fundo: #F4F6FB;
+  --cor-fundo: #F6F5F2;
   --cor-superficie: #FFFFFF;
-  --cor-superficie-alta: #E9EDF6;
-  --cor-texto: #121A2F;
-  --cor-texto-suave: #4A5470;
-  --cor-borda: #C9D1E3;
-  --cor-primaria: #1B5FD1;
+  --cor-superficie-alta: #ECEAE4;
+  --cor-texto: #1C1C22;
+  --cor-texto-suave: #55555E;
+  --cor-borda: #D6D3CB;
+  --cor-primaria: #C2410C;
   --cor-sobre-primaria: #FFFFFF;
   --cor-perigo: #B3192C;
   --cor-sucesso: #1A7341;
   --cor-aviso: #875800;
-  --cor-foco: #1B5FD1;
+  --cor-foco: #C2410C;
   color-scheme: light;
 }
 
 /* Escuro: segue o celular, a menos que a pessoa escolha "claro" no app. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='claro']) {
-    --cor-fundo: #121A2F;
-    --cor-superficie: #1B2541;
-    --cor-superficie-alta: #26314F;
-    --cor-texto: #EEF2FA;
-    --cor-texto-suave: #AEB8CF;
-    --cor-borda: #3A4768;
-    --cor-primaria: #8AAEFF;
-    --cor-sobre-primaria: #0B1226;
+    --cor-fundo: #141418;
+    --cor-superficie: #1F1F26;
+    --cor-superficie-alta: #2A2A33;
+    --cor-texto: #F2F2F4;
+    --cor-texto-suave: #A6A6B0;
+    --cor-borda: #3A3A45;
+    --cor-primaria: #FF8A1E;
+    --cor-sobre-primaria: #1C1C22;
     --cor-perigo: #FF8C96;
     --cor-sucesso: #6FD39B;
-    --cor-aviso: #F2C14E;
-    --cor-foco: #A9C4FF;
+    --cor-aviso: #FFC23A;
+    --cor-foco: #FFC23A;
     color-scheme: dark;
   }
 }
 
 :root[data-tema='escuro'] {
-  --cor-fundo: #121A2F;
-  --cor-superficie: #1B2541;
-  --cor-superficie-alta: #26314F;
-  --cor-texto: #EEF2FA;
-  --cor-texto-suave: #AEB8CF;
-  --cor-borda: #3A4768;
-  --cor-primaria: #8AAEFF;
-  --cor-sobre-primaria: #0B1226;
+  --cor-fundo: #141418;
+  --cor-superficie: #1F1F26;
+  --cor-superficie-alta: #2A2A33;
+  --cor-texto: #F2F2F4;
+  --cor-texto-suave: #A6A6B0;
+  --cor-borda: #3A3A45;
+  --cor-primaria: #FF8A1E;
+  --cor-sobre-primaria: #1C1C22;
   --cor-perigo: #FF8C96;
   --cor-sucesso: #6FD39B;
-  --cor-aviso: #F2C14E;
-  --cor-foco: #A9C4FF;
+  --cor-aviso: #FFC23A;
+  --cor-foco: #FFC23A;
   color-scheme: dark;
 }
 

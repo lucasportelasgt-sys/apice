@@ -1,10 +1,11 @@
 /**
  * Tokens visuais da marca Ápice: a fonte única de cores, fontes, espaços e raios.
  *
- * ⚠️ CORES PROVISÓRIAS: tiradas das cores de referência do CLAUDE.md.
- *    Quando o Lucas definir a identidade da marca, troque aqui e rode `npm run tema -w packages/core`.
+ * Cores do logo oficial (dezembro de 2026): grafite #1C1C22, degradê do vermelho #E8432E
+ * ao laranja #FF8A1E e o detalhe amarelo #FFC23A. No modo claro o laranja do botão é mais
+ * escuro (#C2410C) para o texto branco ter contraste suficiente (WCAG AA).
  *
- * O arquivo tema.css é gerado daqui (não edite o CSS à mão).
+ * O arquivo tema.css é gerado daqui (não edite o CSS à mão): `npm run tema -w packages/core`.
  */
 
 export interface CoresTema {
@@ -24,34 +25,42 @@ export interface CoresTema {
 
 export const cores: { claro: CoresTema; escuro: CoresTema } = {
   claro: {
-    fundo: '#F4F6FB',
+    fundo: '#F6F5F2',
     superficie: '#FFFFFF',
-    superficieAlta: '#E9EDF6',
-    texto: '#121A2F',
-    textoSuave: '#4A5470',
-    borda: '#C9D1E3',
-    primaria: '#1B5FD1',
+    superficieAlta: '#ECEAE4',
+    texto: '#1C1C22',
+    textoSuave: '#55555E',
+    borda: '#D6D3CB',
+    primaria: '#C2410C',
     sobrePrimaria: '#FFFFFF',
     perigo: '#B3192C',
     sucesso: '#1A7341',
     aviso: '#875800',
-    foco: '#1B5FD1',
+    foco: '#C2410C',
   },
   escuro: {
-    fundo: '#121A2F',
-    superficie: '#1B2541',
-    superficieAlta: '#26314F',
-    texto: '#EEF2FA',
-    textoSuave: '#AEB8CF',
-    borda: '#3A4768',
-    primaria: '#8AAEFF',
-    sobrePrimaria: '#0B1226',
+    fundo: '#141418',
+    superficie: '#1F1F26',
+    superficieAlta: '#2A2A33',
+    texto: '#F2F2F4',
+    textoSuave: '#A6A6B0',
+    borda: '#3A3A45',
+    primaria: '#FF8A1E',
+    sobrePrimaria: '#1C1C22',
     perigo: '#FF8C96',
     sucesso: '#6FD39B',
-    aviso: '#F2C14E',
-    foco: '#A9C4FF',
+    aviso: '#FFC23A',
+    foco: '#FFC23A',
   },
 };
+
+/** Cores do logo (degradê e detalhe), iguais nos dois temas. */
+export const coresMarca = {
+  grafite: '#1C1C22',
+  vermelho: '#E8432E',
+  laranja: '#FF8A1E',
+  amarelo: '#FFC23A',
+} as const;
 
 /** Cores de cada tipo de treino (iguais ao app atual). */
 export const coresTreino = {
@@ -98,6 +107,8 @@ function variaveisDeCores(c: CoresTema, recuo: string): string {
 export function gerarCss(): string {
   const fixas = [
     ...Object.entries(coresTreino).map(([k, v]) => `  --cor-treino-${k.toLowerCase()}: ${v};`),
+    ...Object.entries(coresMarca).map(([k, v]) => `  --cor-marca-${k}: ${v};`),
+    `  --degrade-marca: linear-gradient(90deg, ${coresMarca.vermelho}, ${coresMarca.laranja});`,
     `  --fonte-texto: ${fontes.texto};`,
     `  --fonte-numeros: ${fontes.numeros};`,
     ...Object.entries(tamanhos).map(([k, v]) => `  --tamanho-${k}: ${v}px;`),

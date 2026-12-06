@@ -810,3 +810,33 @@ test('Aluno: relatório mensal em PDF, baixar e enviar pelo WhatsApp', async ({ 
   expect(url).toContain('- Treinar 3x na semana.');
   expect(erros).toEqual([]);
 });
+
+test('Tema: escolher no Perfil e trocar pelo sol/lua do cabeçalho (fica guardado)', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/instrutor/#/perfil');
+  await expect(page.getByRole('heading', { name: 'Perfil' })).toBeVisible();
+  const tema = page.getByRole('radiogroup', { name: 'Tema' });
+  await expect(tema.getByLabel('Seguir o celular')).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.dataset.tema)).toBeUndefined();
+
+  await tema.getByLabel('Escuro').check();
+  expect(await page.evaluate(() => document.documentElement.dataset.tema)).toBe('escuro');
+  const fundo = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await fundo()).toBe('rgb(20, 20, 24)');
+  await conferirCelular(page);
+
+  await page.getByRole('button', { name: 'Usar tema claro' }).click();
+  expect(await page.evaluate(() => document.documentElement.dataset.tema)).toBe('claro');
+  await expect(tema.getByLabel('Claro')).toBeChecked();
+  expect(await fundo()).toBe('rgb(246, 245, 242)');
+
+  await page.reload();
+  expect(await page.evaluate(() => document.documentElement.dataset.tema)).toBe('claro');
+  await expect(
+    page.getByRole('img', { name: /Ápice/ }).or(page.locator('.ap-logo')).first(),
+  ).toBeVisible();
+  expect(erros).toEqual([]);
+});

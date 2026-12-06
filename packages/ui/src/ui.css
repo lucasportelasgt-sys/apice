@@ -18,13 +18,33 @@
   background: var(--cor-superficie);
   border-bottom: 1px solid var(--cor-borda);
 }
-.ap-topo__marca {
-  color: var(--cor-primaria);
-  font-size: var(--tamanho-titulo);
-  line-height: 1;
+.ap-logo {
+  flex: none;
+  display: block;
+}
+.ap-botao-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toque-minimo);
+  height: var(--toque-minimo);
+  padding: 10px;
+  border: none;
+  border-radius: var(--raio-m);
+  background: transparent;
+  color: var(--cor-texto);
+  cursor: pointer;
+}
+.ap-botao-icone:hover {
+  background: var(--cor-superficie-alta);
+}
+.ap-botao-icone svg {
+  width: 22px;
+  height: 22px;
 }
 .ap-topo__titulo {
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.02em;
   font-size: var(--tamanho-base);
 }
 .ap-topo__acoes {

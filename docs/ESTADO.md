@@ -1,10 +1,21 @@
 # Estado do projeto Ápice
 
-_Atualizado em 05/12/2026, no fim da Fase 1 (Ápice Instrutor)._
+_Atualizado em 06/12/2026, no começo da Fase 2 (novo layout)._
 
 ## Resumo
 
 A Fase 0 está pronta e publicada (só falta o login com Google). **A Fase 1 está concluída e publicada** (18 de 18 etapas): o Ápice Instrutor faz tudo o que o app atual faz e ganhou convite do aluno, termo e anamnese pelo aluno, painel do dia, comentários, relatório mensal, perfil com logo e backup. Falta você testar no celular e fazer os itens de "Falta fazer (você)".
+
+## Fase 2: em andamento (rodada 1: novo layout)
+
+Plano aprovado em 06/12/2026: as decisões do Lucas estão no fim de `prompts/02-aluno.md`. Esta rodada tem 6 etapas (L1 a L6) e não muda o banco. Pagamento (Mercado Pago), link público, anamnese ampliada, timer, Evolução e lembretes ficam para as próximas rodadas.
+
+- [x] **L1 Marca e tema**: cores do logo nos tokens (`packages/core/src/tema/tokens.ts`; no claro o botão usa o laranja escuro `#C2410C` para o texto branco ter contraste), `coresMarca` e `--degrade-marca`. O logo em SVG (`LogoApice`, em `packages/ui/src/marca.tsx`) aparece no cabeçalho dos apps. Os ícones dos apps foram gerados a partir do logo (`node scripts/gerar-icones.mjs`, agora com o Chromium do Playwright). Tema "Seguir o celular", "Claro" ou "Escuro" (`packages/ui/src/tema.tsx`), guardado no aparelho: no Perfil do instrutor (cartão "Aparência") e no botão de sol e lua do cabeçalho dos dois apps. Teste de tela novo.
+- [ ] L2 App do instrutor: ficha em abas, atalhos de séries e pausa, painel do dia enxuto.
+- [ ] L3 Cadastro e entrada do aluno: confirmar senha, código no e-mail, etapas.
+- [ ] L4 Tela de treino do aluno: abas, dias com treino, resumo, rodapé.
+- [ ] L5 Treino em andamento: séries, descanso, vídeo, avisar o professor, finalizar com PSE, salvo offline.
+- [ ] L6 Como instalar e "Ver como o aluno vê".
 
 ## Fase 1: concluída
 

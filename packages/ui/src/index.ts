@@ -8,3 +8,5 @@ export * from './autosalvar';
 export * from './sessao';
 export * from './TelaLogin';
 export * from './atualizar';
+export * from './tema';
+export * from './marca';
