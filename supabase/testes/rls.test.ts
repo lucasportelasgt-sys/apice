@@ -23,6 +23,7 @@ const ARQUIVOS = {
   'convite.sql': { nome: 'convite do aluno', minimo: 14 },
   // Roda depois de supabase/termos/publicar-termo-v0.1.sql (aplicado duas vezes, como se fosse repetido).
   'termo.sql': { nome: 'termo e anamnese pelo aluno', minimo: 16 },
+  'painel.sql': { nome: 'painel do dia e comentários', minimo: 14 },
 } as const;
 
 const resultados: Record<string, Linha[]> = {};

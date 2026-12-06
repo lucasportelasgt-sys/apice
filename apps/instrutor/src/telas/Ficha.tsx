@@ -8,6 +8,7 @@ import {
   somarDias,
   textoRegistro,
   type Aluno,
+  type Comentario,
   type Ficha as TFicha,
   type Registro,
 } from '@apice/core';
@@ -26,6 +27,7 @@ import {
 } from '@apice/ui';
 import {
   excluirFicha,
+  listarComentarios,
   listarRegistrosDaFicha,
   listarVideos,
   meuPerfilInstrutor,
@@ -35,6 +37,7 @@ import {
   tornarAtiva,
   type MapaVideos,
 } from '../dados';
+import { ComentariosDoRegistro } from '../componentes/Comentarios';
 import {
   Aerobio,
   Alertas,
@@ -64,6 +67,9 @@ import {
 import { identidadeDoPerfil, type Identidade } from '../exportar/identidade';
 import { extrasLigados, fimDaFicha, resumoDias, type ExtrasLigados } from '../ficha/textos';
 
+/** Quantos registros recentes aparecem no Acompanhamento da ficha (com comentários). */
+const REGISTROS_NA_FICHA = 5;
+
 export function Ficha() {
   const { id = '' } = useParams();
   const carga = useCarregar(async () => {
@@ -74,7 +80,17 @@ export function Ficha() {
       listarVideos(),
       meuPerfilInstrutor(),
     ]);
-    return { ficha, aluno, registros, videos, identidade: identidadeDoPerfil(perfil) };
+    const comentarios = await listarComentarios(
+      registros.slice(0, REGISTROS_NA_FICHA).map((r) => r.id),
+    );
+    return {
+      ficha,
+      aluno,
+      registros,
+      videos,
+      comentarios,
+      identidade: identidadeDoPerfil(perfil),
+    };
   }, [id]);
   return (
     <Conteudo carga={carga}>
@@ -92,11 +108,15 @@ export function Ficha() {
 function Acompanhamento({
   ficha,
   registros,
+  comentarios,
+  aoMudarComentarios,
   aoRegistrar,
   aoColar,
 }: {
   ficha: TFicha;
   registros: Registro[];
+  comentarios: Comentario[];
+  aoMudarComentarios: (c: Comentario[]) => void;
   aoRegistrar: () => void;
   aoColar: () => void;
 }) {
@@ -132,10 +152,22 @@ function Acompanhamento({
       </p>
       {registros.length ? (
         <ul className="ap-lista-simples" aria-label="Últimos registros">
-          {registros.slice(0, 5).map((r) => (
-            <li key={r.id}>
-              <b>{formatarData(r.data)}</b> · {textoRegistro(r)}
-              {r.nota ? ' · ' + r.nota : ''}
+          {registros.slice(0, REGISTROS_NA_FICHA).map((r) => (
+            <li key={r.id} className="ap-registro-painel">
+              <span>
+                <b>{formatarData(r.data)}</b> · {textoRegistro(r)}
+                {r.nota ? ' · ' + r.nota : ''}
+              </span>
+              <ComentariosDoRegistro
+                registroId={r.id}
+                comentarios={comentarios.filter((c) => c.registro_id === r.id)}
+                aoMudar={(lista) =>
+                  aoMudarComentarios([
+                    ...comentarios.filter((c) => c.registro_id !== r.id),
+                    ...lista,
+                  ])
+                }
+              />
             </li>
           ))}
         </ul>
@@ -159,6 +191,7 @@ function TelaFicha({
   ficha,
   aluno,
   registros: registrosIniciais,
+  comentarios: comentariosIniciais,
   videos,
   identidade,
   aoMudarFicha,
@@ -166,6 +199,7 @@ function TelaFicha({
   ficha: TFicha;
   aluno: Aluno;
   registros: Registro[];
+  comentarios: Comentario[];
   videos: MapaVideos;
   identidade: Identidade;
   aoMudarFicha: (f: TFicha) => void;
@@ -178,6 +212,7 @@ function TelaFicha({
   const [editando, setEditando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const [registros, setRegistros] = useState(registrosIniciais);
+  const [comentarios, setComentarios] = useState(comentariosIniciais);
   const [janela, setJanela] = useState<
     | 'registro'
     | 'resumo'
@@ -371,6 +406,8 @@ function TelaFicha({
           <Acompanhamento
             ficha={{ ...ficha, plano: pl }}
             registros={registros}
+            comentarios={comentarios}
+            aoMudarComentarios={setComentarios}
             aoRegistrar={() => setJanela('registro')}
             aoColar={() => setJanela('resumo')}
           />

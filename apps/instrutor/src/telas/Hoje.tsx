@@ -8,15 +8,19 @@ import {
   hojeISO,
   situacaoPagamento,
   somarDias,
+  type Alerta,
   type Aluno,
+  type Comentario,
   type Ficha,
   type Pagamento,
   type Registro,
 } from '@apice/core';
 import { feriados, treinoDoDia, type Plano, type TreinoDoDia } from '@apice/motor';
-import { Botao, Conteudo, Mensagem, useCarregar } from '@apice/ui';
+import { Botao, Conteudo, useCarregar } from '@apice/ui';
 import {
+  listarAlertasAbertos,
   listarAlunos,
+  listarComentarios,
   listarFichasAtivas,
   listarPagamentos,
   listarRegistrosDasFichas,
@@ -26,6 +30,7 @@ import { Avatar } from '../componentes/Avatar';
 import { EtiquetaPagamento } from '../componentes/Financeiro';
 import { JanelaRegistro } from '../componentes/JanelaRegistro';
 import { JanelaResumo } from '../componentes/JanelaResumo';
+import { DIAS_DE_REGISTROS, PainelDoDia } from '../componentes/PainelDoDia';
 import { COR_TREINO_CORRIDA, textoSobre, totalTreino } from '../ficha/textos';
 
 interface Dados {
@@ -34,28 +39,30 @@ interface Dados {
   fichas: Ficha[];
   pagamentos: Pagamento[];
   registros: Registro[];
+  alertas: Alerta[];
+  comentarios: Comentario[];
 }
 
 /** Treino do dia de cada aluno, como a aba Hoje do app atual. */
 export function Hoje() {
   const carga = useCarregar(async (): Promise<Dados> => {
-    const [perfil, alunos, fichas, pagamentos] = await Promise.all([
+    const [perfil, alunos, fichas, pagamentos, alertas] = await Promise.all([
       meuPerfilInstrutor(),
       listarAlunos(),
       listarFichasAtivas(),
       listarPagamentos(),
+      listarAlertasAbertos(),
     ]);
     const registros = await listarRegistrosDasFichas(fichas.map((f) => f.id));
-    return { nome: perfil.nome, alunos, fichas, pagamentos, registros };
+    const desde = somarDias(hojeISO(), -(DIAS_DE_REGISTROS - 1));
+    const comentarios = await listarComentarios(
+      registros.filter((r) => r.data >= desde).map((r) => r.id),
+    );
+    return { nome: perfil.nome, alunos, fichas, pagamentos, registros, alertas, comentarios };
   }, []);
   return (
     <Conteudo carga={carga}>
-      {(d) => (
-        <TelaHoje
-          d={d}
-          aoMudarRegistros={(r) => carga.setDados((x) => (x ? { ...x, registros: r } : x))}
-        />
-      )}
+      {(d) => <TelaHoje d={d} aoMudar={(m) => carga.setDados((x) => (x ? { ...x, ...m } : x))} />}
     </Conteudo>
   );
 }
@@ -237,13 +244,8 @@ function CartaoAluno({
   );
 }
 
-function TelaHoje({
-  d,
-  aoMudarRegistros,
-}: {
-  d: Dados;
-  aoMudarRegistros: (r: Registro[]) => void;
-}) {
+function TelaHoje({ d, aoMudar }: { d: Dados; aoMudar: (m: Partial<Dados>) => void }) {
+  const aoMudarRegistros = (registros: Registro[]) => aoMudar({ registros });
   const hoje = hojeISO();
   const [data, setData] = useState(hoje);
   const [janela, setJanela] = useState<{ tipo: 'registro' | 'resumo'; alunoId: string } | null>(
@@ -263,9 +265,6 @@ function TelaHoje({
   const ordem = [...com].sort((a, b) => peso(a) - peso(b));
   const nTreinam = com.filter((a) => peso(a) === 0).length;
   const feriado = feriados(Number(data.slice(0, 4)))[data];
-  const atrasados = ativos.filter(
-    (a) => situacaoPagamento(a.financeiro, pagDe(a.id), hoje)?.classe === 'atrasado',
-  );
   const ehHoje = data === hoje;
 
   const alunoJ = janela ? d.alunos.find((a) => a.id === janela.alunoId) : undefined;
@@ -276,6 +275,17 @@ function TelaHoje({
   return (
     <>
       <h1 className="ap-titulo">Olá, {d.nome.split(' ')[0]}</h1>
+      <PainelDoDia
+        hoje={hoje}
+        alunos={d.alunos}
+        fichas={d.fichas}
+        registros={d.registros}
+        pagamentos={d.pagamentos}
+        alertas={d.alertas}
+        comentarios={d.comentarios}
+        aoMudarAlertas={(alertas) => aoMudar({ alertas })}
+        aoMudarComentarios={(comentarios) => aoMudar({ comentarios })}
+      />
       <div className="ap-hoje-cab">
         <div>
           <h2 className="ap-subtitulo">
@@ -309,11 +319,6 @@ function TelaHoje({
           </Botao>
         </div>
       </div>
-      {atrasados.length ? (
-        <Mensagem tipo="erro">
-          <b>Pagamento atrasado:</b> {atrasados.map((a) => a.nome).join(', ')}.
-        </Mensagem>
-      ) : null}
       {ordem.length ? (
         <ul className="ap-hoje-lista" aria-label="Treinos do dia">
           {ordem.map((a) => {

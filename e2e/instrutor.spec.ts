@@ -626,3 +626,103 @@ test('Aluno: pedir a anamnese ao aluno e revisar a que ele enviou', async ({ pag
   await expect(page.getByText(/Enviada pelo aluno em/)).toHaveCount(0);
   expect(erros).toEqual([]);
 });
+
+test('Hoje: painel do dia com faltas, alerta de dor, pagamento atrasado e comentário', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  await page.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+  const ID_REG = '00000000-0000-4000-8000-0000000000c1';
+  banco.registros.push({
+    id: ID_REG,
+    ficha_id: ID_FICHA_A1,
+    aluno_id: ID_A1,
+    data: '2026-12-04',
+    tipo: 'forca',
+    letra: 'A',
+    itens: [],
+    pse: 7,
+    nota: 'Doeu no fim',
+    km: null,
+    tempo: null,
+    dor: [{ regiao: 'joelho', intensidade: 8 }],
+    origem: 'aluno',
+    criado_em: '2026-12-04T19:00:00Z',
+    atualizado_em: '2026-12-04T19:00:00Z',
+  });
+  // Criado pelo gatilho do banco no Supabase de verdade
+  banco.alertas.push({
+    id: '00000000-0000-4000-8000-0000000000d1',
+    instrutor_id: INSTRUTOR.id,
+    aluno_id: ID_A1,
+    tipo: 'dor',
+    registro_id: ID_REG,
+    detalhe: 'Dor (joelho) 8.0/10 em 04/12/2026',
+    destaque: true,
+    criado_em: '2026-12-04T19:00:00Z',
+    resolvido_em: null,
+  });
+  banco.alunos.find((a) => String(a.id).endsWith('a2'))!.financeiro = {
+    tipo: 'pagante',
+    valor: 150,
+    dia_vencimento: 1,
+  };
+  await page.goto('/instrutor/');
+
+  const painel = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Painel do dia' }),
+  });
+  const resumo = painel.getByLabel('Resumo do dia');
+  await expect(resumo).toContainText('0 treinou hoje');
+  await expect(resumo).toContainText('1 com faltas');
+  await expect(resumo).toContainText('1 alerta');
+  await expect(resumo).toContainText('1 pagamento atrasado');
+
+  // Faltas: treinos previstos de segunda (30/11) até ontem, só um registrado
+  await expect(painel.getByRole('list', { name: 'Alunos com faltas' })).toContainText(
+    /Bruna Fictícia: \d+ de \d+ treinos sem registro · último registro em 04\/12\/2026/,
+  );
+  await expect(painel.getByRole('region', { name: 'Pagamentos atrasados' })).toContainText(
+    'Carlos Fictício',
+  );
+  const alertas = painel.getByRole('list', { name: 'Alertas abertos' });
+  await expect(alertas).toContainText('Dor forte');
+  await expect(alertas).toContainText('Bruna Fictícia · Dor (joelho) 8.0/10 em 04/12/2026');
+  await conferirCelular(page);
+
+  await alertas.getByRole('button', { name: /^Resolver alerta de Bruna Fictícia/ }).click();
+  await expect(page.getByText('Alerta resolvido.')).toBeVisible();
+  expect(banco.alertas[0].resolvido_em).toBeTruthy();
+  await expect(resumo).toContainText('0 alertas');
+
+  // Comentário no treino com dor
+  const treino = painel
+    .getByRole('list', { name: 'Treinos recentes' })
+    .getByRole('listitem')
+    .filter({ hasText: 'Ontem' });
+  await expect(treino).toContainText('Bruna Fictícia · Ontem · Treino A');
+  await expect(treino).toContainText('dor: joelho 8/10');
+  await expect(treino).toContainText('"Doeu no fim"');
+  await treino.locator('summary').click();
+  await treino.getByLabel('Comentário para o aluno').fill('Reduza 2 kg no agachamento.');
+  await treino.getByRole('button', { name: 'Comentar' }).click();
+  await expect(page.getByText('Comentário enviado.')).toBeVisible();
+  expect(banco.comentarios).toHaveLength(1);
+  expect(banco.comentarios[0]).toMatchObject({
+    registro_id: ID_REG,
+    autor_id: INSTRUTOR.id,
+    texto: 'Reduza 2 kg no agachamento.',
+  });
+  await expect(treino.getByRole('list', { name: 'Comentários do treino' })).toContainText(
+    'não lido',
+  );
+  await conferirCelular(page);
+
+  // O aluno leu (pela função marcar_comentario_lido): aparece como lido
+  banco.comentarios[0].lido_em = '2026-12-05T11:00:00Z';
+  await page.reload();
+  await expect(treino.getByText('Comentários (1)')).toBeVisible();
+  await treino.getByText('Comentários (1)').click();
+  await expect(treino.getByText('lido em 05/12/2026')).toBeVisible();
+  expect(erros).toEqual([]);
+});

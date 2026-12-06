@@ -789,6 +789,21 @@ a.ap-botao {
 .ap-lista-simples li {
   margin: var(--espaco-xs) 0;
 }
+/* Linha com texto e um botão no fim (alertas, comentários). */
+.ap-comentario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-s);
+}
+.ap-registro-painel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-xs);
+  padding: var(--espaco-s) 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
 
 .ap-ficha-topo {
   border: 1px solid var(--cor-borda);
@@ -1394,4 +1409,11 @@ a.ap-botao {
   min-height: var(--toque-minimo);
   cursor: pointer;
   color: var(--cor-texto-suave);
+}
+
+/* Link no meio do texto com altura mínima de toque (celular). */
+.ap-link-toque {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque-minimo);
 }
