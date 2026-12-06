@@ -13,3 +13,4 @@ export * from './marca';
 export * from './cadastro';
 export * from './aluno/TreinoAluno';
 export * from './aluno/TreinoEmAndamento';
+export * from './aluno/Instalar';

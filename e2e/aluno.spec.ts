@@ -90,6 +90,7 @@ test('Convite: cria a conta pelo link e a conta fica ligada ao aluno', async ({ 
 
   await expect(page.getByText('Olá, Carlos')).toBeVisible();
   await expect(page.getByText('Convite aceito!')).toBeVisible();
+  await expect(page.getByText('Coloque o Ápice na tela inicial')).toBeVisible();
   expect(banco.alunos.find((a) => a.id === ID_A2)?.user_id).toBe(NOVO.id);
   expect(banco.convites[0]).toMatchObject({ usado_por: NOVO.id });
   // A volta do e-mail leva o código do convite
@@ -246,6 +247,11 @@ test('Anamnese: aceita o termo, preenche por etapas e envia ao professor', async
   await page.getByRole('button', { name: 'Enviar ao professor' }).click();
 
   await expect(page.getByText('Anamnese enviada! O seu professor vai revisar')).toBeVisible();
+  // Última etapa do cadastro: colocar o app na tela inicial
+  await expect(page.getByText('Último passo: coloque o Ápice na tela inicial')).toBeVisible();
+  await expect(
+    page.getByRole('list', { name: 'Etapas do cadastro' }).locator('[aria-current="step"]'),
+  ).toContainText('Instalar');
   const an = banco.anamneses[0];
   expect(an.status).toBe('pendente');
   expect(an.dados).toMatchObject({ nome: 'Carlos Fictício', peso: 80 });

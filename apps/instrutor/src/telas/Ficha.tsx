@@ -8,6 +8,7 @@ import {
   somarDias,
   textoRegistro,
   type Aluno,
+  type Avaliacao,
   type Comentario,
   type Ficha as TFicha,
   type Registro,
@@ -18,9 +19,11 @@ import {
   Botao,
   Cartao,
   Conteudo,
+  Janela,
   JanelaConfirmar,
   Mensagem,
   TEXTO_SITUACAO,
+  TreinoAluno,
   mensagemDeErro,
   useAutoSalvar,
   useAviso,
@@ -28,6 +31,7 @@ import {
 } from '@apice/ui';
 import {
   excluirFicha,
+  listarAvaliacoes,
   listarComentarios,
   listarRegistrosDaFicha,
   listarVideos,
@@ -75,11 +79,12 @@ export function Ficha() {
   const { id = '' } = useParams();
   const carga = useCarregar(async () => {
     const ficha = await obterFicha(id);
-    const [aluno, registros, videos, perfil] = await Promise.all([
+    const [aluno, registros, videos, perfil, avaliacoes] = await Promise.all([
       obterAluno(ficha.aluno_id),
       listarRegistrosDaFicha(id),
       listarVideos(),
       meuPerfilInstrutor(),
+      listarAvaliacoes(ficha.aluno_id),
     ]);
     const comentarios = await listarComentarios(
       registros.slice(0, REGISTROS_NA_FICHA).map((r) => r.id),
@@ -89,6 +94,7 @@ export function Ficha() {
       aluno,
       registros,
       videos,
+      avaliacoes,
       comentarios,
       identidade: identidadeDoPerfil(perfil),
     };
@@ -202,6 +208,7 @@ function TelaFicha({
   registros: registrosIniciais,
   comentarios: comentariosIniciais,
   videos,
+  avaliacoes,
   identidade,
   aoMudarFicha,
 }: {
@@ -210,6 +217,7 @@ function TelaFicha({
   registros: Registro[];
   comentarios: Comentario[];
   videos: MapaVideos;
+  avaliacoes: Avaliacao[];
   identidade: Identidade;
   aoMudarFicha: (f: TFicha) => void;
 }) {
@@ -232,6 +240,7 @@ function TelaFicha({
     | 'calendario'
     | 'salvar-modelo'
     | 'usar-modelo'
+    | 'aluno'
     | null
   >(null);
   const ctx = useMemo(() => {
@@ -365,6 +374,9 @@ function TelaFicha({
               >
                 {editando ? 'Concluir edição' : 'Editar treinos'}
               </Botao>
+              <Botao variante="secundario" onClick={() => setJanela('aluno')}>
+                Ver como o aluno vê
+              </Botao>
             </div>
           ) : null}
         </div>
@@ -482,6 +494,25 @@ function TelaFicha({
           </Cartao>
         </>
       ) : null}
+      <Janela aberta={janela === 'aluno'} titulo="Como o aluno vê" aoFechar={() => setJanela(null)}>
+        {janela === 'aluno' ? (
+          <div className="ap-al-previa">
+            <p className="ap-pequeno ap-suave">
+              Só para ver: é a tela de treino do app do aluno, com as edições de agora.
+            </p>
+            <TreinoAluno
+              dados={{
+                nome: aluno.nome,
+                ficha: { ...ficha, plano: pl },
+                registros,
+                avaliacoes,
+                videos,
+              }}
+              hoje={hojeISO()}
+            />
+          </div>
+        ) : null}
+      </Janela>
       {janela === 'registro' ? (
         <JanelaRegistro
           aluno={aluno}

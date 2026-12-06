@@ -211,6 +211,25 @@ test('Ficha: abre, troca exercício e edita séries (salva sozinha)', async ({ p
   expect(erros).toEqual([]);
 });
 
+test('Ficha: "Ver como o aluno vê" mostra a tela de treino do aluno, só para ver', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await page.getByRole('button', { name: 'Ver como o aluno vê' }).click();
+  const janela = page.getByRole('dialog', { name: 'Como o aluno vê' });
+  await expect(janela.getByText('Olá, Bruna')).toBeVisible();
+  await expect(janela.getByRole('tab', { name: 'Semana de treino' })).toBeVisible();
+  await expect(janela.getByRole('heading', { name: /^Treino [A-D] · / })).toBeVisible();
+  await expect(janela.getByRole('button', { name: /Começar/ })).toHaveCount(0); // só para ver
+  await janela.getByRole('tab', { name: 'Dados e resumo' }).click();
+  await expect(janela.getByText('68,5 kg')).toBeVisible();
+  await conferirCelular(page);
+  await janela.getByRole('button', { name: 'Fechar' }).click();
+  await expect(janela).toBeHidden();
+  expect(erros).toEqual([]);
+});
+
 test('Gerar ficha pela anamnese; gerar de novo no mesmo dia substitui', async ({ page }) => {
   const erros = vigiarErros(page);
   const a2 = banco.alunos.find((a) => a.nome === 'Carlos Fictício')!;

@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react';
 import { sair } from '@apice/core';
-import { Botao, Cartao, Mensagem, SeletorTema, mensagemDeErro, useSessao } from '@apice/ui';
+import {
+  Botao,
+  Cartao,
+  CartaoInstalar,
+  Mensagem,
+  SeletorTema,
+  mensagemDeErro,
+  useSessao,
+} from '@apice/ui';
 import { meuCadastro, meuInstrutor, type MeuInstrutor } from './dados';
 import { Estrutura } from './Estrutura';
 
@@ -48,6 +56,7 @@ export function Perfil() {
       <Cartao titulo="Aparência">
         <SeletorTema />
       </Cartao>
+      <CartaoInstalar titulo="Instalar o app" />
       <Botao variante="secundario" onClick={() => sair()}>
         Sair
       </Botao>

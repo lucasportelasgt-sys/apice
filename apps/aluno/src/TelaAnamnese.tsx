@@ -11,6 +11,7 @@ import {
 import {
   Botao,
   Carregando,
+  CartaoInstalar,
   EtapasCadastro,
   Marcacao,
   Mensagem,
@@ -75,9 +76,13 @@ export function TelaAnamnese() {
       );
     else if (an.status === 'pendente')
       corpo = (
-        <Mensagem tipo="sucesso">
-          Anamnese enviada! O seu professor vai revisar e montar o seu treino.
-        </Mensagem>
+        <>
+          <EtapasCadastro atual={3} />
+          <Mensagem tipo="sucesso">
+            Anamnese enviada! O seu professor vai revisar e montar o seu treino.
+          </Mensagem>
+          <CartaoInstalar titulo="Último passo: coloque o Ápice na tela inicial" />
+        </>
       );
     else if (!termo)
       corpo = (

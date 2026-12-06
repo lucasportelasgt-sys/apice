@@ -1,6 +1,13 @@
 import { Link, useNavigate } from 'react-router';
 import { hojeISO } from '@apice/core';
-import { Carregando, Cartao, Mensagem, TreinoAluno } from '@apice/ui';
+import {
+  CartaoInstalar,
+  Carregando,
+  Cartao,
+  EtapasCadastro,
+  Mensagem,
+  TreinoAluno,
+} from '@apice/ui';
 import { Estrutura } from './Estrutura';
 import { useDadosAluno } from './useDadosAluno';
 
@@ -15,9 +22,17 @@ export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
       {erro ? <Mensagem tipo="erro">{erro}</Mensagem> : null}
       {!erro && !dados ? <Carregando /> : null}
       {boasVindas ? (
-        <Mensagem tipo="sucesso">
-          Convite aceito! A sua conta está ligada ao seu professor.
-        </Mensagem>
+        <>
+          <Mensagem tipo="sucesso">
+            Convite aceito! A sua conta está ligada ao seu professor.
+          </Mensagem>
+          {dados && anamnese?.status !== 'rascunho' ? (
+            <>
+              <EtapasCadastro atual={3} />
+              <CartaoInstalar />
+            </>
+          ) : null}
+        </>
       ) : null}
       {anamnese?.status === 'rascunho' ? (
         <Cartao titulo="Anamnese">

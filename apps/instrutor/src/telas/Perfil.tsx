@@ -4,6 +4,7 @@ import {
   Botao,
   Campo,
   Cartao,
+  CartaoInstalar,
   Conteudo,
   mensagemDeErro,
   SeletorTema,
@@ -38,6 +39,7 @@ export function Perfil() {
       <Cartao titulo="Aparência">
         <SeletorTema />
       </Cartao>
+      <CartaoInstalar titulo="Instalar o app" />
       <CartaoBackup />
       <Botao variante="secundario" onClick={() => sair()}>
         Sair

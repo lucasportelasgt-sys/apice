@@ -2056,3 +2056,7 @@ a.ap-botao {
   color: var(--cor-primaria);
   cursor: pointer;
 }
+.ap-al-previa {
+  max-width: 420px;
+  margin: 0 auto;
+}
