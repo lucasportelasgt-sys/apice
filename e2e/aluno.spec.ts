@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { conferirCelular, vigiarErros } from './ajuda';
 import { bancoDoInstrutor, INSTRUTOR } from './dados-teste';
@@ -121,5 +122,108 @@ test('Convite vencido: avisa e pede um novo link', async ({ page }) => {
   await conferirCelular(page);
   await page.getByRole('button', { name: 'Sair' }).click();
   await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
+/** Aluno a2 já ligado à conta NOVO, com a anamnese pedida pelo professor. */
+function bancoComPedido(comTermo = true): BancoFalso {
+  const b = bancoDoInstrutor();
+  b.alunos.find((a) => a.id === ID_A2)!.user_id = NOVO.id;
+  b.anamneses = [
+    {
+      id: '00000000-0000-4000-8000-0000000000b1',
+      aluno_id: ID_A2,
+      preenchida_por: 'aluno',
+      status: 'rascunho',
+      dados: { nome: 'Carlos Fictício', sexo: 'M' },
+      parq: null,
+      criada_em: new Date().toISOString(),
+      atualizado_em: new Date().toISOString(),
+      revisada_em: null,
+    },
+  ];
+  b.termos = comTermo
+    ? [
+        {
+          versao: '0.1',
+          texto: fs.readFileSync(new URL('../docs/termo-v0.1.md', import.meta.url), 'utf8'),
+          publicado_em: new Date().toISOString(),
+        },
+      ]
+    : [];
+  b.consentimentos = [];
+  return b;
+}
+
+test('Anamnese: aceita o termo, preenche por etapas e envia ao professor', async ({ page }) => {
+  const erros = vigiarErros(page);
+  const banco = bancoComPedido();
+  await entrarComo(page, NOVO);
+  await ligarSupabaseFalso(page, banco, rpcsDoAluno(NOVO.id));
+  await page.goto('/aluno/#/');
+  await page.getByRole('link', { name: 'Preencher anamnese' }).click();
+
+  // Termo: só aceita depois de marcar "Li e concordo"
+  await expect(page.getByRole('heading', { name: 'Antes de começar' })).toBeVisible();
+  await expect(page.getByText(/Responsável pelos seus dados/)).toContainText(
+    'Paulo Teste (Paulo Treinos)',
+  );
+  const termo = page.getByRole('document', { name: 'Termo de consentimento' });
+  await expect(termo.getByRole('heading', { name: 'Os seus direitos' })).toBeVisible();
+  const aceitar = page.getByRole('button', { name: 'Aceitar e continuar' });
+  await expect(aceitar).toBeDisabled();
+  await conferirCelular(page);
+  await page.getByLabel(/Li e concordo com o termo \(versão 0\.1\)/).check();
+  await aceitar.click();
+  await expect.poll(() => banco.consentimentos.length).toBe(1);
+  expect(banco.consentimentos[0]).toMatchObject({
+    aluno_id: ID_A2,
+    termo_versao: '0.1',
+    aceito_por: NOVO.id,
+  });
+
+  // Etapas (homem: sem a seção de gestação; os testes físicos ficam com o professor)
+  await expect(page.getByText('Etapa 1 de 6: Seus dados e medidas')).toBeVisible();
+  await expect(page.getByLabel('Nome completo')).toHaveValue('Carlos Fictício');
+  await page.getByLabel('Peso (kg)').fill('80');
+  await conferirCelular(page);
+  await page.getByRole('button', { name: 'Próxima' }).click();
+  await expect(page.getByText('Etapa 2 de 6: Triagem de saúde (PAR-Q)')).toBeVisible();
+  await page.getByRole('radiogroup', { name: /^1./ }).getByRole('radio', { name: 'Sim' }).check();
+  await expect(page.getByRole('alert')).toContainText('liberação médica');
+  for (const t of ['Dores e lesões', 'Histórico e rotina', 'Objetivo']) {
+    await page.getByRole('button', { name: 'Próxima' }).click();
+    await expect(page.getByText(new RegExp(': ' + t + '$'))).toBeVisible();
+  }
+  await expect(page.getByText('Testes físicos')).toHaveCount(0);
+  await expect(page.getByText(/Periodização/)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Próxima' }).click();
+  await expect(page.getByText('Etapa 6 de 6: Conferir e enviar')).toBeVisible();
+  await expect(page.getByText(/peça a liberação para fazer exercícios/)).toBeVisible();
+  await page.getByRole('button', { name: 'Enviar ao professor' }).click();
+
+  await expect(page.getByText('Anamnese enviada! O seu professor vai revisar')).toBeVisible();
+  const an = banco.anamneses[0];
+  expect(an.status).toBe('pendente');
+  expect(an.dados).toMatchObject({ nome: 'Carlos Fictício', peso: 80 });
+  expect((an.parq as boolean[])[0]).toBe(true);
+  await conferirCelular(page);
+
+  // No início, aparece como enviada
+  await page.getByRole('link', { name: '← Início' }).click();
+  await expect(page.getByText('Anamnese enviada. O seu professor vai revisar')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Preencher anamnese' })).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
+test('Anamnese: sem termo publicado, não pede dados de saúde', async ({ page }) => {
+  const erros = vigiarErros(page);
+  const banco = bancoComPedido(false);
+  await entrarComo(page, NOVO);
+  await ligarSupabaseFalso(page, banco, rpcsDoAluno(NOVO.id));
+  await page.goto('/aluno/#/anamnese');
+  await expect(page.getByText(/termo de uso dos dados ainda não foi publicado/)).toBeVisible();
+  await expect(page.getByLabel('Peso (kg)')).toHaveCount(0);
+  await conferirCelular(page);
   expect(erros).toEqual([]);
 });

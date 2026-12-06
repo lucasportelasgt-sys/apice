@@ -1,5 +1,7 @@
 import {
   avaliacaoDoForm,
+  formVazio,
+  type Consentimento,
   type Aluno,
   type AnamneseRegistro,
   type AvaliacaoDoForm,
@@ -89,4 +91,112 @@ export async function salvarAvaliacaoDoForm(
     'salvar a avaliação',
   );
   return av;
+}
+
+// ---------------- Anamnese preenchida pelo aluno (etapa 1.15) ----------------
+
+/** Anamnese inicial: a gravada (completada com os campos novos) ou uma em branco com o cadastro. */
+export function formInicial(aluno: Aluno, an: AnamneseRegistro | null): FormAnamnese {
+  if (an) return { ...formVazio(), ...an.dados };
+  return {
+    ...formVazio(),
+    nome: aluno.nome,
+    telefone: aluno.telefone ?? '',
+    nascimento: aluno.nascimento ?? '',
+    sexo: (aluno.sexo ?? '') as 'M',
+  };
+}
+
+/** Todas as anamneses do aluno, da mais recente para a mais antiga. */
+export async function listarAnamneses(alunoId: string): Promise<AnamneseRegistro[]> {
+  return checar(
+    await supabase()
+      .from('anamneses')
+      .select('*')
+      .eq('aluno_id', alunoId)
+      .order('atualizado_em', { ascending: false }),
+    'carregar as anamneses',
+  ) as AnamneseRegistro[];
+}
+
+/**
+ * Separa o pedido em aberto (o aluno ainda está preenchendo) da anamnese que o instrutor usa.
+ * O instrutor não edita o rascunho do aluno, para um não apagar o que o outro escreveu.
+ */
+export function separarAnamneses(lista: AnamneseRegistro[]): {
+  pedido: AnamneseRegistro | null;
+  atual: AnamneseRegistro | null;
+} {
+  return {
+    pedido: lista.find((a) => a.status === 'rascunho') ?? null,
+    atual: lista.find((a) => a.status !== 'rascunho') ?? null,
+  };
+}
+
+/**
+ * Pede ao aluno que preencha a anamnese no app dele. Vai preenchida com a última anamnese
+ * (ou com o cadastro), para o aluno só conferir e atualizar.
+ */
+export async function pedirAnamnese(
+  aluno: Aluno,
+  base: AnamneseRegistro | null,
+): Promise<AnamneseRegistro> {
+  const dados = formInicial(aluno, base);
+  return checar(
+    await supabase()
+      .from('anamneses')
+      .insert({
+        aluno_id: aluno.id,
+        preenchida_por: 'aluno',
+        status: 'rascunho',
+        dados,
+        parq: Array.isArray(dados.parq) ? dados.parq : null,
+      })
+      .select('*')
+      .single(),
+    'pedir a anamnese',
+  );
+}
+
+/** Cancela o pedido que o aluno ainda não enviou. */
+export async function cancelarPedidoAnamnese(id: string): Promise<void> {
+  checar(
+    await supabase().from('anamneses').delete().eq('id', id).eq('status', 'rascunho'),
+    'cancelar o pedido',
+  );
+}
+
+/** O instrutor revisou a anamnese que o aluno enviou. */
+export async function marcarRevisada(id: string): Promise<AnamneseRegistro> {
+  return checar(
+    await supabase()
+      .from('anamneses')
+      .update({ status: 'revisada', revisada_em: new Date().toISOString() })
+      .eq('id', id)
+      .select('*')
+      .single(),
+    'marcar a anamnese como revisada',
+  );
+}
+
+/** Termos que o aluno aceitou (o mais recente primeiro). */
+export async function listarConsentimentos(alunoId: string): Promise<Consentimento[]> {
+  return checar(
+    await supabase()
+      .from('consentimentos')
+      .select('*')
+      .eq('aluno_id', alunoId)
+      .order('aceito_em', { ascending: false }),
+    'carregar o aceite do termo',
+  );
+}
+
+/** Mensagem para o WhatsApp avisando o aluno do pedido. */
+export function textoPedidoAnamnese(op: { aluno: string; link: string }): string {
+  const nome = op.aluno.trim().split(/\s+/)[0] || op.aluno;
+  return (
+    `Olá, ${nome}! Preciso que você preencha a sua anamnese (saúde, rotina e objetivo) para eu montar o seu treino.\n\n` +
+    `Abra o app e toque em "Preencher anamnese": ${op.link}\n\n` +
+    `Leva uns 10 minutos e salva sozinho: dá para parar e continuar depois.`
+  );
 }

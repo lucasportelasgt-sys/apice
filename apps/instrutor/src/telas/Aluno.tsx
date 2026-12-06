@@ -12,7 +12,9 @@ import {
 } from '@apice/ui';
 import {
   excluirAluno,
+  listarAnamneses,
   listarAvaliacoes,
+  listarConsentimentos,
   listarConvites,
   listarFichasDoAluno,
   listarPagamentos,
@@ -26,6 +28,7 @@ import { Avatar } from '../componentes/Avatar';
 import { FormAluno } from '../componentes/FormAluno';
 import { PaginaDoAluno } from '../componentes/PaginaDoAluno';
 import { ConviteDoAluno } from '../componentes/ConviteDoAluno';
+import { AnamneseDoAluno } from '../componentes/AnamneseDoAluno';
 import { identidadeDoPerfil } from '../exportar/identidade';
 import { TabelaEvolucao } from '../componentes/TabelaEvolucao';
 import { objetivoDaFicha } from './Alunos';
@@ -39,7 +42,17 @@ export function Aluno() {
   const [editando, setEditando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
   const carga = useCarregar(async () => {
-    const [aluno, fichas, avaliacoes, pagamentos, registros, convites, perfil] = await Promise.all([
+    const [
+      aluno,
+      fichas,
+      avaliacoes,
+      pagamentos,
+      registros,
+      convites,
+      perfil,
+      anamneses,
+      consentimentos,
+    ] = await Promise.all([
       obterAluno(id),
       listarFichasDoAluno(id),
       listarAvaliacoes(id),
@@ -47,9 +60,21 @@ export function Aluno() {
       listarRegistrosDoAluno(id),
       listarConvites(id),
       meuPerfilInstrutor(),
+      listarAnamneses(id),
+      listarConsentimentos(id),
     ]);
     const marca = identidadeDoPerfil(perfil).marca;
-    return { aluno, fichas, avaliacoes, pagamentos, registros, convites, marca };
+    return {
+      aluno,
+      fichas,
+      avaliacoes,
+      pagamentos,
+      registros,
+      convites,
+      marca,
+      anamneses,
+      consentimentos,
+    };
   }, [id]);
 
   async function excluir() {
@@ -64,7 +89,17 @@ export function Aluno() {
 
   return (
     <Conteudo carga={carga}>
-      {({ aluno, fichas, avaliacoes, pagamentos, registros, convites, marca }) => {
+      {({
+        aluno,
+        fichas,
+        avaliacoes,
+        pagamentos,
+        registros,
+        convites,
+        marca,
+        anamneses,
+        consentimentos,
+      }) => {
         const atual = fichas.find((f) => f.ativa);
         const idade = idadeDe(aluno.nascimento);
         return (
@@ -155,6 +190,15 @@ export function Aluno() {
                 convites={convites}
                 marca={marca}
                 aoMudar={(c) => carga.setDados((d) => (d ? { ...d, convites: c } : d))}
+              />
+            </Cartao>
+
+            <Cartao titulo="Anamnese pelo aluno">
+              <AnamneseDoAluno
+                aluno={aluno}
+                anamneses={anamneses}
+                consentimentos={consentimentos}
+                aoMudar={(a) => carga.setDados((d) => (d ? { ...d, anamneses: a } : d))}
               />
             </Cartao>
 

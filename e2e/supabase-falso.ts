@@ -129,6 +129,8 @@ function preencher(tabela: string, l: Linha): Linha {
   if (tabela === 'anamneses') n.criada_em ??= agora;
   if (tabela === 'fichas') n.criada_em ??= agora;
   if (tabela === 'modelos') n.criado_em ??= agora;
+  if (tabela === 'consentimentos') n.aceito_em ??= agora;
+  if (tabela === 'termos') n.publicado_em ??= agora;
   if (tabela === 'convites') n.expira_em ??= new Date(Date.now() + 7 * 86400000).toISOString();
   if (
     !('id' in n) &&

@@ -39,6 +39,8 @@ export function gravarCaminho<T>(o: T, caminho: string, valor: Valor): T {
 interface Ctx {
   form: FormAnamnese;
   mudar: (caminho: string, valor: Valor) => void;
+  /** Mostrando uma seção por vez (app do aluno): o número da seção da vez. */
+  etapa?: number;
 }
 export const ContextoForm = createContext<Ctx | null>(null);
 function useForm() {
@@ -308,6 +310,24 @@ export function Secao({
   aberta?: boolean;
   children: ReactNode;
 }) {
+  const etapa = useContext(ContextoForm)?.etapa;
+  if (etapa != null) {
+    if (etapa !== n) return null;
+    return (
+      <section className="ap-secao ap-secao--etapa" aria-label={titulo}>
+        <h2 className="ap-secao__cabeca">
+          <span className="ap-secao__n" style={{ background: cor }}>
+            {n}
+          </span>
+          <span className="ap-secao__titulo">
+            {titulo}
+            <small>{sub}</small>
+          </span>
+        </h2>
+        <div className="ap-secao__corpo">{children}</div>
+      </section>
+    );
+  }
   return (
     <details className="ap-secao" open={aberta}>
       <summary>

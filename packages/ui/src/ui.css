@@ -602,6 +602,36 @@ a.ap-botao {
 .ap-secao[open] > summary::after {
   content: '▴';
 }
+.ap-secao__cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-m);
+  min-height: 56px;
+  margin: 0;
+  padding: var(--espaco-s) var(--espaco-l);
+  font-size: inherit;
+}
+/* Termo de consentimento: texto longo, com rolagem própria. */
+.ap-termo {
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: var(--espaco-m) var(--espaco-l);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+}
+.ap-termo h2 {
+  font-size: 1.05rem;
+  margin: var(--espaco-l) 0 var(--espaco-s);
+}
+.ap-termo ul {
+  padding-left: 1.2em;
+}
+.ap-etapas {
+  margin: 0;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
 .ap-secao__n {
   flex: none;
   display: inline-flex;

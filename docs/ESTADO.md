@@ -25,7 +25,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 - [x] **1.12 Backup**: no Perfil, "Exportar backup" baixa `backup-apice-AAAA-MM-DD.json` com **todas** as tabelas da sua conta (perfil, alunos, convites, termos aceitos, anamneses, avaliações, fichas, registros, comentários, alertas, pagamentos, modelos e vídeos), buscadas em partes de 1000 linhas para não perder nada. A tela avisa que o arquivo tem dados de saúde (LGPD). O formato é novo (`tabelas.<nome>`), diferente do backup do app atual; a importação (`npm run importar`) continua lendo o formato antigo. O Perfil também mostra a versão do app publicada. Teste de tela com 1001 registros.
 - [x] **1.13 Perfil do instrutor e logo**: no Perfil, nome, marca, WhatsApp e CREF (opcional), com prévia de como sai nos PDFs; envio do logo (PNG, JPG ou WEBP, reduzido no celular para até 512 px) para o Storage, em `logos/<seu id>/logo.png`, com trocar e remover. O logo entra no cabeçalho do PDF da ficha e do calendário; a assinatura (nome, CREF e WhatsApp) entra no rodapé dos PDFs e no fim do texto do WhatsApp. Migração nova `20261205000100_logos.sql` (bucket público `logos`, até 512 KB, cada instrutor só grava, troca e apaga na própria pasta) com 13 verificações no Postgres local (`supabase/testes/storage.sql`, só local). **Só funciona no app publicado depois que você aplicar a migração.**
 - [x] **1.14 Convite do aluno**: na tela do aluno, cartão "App do aluno (convite)": "Gerar convite" cria um link de 7 dias para o Ápice Aluno, com mensagem pronta para o WhatsApp (ou copiar); "Gerar novo link" encerra o anterior; mostra a situação (enviado, expirado, aceito) e "conta ligada" depois do aceite. No Ápice Aluno, `#/convite/<código>` mostra "Você recebeu um convite": criar conta (e-mail e senha, mínimo 8), "Já tenho conta" ou Google; com a sessão aberta, o app chama `aceitar_convite` sozinho. O código fica guardado no aparelho e também vai no endereço de volta (`?convite=`), então funciona mesmo quando o link de confirmação do e-mail abre em outro navegador. Sem migração nova. Testes: 14 verificações no Postgres local (`supabase/testes/convite.sql`: só o instrutor certo convida, o convite liga a conta ao aluno e ao instrutor certos, outro instrutor não vê esse aluno) e 4 testes de tela.
-- [ ] 1.15 Termo e anamnese pelo aluno
+- [x] **1.15 Termo e anamnese pelo aluno**: termo provisório v0.1 em `docs/termo-v0.1.md` (linguagem simples: quem cuida dos dados, quais dados, para quê, quem vê, por quanto tempo, direitos da LGPD, menores de 18 anos) e o SQL que publica, `supabase/termos/publicar-termo-v0.1.sql` (um teste confere que o texto é igual). No instrutor, cartão "Anamnese pelo aluno" na tela do aluno: "Pedir anamnese ao aluno" (vai preenchida com a última anamnese ou o cadastro), "Avisar pelo WhatsApp" com o link `aluno/#/anamnese`, "Cancelar pedido", aceite do termo e "pendente de revisão" com "Revisar anamnese". Na anamnese, o instrutor não edita o rascunho do aluno; a enviada mostra "Marcar como revisada" (salvar ou gerar a ficha também revisam). No Ápice Aluno, o início mostra "Preencher anamnese"; a tela pede o aceite do termo (com o nome do professor responsável) e depois mostra a anamnese uma seção por vez (5 ou 6 etapas, sem os testes físicos e as escolhas técnicas), salva sozinha e termina em "Enviar ao professor", com aviso de liberação médica se houver "sim" no PAR-Q. Sem termo publicado, avisa e não pede dados de saúde. Sem migração nova. Testes: 16 verificações no Postgres local (`supabase/testes/termo.sql`), unidade e 3 testes de tela.
 - [ ] 1.16 Painel do dia e comentários
 - [ ] 1.17 Relatório mensal
 - [ ] 1.18 Vários instrutores e fechamento
@@ -77,7 +77,8 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] login por e-mail e URLs de redirecionamento;
    - [ ] login com Google (passo 5);
    - [x] usuário de instrutor criado (passo 7);
-   - [x] migração `20261205000100_logos.sql` (logo do instrutor, etapa 1.13) aplicada em 05/12/2026.
+   - [x] migração `20261205000100_logos.sql` (logo do instrutor, etapa 1.13) aplicada em 05/12/2026;
+   - [ ] ler o termo `docs/termo-v0.1.md` e, se estiver de acordo, rodar `supabase/termos/publicar-termo-v0.1.sql` no SQL Editor (etapa 1.15). Sem isso, o aluno não consegue mandar a anamnese.
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos; falta só o login com Google (passo 5).
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
 3. **GitHub** (`docs/publicar.md`): [x] publicado em 04/12/2026 em `https://lucasportelasgt-sys.github.io/apice/` (instrutor, aluno e timer), já ligado ao Supabase e **testado no celular** ("Olá, Lucas" com os 6 alunos). Cada `git push` testa e publica de novo.
@@ -92,7 +93,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
   - duas avaliações do backup estão em cmHg; a importação converte para 110/70 mmHg e avisa;
   - a **anamnese** guarda o valor como foi digitado, e o motor recebe isso como hoje;
   - revisar na Fase 1 se o motor deve converter também.
-- **Termo de consentimento**: sem um termo publicado na tabela `termos`, o aluno **não consegue** preencher a anamnese (regra de LGPD no banco). O texto do termo entra na Fase 1 ou 2; a revisão com advogado fica para a Fase 4.
+- **Termo de consentimento**: sem um termo publicado na tabela `termos`, o aluno **não consegue** preencher a anamnese (regra de LGPD no banco). O texto provisório é o v0.1 (`docs/termo-v0.1.md`); a revisão com advogado fica para a Fase 4. Depois de publicado, não mudar o texto: publicar uma versão nova (os alunos aceitam de novo antes de mandar dados de saúde).
 - **`npm audit`**: 4 alertas moderados no `workbox-build`, que o gerador de PWA usa só durante o build. Não afetam o app publicado. A correção sugerida quebra o plugin, então esperar uma versão nova.
 - **E-mails do Supabase grátis**: o limite por hora é baixo. Serve para o beta; um SMTP próprio fica para a Fase 4.
 
@@ -113,4 +114,4 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 ## Próximos passos
 
 - Terminar a lista "Falta fazer" acima e testar no celular.
-- Fase 1 em andamento: próxima etapa é a 1.15 (termo v0.1 para você ler e anamnese pelo aluno; o termo é publicado por um SQL que você roda).
+- Fase 1 em andamento: próxima etapa é a 1.16 (painel do dia na tela Hoje e comentários nos registros).

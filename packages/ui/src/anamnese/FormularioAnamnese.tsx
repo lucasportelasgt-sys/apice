@@ -66,6 +66,18 @@ const diasOps = [1, 2, 3, 4, 5, 6].map(
   (d) => [d, d + (d === 1 ? ' dia' : ' dias')] as [number, string],
 );
 
+/** Seções que o aluno preenche, na ordem (a 3 só para mulheres; os testes ficam com o instrutor). */
+export function etapasDaAnamnese(f: FormAnamnese): { n: number; titulo: string }[] {
+  return [
+    { n: 1, titulo: 'Seus dados e medidas' },
+    { n: 2, titulo: 'Triagem de saúde (PAR-Q)' },
+    ...(f.sexo === 'F' ? [{ n: 3, titulo: 'Gestação, pós-parto e diástase' }] : []),
+    { n: 4, titulo: 'Dores e lesões' },
+    { n: 5, titulo: 'Histórico e rotina' },
+    { n: 6, titulo: 'Objetivo' },
+  ];
+}
+
 function fmtMin(min: number) {
   const x = Math.round(min * 60);
   const h = Math.floor(x / 3600);
@@ -105,17 +117,20 @@ export function FormularioAnamnese({
   valor,
   aoMudar,
   modo = 'instrutor',
+  etapa,
 }: {
   valor: FormAnamnese;
   aoMudar: (novo: FormAnamnese) => void;
   modo?: ModoAnamnese;
+  /** Mostra só esta seção (o aluno preenche uma por vez; veja etapasDaAnamnese). */
+  etapa?: number;
 }) {
   const f = valor;
   const mudar = useCallback(
     (caminho: string, v: unknown) => aoMudar(gravarCaminho(f, caminho, v)),
     [f, aoMudar],
   );
-  const ctx = useMemo(() => ({ form: f, mudar }), [f, mudar]);
+  const ctx = useMemo(() => ({ form: f, mudar, etapa }), [f, mudar, etapa]);
   const instrutor = modo === 'instrutor';
 
   const fem = f.sexo === 'F';
@@ -221,7 +236,14 @@ export function FormularioAnamnese({
               antes de treinar.
             </div>
           ) : null}
-          <CMarcar k="liberacaoMedica" rotulo="Apresentou liberação médica para exercício" />
+          <CMarcar
+            k="liberacaoMedica"
+            rotulo={
+              instrutor
+                ? 'Apresentou liberação médica para exercício'
+                : 'Tenho liberação do médico para fazer exercícios'
+            }
+          />
           <p className="ap-rotulo">Condições de saúde</p>
           <div className="ap-grade">
             {CONDICOES.map(([k, l]) => (
@@ -588,34 +610,36 @@ export function FormularioAnamnese({
           </Mostrar>
         </Secao>
 
-        <Secao n={7} cor="#7A4DD8" titulo="Testes físicos" sub="Opcional">
-          <p className="ap-campo__ajuda">
-            Opcional. Sem testes, o app usa a experiência informada. Com testes, as cargas e a
-            reavaliação ficam mais precisas.
-          </p>
-          <div className="ap-grade">
-            <CNumero k="testes.flexoes" rotulo="Flexões até a falha (reps)" />
-            <CNumero k="testes.prancha" rotulo="Prancha frontal (s)" />
-            <CNumero k="testes.sts30" rotulo="Sentar e levantar em 30 s (reps)" />
-            <CNumero k="testes.sts5" rotulo="5× sentar e levantar (s)" />
-            <CNumero
-              k="testes.tug"
-              rotulo="Timed Up and Go (s)"
-              ajuda={idade != null && idade >= 55 ? '12 s ou mais: risco de queda' : undefined}
-            />
-            <CNumero k="testes.preensao" rotulo="Preensão manual (kg)" />
-            <CNumero k="testes.c6m" rotulo="Caminhada de 6 min (m)" />
-            <CNumero k="testes.cooper" rotulo="Teste de Cooper 12 min (m)" />
-          </div>
-          <p className="ap-rotulo">
-            1RM estimado (carga levantada de 3 a 10 vezes, fórmula de Epley)
-          </p>
-          {rmLinha('agachamento', 'Agachamento')}
-          {rmLinha('supino', 'Supino')}
-          {rmLinha('terra', 'Terra ou terra romeno')}
-          {rmLinha('remada', 'Remada')}
-          {rmLinha('legpress', 'Leg press')}
-        </Secao>
+        <Mostrar se={instrutor}>
+          <Secao n={7} cor="#7A4DD8" titulo="Testes físicos" sub="Opcional">
+            <p className="ap-campo__ajuda">
+              Opcional. Sem testes, o app usa a experiência informada. Com testes, as cargas e a
+              reavaliação ficam mais precisas.
+            </p>
+            <div className="ap-grade">
+              <CNumero k="testes.flexoes" rotulo="Flexões até a falha (reps)" />
+              <CNumero k="testes.prancha" rotulo="Prancha frontal (s)" />
+              <CNumero k="testes.sts30" rotulo="Sentar e levantar em 30 s (reps)" />
+              <CNumero k="testes.sts5" rotulo="5× sentar e levantar (s)" />
+              <CNumero
+                k="testes.tug"
+                rotulo="Timed Up and Go (s)"
+                ajuda={idade != null && idade >= 55 ? '12 s ou mais: risco de queda' : undefined}
+              />
+              <CNumero k="testes.preensao" rotulo="Preensão manual (kg)" />
+              <CNumero k="testes.c6m" rotulo="Caminhada de 6 min (m)" />
+              <CNumero k="testes.cooper" rotulo="Teste de Cooper 12 min (m)" />
+            </div>
+            <p className="ap-rotulo">
+              1RM estimado (carga levantada de 3 a 10 vezes, fórmula de Epley)
+            </p>
+            {rmLinha('agachamento', 'Agachamento')}
+            {rmLinha('supino', 'Supino')}
+            {rmLinha('terra', 'Terra ou terra romeno')}
+            {rmLinha('remada', 'Remada')}
+            {rmLinha('legpress', 'Leg press')}
+          </Secao>
+        </Mostrar>
       </div>
     </ContextoForm.Provider>
   );

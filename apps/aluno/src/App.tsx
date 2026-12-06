@@ -13,6 +13,7 @@ import {
 import { AceitarConvite } from './AceitarConvite';
 import { conviteAtual, esquecerConvite, limparEndereco } from './convite';
 import { Inicio } from './Inicio';
+import { TelaAnamnese } from './TelaAnamnese';
 import { TelaConvite } from './TelaConvite';
 
 const TITULO = NOMES_APPS.aluno;
@@ -87,6 +88,7 @@ export function App() {
 
   return (
     <Routes>
+      <Route path="/anamnese" element={<TelaAnamnese />} />
       <Route path="*" element={<Inicio boasVindas={boasVindas} />} />
     </Routes>
   );

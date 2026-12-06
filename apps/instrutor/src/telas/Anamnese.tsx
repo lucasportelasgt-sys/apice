@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import {
-  formVazio,
   formatarData,
   normalizarAnamnese,
   type Aluno,
@@ -20,25 +19,16 @@ import {
 } from '@apice/ui';
 import { FormularioAnamnese, ResumoTriagem } from '@apice/ui/anamnese';
 import {
+  formInicial,
   gerarESalvarFicha,
+  listarAnamneses,
+  marcarRevisada,
   obterAluno,
   salvarAnamnese,
   salvarAvaliacaoDoForm,
   sincronizarAluno,
-  ultimaAnamnese,
+  separarAnamneses,
 } from '../dados';
-
-/** Anamnese inicial: a gravada (completada com os campos novos) ou uma em branco com o cadastro. */
-export function formInicial(aluno: Aluno, an: AnamneseRegistro | null): FormAnamnese {
-  if (an) return { ...formVazio(), ...an.dados };
-  return {
-    ...formVazio(),
-    nome: aluno.nome,
-    telefone: aluno.telefone ?? '',
-    nascimento: aluno.nascimento ?? '',
-    sexo: (aluno.sexo ?? '') as 'M',
-  };
-}
 
 const NOME_STATUS: Record<AnamneseRegistro['status'], string> = {
   rascunho: 'O aluno ainda está preenchendo',
@@ -49,8 +39,9 @@ const NOME_STATUS: Record<AnamneseRegistro['status'], string> = {
 export function Anamnese() {
   const { id = '' } = useParams();
   const carga = useCarregar(async () => {
-    const [aluno, an] = await Promise.all([obterAluno(id), ultimaAnamnese(id)]);
-    return { aluno, an };
+    const [aluno, lista] = await Promise.all([obterAluno(id), listarAnamneses(id)]);
+    const { pedido, atual } = separarAnamneses(lista);
+    return { aluno, an: atual, pedido };
   }, [id]);
   return (
     <>
@@ -60,7 +51,9 @@ export function Anamnese() {
         </Link>
       </p>
       <Conteudo carga={carga}>
-        {({ aluno, an }) => <EditorAnamnese key={aluno.id} aluno={aluno} registro={an} />}
+        {({ aluno, an, pedido }) => (
+          <EditorAnamnese key={aluno.id} aluno={aluno} registro={an} pedido={pedido} />
+        )}
       </Conteudo>
     </>
   );
@@ -69,9 +62,11 @@ export function Anamnese() {
 function EditorAnamnese({
   aluno: alunoInicial,
   registro,
+  pedido,
 }: {
   aluno: Aluno;
   registro: AnamneseRegistro | null;
+  pedido: AnamneseRegistro | null;
 }) {
   const avisar = useAviso();
   const [form, setForm] = useState<FormAnamnese>(() => formInicial(alunoInicial, registro));
@@ -99,7 +94,16 @@ function EditorAnamnese({
     }
     await gravar(f);
     const av = await salvarAvaliacaoDoForm(alunoRef.current.id, f);
+    await revisar();
     return { f, av };
+  }
+
+  /** A anamnese que o aluno enviou passa a revisada (salvar ou gerar a ficha também revisam). */
+  async function revisar() {
+    if (regRef.current?.status !== 'pendente') return;
+    const novo = await marcarRevisada(regRef.current.id);
+    regRef.current = novo;
+    setReg(novo);
   }
 
   async function salvar() {
@@ -110,6 +114,19 @@ function EditorAnamnese({
         av ? `Anamnese salva, com a avaliação de ${formatarData(av.data)}.` : 'Anamnese salva.',
         'sucesso',
       );
+    } catch (e) {
+      avisar(mensagemDeErro(e), 'erro');
+    } finally {
+      setSalvandoTudo(false);
+    }
+  }
+
+  async function marcar() {
+    setSalvandoTudo(true);
+    try {
+      await auto.salvarAgora();
+      await revisar();
+      avisar('Anamnese marcada como revisada.', 'sucesso');
     } catch (e) {
       avisar(mensagemDeErro(e), 'erro');
     } finally {
@@ -145,6 +162,25 @@ function EditorAnamnese({
         Preencha o que tiver; o que mais pesa é a triagem, o perfil e o objetivo. Salva sozinha.
       </p>
       {auto.erro ? <Mensagem tipo="erro">{auto.erro}</Mensagem> : null}
+      {pedido ? (
+        <Mensagem>
+          Você pediu a anamnese ao aluno em {formatarData(pedido.criada_em)} e ele ainda não enviou.
+          O que ele preencher chega aqui para você revisar; o que você mudar agora fica na anamnese
+          anterior.
+        </Mensagem>
+      ) : null}
+      {reg?.status === 'pendente' ? (
+        <div className="ap-mensagem" role="status">
+          <p>
+            <b>Enviada pelo aluno em {formatarData(reg.atualizado_em)}.</b> Confira as respostas
+            (principalmente a triagem e as dores), ajuste o que precisar e gere a ficha. Salvar ou
+            gerar a ficha já marca como revisada.
+          </p>
+          <Botao variante="secundario" onClick={marcar} disabled={salvandoTudo}>
+            Marcar como revisada
+          </Botao>
+        </div>
+      ) : null}
       <FormularioAnamnese valor={form} aoMudar={setForm} />
       <div className="ap-barra-acao">
         <ResumoTriagem form={form} />

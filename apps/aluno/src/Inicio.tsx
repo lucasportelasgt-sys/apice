@@ -1,25 +1,28 @@
 import { useEffect, useState } from 'react';
-import { formatarDataLonga, hojeISO, NOMES_APPS, sair, supabase } from '@apice/core';
-import { Botao, Carregando, Cartao, Mensagem, Pagina, useSessao } from '@apice/ui';
+import { Link } from 'react-router';
+import { formatarDataLonga, hojeISO, NOMES_APPS, sair, type AnamneseRegistro } from '@apice/core';
+import { Botao, Carregando, Cartao, Mensagem, Pagina, mensagemDeErro, useSessao } from '@apice/ui';
+import { anamneseAberta, meuCadastro } from './dados';
 
 /** Tela mínima da Fase 0. O treino do dia, o registro e o timer chegam na Fase 2. */
 export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
   const { sessao } = useSessao();
   const [nome, setNome] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [anamnese, setAnamnese] = useState<AnamneseRegistro | null>(null);
 
   useEffect(() => {
     if (!sessao) return;
     let vivo = true;
-    supabase()
-      .from('alunos')
-      .select('nome')
-      .eq('user_id', sessao.user.id)
-      .single()
-      .then(({ data, error }) => {
+    meuCadastro(sessao.user.id)
+      .then(async (eu) => {
+        const an = await anamneseAberta(eu.id);
         if (!vivo) return;
-        if (error) setErro('Não foi possível carregar os seus dados. Confira a internet.');
-        else setNome(data.nome);
+        setAnamnese(an);
+        setNome(eu.nome);
+      })
+      .catch((e) => {
+        if (vivo) setErro(mensagemDeErro(e));
       });
     return () => {
       vivo = false;
@@ -44,6 +47,22 @@ export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
           {boasVindas ? (
             <Mensagem tipo="sucesso">
               Convite aceito! A sua conta está ligada ao seu professor.
+            </Mensagem>
+          ) : null}
+          {anamnese?.status === 'rascunho' ? (
+            <Cartao titulo="Anamnese">
+              <p>
+                O seu professor pediu que você preencha a anamnese (saúde, rotina e objetivo). Leva
+                uns 10 minutos e salva sozinha.
+              </p>
+              <Link className="ap-botao ap-botao--principal" to="/anamnese">
+                Preencher anamnese
+              </Link>
+            </Cartao>
+          ) : null}
+          {anamnese?.status === 'pendente' ? (
+            <Mensagem>
+              Anamnese enviada. O seu professor vai revisar e montar o seu treino.
             </Mensagem>
           ) : null}
           <Cartao titulo="Seu treino">

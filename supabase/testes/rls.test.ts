@@ -21,9 +21,12 @@ const ARQUIVOS = {
   // O Storage é imitado em supabase-falso.sql.
   'storage.sql': { nome: 'Storage: logo do instrutor', minimo: 13 },
   'convite.sql': { nome: 'convite do aluno', minimo: 14 },
+  // Roda depois de supabase/termos/publicar-termo-v0.1.sql (aplicado duas vezes, como se fosse repetido).
+  'termo.sql': { nome: 'termo e anamnese pelo aluno', minimo: 16 },
 } as const;
 
 const resultados: Record<string, Linha[]> = {};
+let textoPublicado = '';
 
 beforeAll(async () => {
   const db = new PGlite();
@@ -33,6 +36,12 @@ beforeAll(async () => {
     .filter((f) => f.endsWith('.sql'))
     .sort();
   for (const m of migracoes) await db.exec(ler(path.join('migrations', m)));
+  await db.exec(ler('termos/publicar-termo-v0.1.sql'));
+  await db.exec(ler('termos/publicar-termo-v0.1.sql'));
+  const t = await db.query<{ texto: string }>(
+    `select texto from public.termos where versao = '0.1'`,
+  );
+  textoPublicado = t.rows[0]?.texto ?? '';
   for (const arq of Object.keys(ARQUIVOS)) {
     const r = await db.exec(ler(path.join('testes', arq)));
     resultados[arq] = r[r.length - 1].rows as unknown as Linha[];
@@ -53,3 +62,11 @@ for (const [arq, { nome, minimo }] of Object.entries(ARQUIVOS)) {
     });
   });
 }
+
+describe('termo v0.1', () => {
+  it('o SQL publica o mesmo texto de docs/termo-v0.1.md', () => {
+    const doc = fs.readFileSync(path.join(raiz, '..', 'docs', 'termo-v0.1.md'), 'utf8');
+    const semCR = (s: string) => s.replace(/\r\n/g, '\n').trim();
+    expect(semCR(textoPublicado)).toBe(semCR(doc));
+  });
+});

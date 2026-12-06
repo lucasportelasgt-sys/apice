@@ -25,11 +25,16 @@ export const NOME_SITUACAO: Record<SituacaoConvite, string> = {
  * (…/instrutor/ e …/aluno/), então troca a última pasta.
  */
 export function linkConvite(token: string, enderecoInstrutor = window.location.href): string {
+  return linkAppAluno(`/convite/${token}`, enderecoInstrutor);
+}
+
+/** Endereço de uma tela do Ápice Aluno (ex.: '/anamnese'). */
+export function linkAppAluno(rota: string, enderecoInstrutor = window.location.href): string {
   const u = new URL(enderecoInstrutor);
   u.hash = '';
   u.search = '';
   u.pathname = u.pathname.replace(/[^/]*\/?[^/]*$/, '') + 'aluno/';
-  return `${u.toString()}#/convite/${token}`;
+  return `${u.toString()}#${rota}`;
 }
 
 export function textoConvite(op: {

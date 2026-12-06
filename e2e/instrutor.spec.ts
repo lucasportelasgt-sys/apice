@@ -582,3 +582,47 @@ test('Aluno: gerar convite para o app do aluno, mandar pelo WhatsApp e gerar out
   await expect(cartao.getByText('conta ligada')).toBeVisible();
   expect(erros).toEqual([]);
 });
+
+test('Aluno: pedir a anamnese ao aluno e revisar a que ele enviou', async ({ page }) => {
+  const erros = vigiarErros(page);
+  const a2 = banco.alunos.find((a) => String(a.id).endsWith('a2'))!;
+  a2.user_id = 'conta-do-aluno';
+  await page.goto('/instrutor/#/alunos/' + a2.id);
+  const cartao = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Anamnese pelo aluno' }),
+  });
+  await cartao.getByRole('button', { name: 'Pedir anamnese ao aluno' }).click();
+  await expect(cartao.getByText('pedido enviado')).toBeVisible();
+  expect(banco.anamneses).toHaveLength(1);
+  expect(banco.anamneses[0]).toMatchObject({ preenchida_por: 'aluno', status: 'rascunho' });
+  expect((banco.anamneses[0].dados as Record<string, unknown>).nome).toBe(a2.nome);
+  const zap = cartao.getByRole('link', { name: 'Avisar pelo WhatsApp' });
+  expect(decodeURIComponent((await zap.getAttribute('href')) ?? '')).toContain('/aluno/#/anamnese');
+  await conferirCelular(page);
+
+  // O aluno aceita o termo e envia (como o app do aluno faz)
+  banco.consentimentos.push({
+    aluno_id: a2.id,
+    termo_versao: '0.1',
+    aceito_em: new Date().toISOString(),
+    aceito_por: 'conta-do-aluno',
+  });
+  Object.assign(banco.anamneses[0], {
+    status: 'pendente',
+    dados: { ...(banco.anamneses[0].dados as object), peso: 83, objetivo: 'saude' },
+  });
+  await page.reload();
+  await expect(cartao.getByText('pendente de revisão')).toBeVisible();
+  await expect(cartao.getByText(/Termo de dados \(LGPD\) versão 0\.1 aceito/)).toBeVisible();
+  await cartao.getByRole('button', { name: 'Revisar anamnese' }).click();
+
+  await expect(page.getByText(/Enviada pelo aluno em/)).toBeVisible();
+  await expect(page.getByLabel('Peso (kg)')).toHaveValue('83');
+  await conferirCelular(page);
+  await page.getByRole('button', { name: 'Marcar como revisada' }).click();
+  await expect(page.getByText('Anamnese marcada como revisada.')).toBeVisible();
+  expect(banco.anamneses[0]).toMatchObject({ status: 'revisada' });
+  expect(banco.anamneses[0].revisada_em).toBeTruthy();
+  await expect(page.getByText(/Enviada pelo aluno em/)).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
