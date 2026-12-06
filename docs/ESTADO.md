@@ -1,12 +1,12 @@
 # Estado do projeto Ápice
 
-_Atualizado em 06/12/2026, no começo da Fase 2 (novo layout)._
+_Atualizado em 06/12/2026: rodada 1 da Fase 2 (novo layout) concluída e publicada._
 
 ## Resumo
 
 A Fase 0 está pronta e publicada (só falta o login com Google). **A Fase 1 está concluída e publicada** (18 de 18 etapas): o Ápice Instrutor faz tudo o que o app atual faz e ganhou convite do aluno, termo e anamnese pelo aluno, painel do dia, comentários, relatório mensal, perfil com logo e backup. Falta você testar no celular e fazer os itens de "Falta fazer (você)".
 
-## Fase 2: em andamento (rodada 1: novo layout)
+## Fase 2: em andamento (rodada 1, novo layout: concluída)
 
 Plano aprovado em 06/12/2026: as decisões do Lucas estão no fim de `prompts/02-aluno.md`. Esta rodada tem 6 etapas (L1 a L6) e não muda o banco. Pagamento (Mercado Pago), link público, anamnese ampliada, timer, Evolução e lembretes ficam para as próximas rodadas.
 
@@ -16,6 +16,15 @@ Plano aprovado em 06/12/2026: as decisões do Lucas estão no fim de `prompts/02
 - [x] **L4 Tela de treino do aluno** (`packages/ui/src/aluno/TreinoAluno.tsx`, lógica em `packages/core/src/treino-aluno.ts`): abas Semana de treino, Corrida (só se o plano tem corrida), Dados e resumo e Ciclo completo. Na semana, só os dias com treino, abrindo no de hoje, com as setas para outras semanas. Cada exercício mostra só séries × repetições (já ajustadas à semana do ciclo, como o `ajusta()` do app atual, e pela metade no deload) e a pausa; ao tocar, abre a dica, o cuidado e o vídeo. A corrida aparece em Aquecer, Principal e Desacelerar. Dados e resumo: objetivo, treinos feitos (adesão), peso, ritmos ou batimentos, e a anamnese e os cuidados num toque. Rodapé do aluno: Treino, Timer e Evolução ("em breve") e Perfil (professor, tema e Sair). `repsDoItem` e `linkVideo` passaram para o core (o instrutor importa de lá).
 - [x] **L5 Treino em andamento** (`packages/ui/src/aluno/TreinoEmAndamento.tsx`, lógica em `packages/core/src/treino-sessao.ts`, rota `/treino/:data/:tipo` do app do aluno): "Começar treino" (hoje ou dia atrasado) abre o relógio do treino; cada exercício tem a meta da semana, a última vez com a sugestão de carga do motor, as séries (kg já preenchido, reps e feito) e "+ Adicionar série". Marcar a série começa o descanso, que conta sozinho e vibra no fim. O vídeo do professor (YouTube) abre dentro do app. "Avisar o professor": senti dor (região e nota de 0 a 10; 7 ou mais pede para parar), muito fácil, muito difícil, não consegui fazer ou um texto; o aviso grava o registro na hora, e a dor gera o alerta pelo gatilho do banco. Finalizar mostra tempo, séries feitas e recordes de carga, o esforço (PSE) em carinhas e o recado. A corrida tem "Começar corrida" com distância e tempo no fim. Tudo passa pela fila offline (`apps/aluno/src/fila.ts`): "Salvo no celular" sem internet e enviado sozinho quando a conexão volta. O progresso fica no celular até salvar (fechar o app no meio não perde nada). Os itens ficam nos dois formatos (séries e o resumido do app atual), então o instrutor vê como já via.
 - [x] **L6 Instalar e "Ver como o aluno vê"**: o cartão "Coloque o Ápice na tela inicial" (`packages/ui/src/aluno/Instalar.tsx`) tem os passos do iPhone (Safari, Compartilhar, Adicionar à Tela de Início) e do Android (Chrome, ⋮, Instalar app), e o botão "Instalar o app" quando o Chrome oferece. Aparece no fim do cadastro (depois da anamnese enviada, ou do convite aceito quando não há anamnese pedida), com a etapa 4 "Instalar" marcada, e fica no Perfil dos dois apps; some quando o app já está instalado. Na ficha do instrutor, "Ver como o aluno vê" abre a mesma tela de treino do app do aluno (com as edições de agora e sem os botões de começar).
+
+### Como testar no celular (rodada 1)
+
+1. **Sua parte, uma vez:** no Supabase, colar o modelo de e-mail "Magic Link" com o código (passo 4b de `docs/supabase.md`). Sem isso, o "Entrar com código no e-mail" manda um link em vez do código.
+2. **Instrutor:** troque o tema pelo sol/lua e no Perfil. Abra a ficha de um aluno e veja as abas (Resumo, Treinos, Corrida, Exportar); em "Editar treinos", use os atalhos 3×10, 4×12 e as pausas. Toque em "Ver como o aluno vê".
+3. **Cadastro do aluno:** gere um convite e abra no celular. Crie a conta (as duas senhas precisam ser iguais), aceite o termo, preencha a anamnese e veja no fim o cartão "Coloque o Ápice na tela inicial". Siga os passos do seu celular.
+4. **Treino do aluno (precisa de ficha ativa):** confira que só aparecem os dias com treino, abrindo no de hoje; troque de semana; abra Dados e resumo e Ciclo completo.
+5. **Treino em andamento:** "Começar treino", marque uma série (o descanso começa sozinho), abra um vídeo, use "Avisar o professor" com uma dor de teste e confira o alerta no Hoje do instrutor. Finalize com o esforço e o recado.
+6. **Sem internet:** ponha o celular em modo avião, finalize um treino ("Salvo no celular"), volte a internet e confira que o treino aparece no instrutor.
 
 ## Fase 1: concluída
 
