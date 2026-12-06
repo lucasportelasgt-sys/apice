@@ -1,12 +1,12 @@
 # Estado do projeto Ápice
 
-_Atualizado em 04/12/2026, durante a Fase 1 (Ápice Instrutor)._
+_Atualizado em 05/12/2026, no fim da Fase 1 (Ápice Instrutor)._
 
 ## Resumo
 
-A Fase 0 está pronta e publicada (só falta o login com Google). A Fase 1 está em andamento: veja a lista abaixo.
+A Fase 0 está pronta e publicada (só falta o login com Google). **A Fase 1 está concluída e publicada** (18 de 18 etapas): o Ápice Instrutor faz tudo o que o app atual faz e ganhou convite do aluno, termo e anamnese pelo aluno, painel do dia, comentários, relatório mensal, perfil com logo e backup. Falta você testar no celular e fazer os itens de "Falta fazer (você)".
 
-## Fase 1: andamento
+## Fase 1: concluída
 
 Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simples do aluno já nesta fase; termo provisório v0.1 escrito pelo Claude e lido por você; pressão "11/7" convertida no formulário; logo enviado para o Supabase Storage.
 
@@ -28,7 +28,16 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 - [x] **1.15 Termo e anamnese pelo aluno**: termo provisório v0.1 em `docs/termo-v0.1.md` (linguagem simples: quem cuida dos dados, quais dados, para quê, quem vê, por quanto tempo, direitos da LGPD, menores de 18 anos) e o SQL que publica, `supabase/termos/publicar-termo-v0.1.sql` (um teste confere que o texto é igual). No instrutor, cartão "Anamnese pelo aluno" na tela do aluno: "Pedir anamnese ao aluno" (vai preenchida com a última anamnese ou o cadastro), "Avisar pelo WhatsApp" com o link `aluno/#/anamnese`, "Cancelar pedido", aceite do termo e "pendente de revisão" com "Revisar anamnese". Na anamnese, o instrutor não edita o rascunho do aluno; a enviada mostra "Marcar como revisada" (salvar ou gerar a ficha também revisam). No Ápice Aluno, o início mostra "Preencher anamnese"; a tela pede o aceite do termo (com o nome do professor responsável) e depois mostra a anamnese uma seção por vez (5 ou 6 etapas, sem os testes físicos e as escolhas técnicas), salva sozinha e termina em "Enviar ao professor", com aviso de liberação médica se houver "sim" no PAR-Q. Sem termo publicado, avisa e não pede dados de saúde. Sem migração nova. Testes: 16 verificações no Postgres local (`supabase/testes/termo.sql`), unidade e 3 testes de tela.
 - [x] **1.16 Painel do dia e comentários**: no topo da tela Hoje, o cartão "Painel do dia" resume quem treinou hoje, quem tem faltas (treinos previstos sem registro nos últimos 7 dias, até ontem, com a data do último registro), os alertas abertos que o banco cria sozinho (dor, com "forte" a partir de 7/10, e esforço alto, PSE 9 ou mais) com o botão "Resolver", e os pagamentos atrasados. Logo abaixo, os treinos registrados de hoje e dos 2 dias anteriores, com dor e nota, e "Comentar" em cada um; os comentários mostram "não lido" ou "lido em" e podem ser apagados. Os 5 últimos registros da ficha também têm comentários. O aluno vê os comentários no app dele a partir da Fase 2 (a leitura já usa `marcar_comentario_lido`). Sem migração nova. Testes: 14 verificações no Postgres local (`supabase/testes/painel.sql`), unidade (faltas e ordem dos alertas) e 1 teste de tela.
 - [x] **1.17 Relatório mensal**: na tela do aluno, cartão "Relatório mensal": escolhe o mês (sugere o anterior nos 10 primeiros dias, para o fechamento), mostra um resumo e os "Próximos passos" sugeridos, que você edita (um por linha). "Baixar PDF" gera um A4 com o mesmo visual da ficha (marca, logo e assinatura): frequência (treinos feitos de previstos, dias com treino, musculação/corrida/mobilidade), medidas e testes comparados com a avaliação anterior, cargas principais com gráfico, corrida (km, tempo e ritmo médio), esforço (PSE) médio e dores, comentários do mês e próximos passos. "Enviar pelo WhatsApp" compartilha o PDF com um texto-resumo no celular; no computador, baixa o PDF e abre a conversa do aluno com o texto (é só anexar). Cada ficha conta os treinos previstos só até a ficha seguinte começar; o mês em andamento conta até ontem. Testes: unidade (contas e PDF) e 1 teste de tela.
-- [ ] 1.18 Vários instrutores e fechamento
+- [x] **1.18 Vários instrutores e fechamento**: revisão de todas as consultas dos apps. Teste novo no Postgres local (`supabase/testes/dois_instrutores.sql`, 23 verificações) monta dois instrutores completos, cada um com aluno, conta de aluno, convite, anamnese, avaliação, ficha, registro, comentário, alerta, pagamento, modelo, vídeo e logo, e prova que nenhum dos dois (nem o aluno de um deles, nem quem não entrou) vê, altera, apaga ou cria nada do outro, em todas as 14 tabelas e no Storage. Também confere que toda tabela tem RLS e regra, que quem não entrou não tem permissão em tabela nem função, e que as funções especiais têm `search_path` fixo. Outro teste (`supabase/testes/codigo.test.ts`) lê o código dos apps e garante que nenhuma chave secreta vai para o celular, que só a URL e a chave pública do Supabase são usadas e que toda tabela consultada tem RLS. Playwright completo no celular passando.
+  - Não portado do app atual: o botão "Revisar com IA" (precisa de chave de IA no servidor; fica para uma fase futura, se você quiser).
+
+### Resumo da Fase 1 (o que testar no celular)
+
+- **Hoje**: painel do dia (treinou, faltas, alertas com "Resolver", pagamentos atrasados, treinos recentes com comentário) e o treino de cada aluno, com "Registrar treino".
+- **Alunos**: cadastro, anamnese, gerar e editar ficha, PDF, imagens, texto e calendário; gráficos, financeiro, convite do aluno, pedido de anamnese e relatório mensal.
+- **Biblioteca e Modelos**: seus vídeos nos exercícios; salvar e usar modelos.
+- **Perfil**: marca, WhatsApp, CREF, logo e backup.
+- **Ápice Aluno**: convite, criar conta, aceitar o termo e mandar a anamnese em etapas.
 
 ## Fase 0: o que está pronto
 
@@ -114,4 +123,4 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 ## Próximos passos
 
 - Terminar a lista "Falta fazer" acima e testar no celular.
-- Fase 1 em andamento: próxima etapa é a 1.18 (vários instrutores e fechamento).
+- Fase 1 concluída. Depois do seu teste no celular, ajustes que você pedir; em seguida, a **Fase 2** (Ápice Aluno: treino do dia, registro pelo aluno, histórico e comentários do professor).
