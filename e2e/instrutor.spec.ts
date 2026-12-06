@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { conferirCelular, vigiarErros } from './ajuda';
 import { bancoDoInstrutor, ID_A1, ID_FICHA_A1, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
@@ -724,5 +725,88 @@ test('Hoje: painel do dia com faltas, alerta de dor, pagamento atrasado e coment
   await expect(treino.getByText('Comentários (1)')).toBeVisible();
   await treino.getByText('Comentários (1)').click();
   await expect(treino.getByText('lido em 05/12/2026')).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
+test('Aluno: relatório mensal em PDF, baixar e enviar pelo WhatsApp', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.clock.setFixedTime(new Date('2026-12-04T10:00:00'));
+  const reg = (n: string, data: string, kg: number, extra: Record<string, unknown> = {}) => ({
+    id: '00000000-0000-4000-8000-0000000000' + n,
+    ficha_id: ID_FICHA_A1,
+    aluno_id: ID_A1,
+    data,
+    tipo: 'forca',
+    letra: 'A',
+    itens: [{ id: 'agacho_livre', nome: 'Agachamento livre', series: [{ kg, reps: 10 }] }],
+    pse: 7,
+    nota: null,
+    km: null,
+    tempo: null,
+    dor: null,
+    origem: 'aluno',
+    criado_em: data + 'T19:00:00Z',
+    atualizado_em: data + 'T19:00:00Z',
+    ...extra,
+  });
+  banco.registros.push(
+    reg('e1', '2026-12-01', 40),
+    reg('e2', '2026-12-03', 45, { dor: [{ regiao: 'joelho', intensidade: 4 }] }),
+  );
+  banco.comentarios.push({
+    id: '00000000-0000-4000-8000-0000000000e9',
+    registro_id: '00000000-0000-4000-8000-0000000000e2',
+    autor_id: INSTRUTOR.id,
+    texto: 'Excelente evolução no agachamento!',
+    criado_em: '2026-12-03T20:00:00Z',
+    lido_em: null,
+  });
+  await page.goto('/instrutor/#/alunos/' + ID_A1);
+  const cartao = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Relatório mensal' }),
+  });
+  // No começo do mês, sugere o mês anterior (fechamento); escolhe dezembro
+  await expect(cartao.getByLabel('Mês', { exact: true })).toHaveValue('2026-11');
+  await cartao.getByLabel('Mês', { exact: true }).selectOption('2026-12');
+  const resumo = cartao.getByRole('list', { name: 'Resumo do mês' });
+  await expect(resumo).toContainText(/Frequência: \d+% \(2 de \d+\)/);
+  await expect(resumo).toContainText('Cargas: Agachamento livre');
+  await expect(resumo).toContainText('Dores: joelho');
+  const proximos = cartao.getByLabel('Próximos passos (um por linha)');
+  await expect(proximos).toHaveValue(/Dor em joelho/);
+  await proximos.fill('Subir 2 kg no agachamento.\nTreinar 3x na semana.');
+  await conferirCelular(page);
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    cartao.getByRole('button', { name: 'Baixar PDF' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('Relatorio_Bruna_Ficticia_2026-12.pdf');
+  const bytes = fs.readFileSync(await download.path()).toString('latin1');
+  expect(bytes).toContain('Subir 2 kg no agachamento.');
+  expect(bytes).toContain('Excelente evolu');
+  expect(bytes).toContain('Agachamento livre');
+
+  // No computador (sem compartilhar arquivo): baixa o PDF e abre o WhatsApp com o texto
+  // (sem abrir a internet de verdade: guarda o endereço que o app mandou abrir)
+  await page.evaluate(() => {
+    window.open = (u?: string | URL) => {
+      (window as unknown as { aberto: string }).aberto = String(u);
+      return null;
+    };
+  });
+  const [download2] = await Promise.all([
+    page.waitForEvent('download'),
+    cartao.getByRole('button', { name: 'Enviar pelo WhatsApp' }).click(),
+  ]);
+  expect(download2.suggestedFilename()).toBe('Relatorio_Bruna_Ficticia_2026-12.pdf');
+  await expect(page.getByText(/Anexe o arquivo/)).toBeVisible();
+  const url = decodeURIComponent(
+    await page.evaluate(() => (window as unknown as { aberto: string }).aberto),
+  );
+
+  expect(url).toMatch(/^https:\/\/wa\.me\/5511988887777\?text=/);
+  expect(url).toContain('relatório de dezembro de 2026');
+  expect(url).toContain('- Treinar 3x na semana.');
   expect(erros).toEqual([]);
 });

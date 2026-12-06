@@ -29,6 +29,7 @@ import { FormAluno } from '../componentes/FormAluno';
 import { PaginaDoAluno } from '../componentes/PaginaDoAluno';
 import { ConviteDoAluno } from '../componentes/ConviteDoAluno';
 import { AnamneseDoAluno } from '../componentes/AnamneseDoAluno';
+import { RelatorioDoAluno } from '../componentes/RelatorioDoAluno';
 import { identidadeDoPerfil } from '../exportar/identidade';
 import { TabelaEvolucao } from '../componentes/TabelaEvolucao';
 import { objetivoDaFicha } from './Alunos';
@@ -63,7 +64,7 @@ export function Aluno() {
       listarAnamneses(id),
       listarConsentimentos(id),
     ]);
-    const marca = identidadeDoPerfil(perfil).marca;
+    const { marca, assinatura, logoUrl } = identidadeDoPerfil(perfil);
     return {
       aluno,
       fichas,
@@ -72,6 +73,8 @@ export function Aluno() {
       registros,
       convites,
       marca,
+      assinatura,
+      logoUrl,
       anamneses,
       consentimentos,
     };
@@ -97,6 +100,8 @@ export function Aluno() {
         registros,
         convites,
         marca,
+        assinatura,
+        logoUrl,
         anamneses,
         consentimentos,
       }) => {
@@ -173,6 +178,18 @@ export function Aluno() {
             <Cartao titulo="Evolução">
               <Graficos avaliacoes={avaliacoes} fichas={fichas} registros={registros} />
               <TabelaEvolucao avaliacoes={avaliacoes} />
+            </Cartao>
+
+            <Cartao titulo="Relatório mensal">
+              <RelatorioDoAluno
+                aluno={aluno}
+                fichas={fichas}
+                registros={registros}
+                avaliacoes={avaliacoes}
+                marca={marca}
+                assinatura={assinatura}
+                logoUrl={logoUrl}
+              />
             </Cartao>
 
             <Cartao titulo="Financeiro">
