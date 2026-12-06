@@ -209,6 +209,24 @@ export function criarResponder(
       return json(sessaoFalsa(auth.usuario));
     }
     if (caminho === '/auth/v1/token' && auth.usuario) return json(sessaoFalsa(auth.usuario));
+    // Entrar com código no e-mail: pedir o código e conferir (o código certo é 123456).
+    if (caminho === '/auth/v1/otp') {
+      banco['auth.otp'] = [...(banco['auth.otp'] ?? []), { email: req.postDataJSON()?.email }];
+      return json({});
+    }
+    if (caminho === '/auth/v1/verify' && auth.usuario) {
+      if (req.postDataJSON()?.token !== '123456')
+        return route.fulfill({
+          status: 403,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            code: 403,
+            error_code: 'otp_expired',
+            msg: 'Token has expired or is invalid',
+          }),
+        });
+      return json(sessaoFalsa(auth.usuario));
+    }
     if (caminho.startsWith('/auth/v1/')) return json({});
 
     if (caminho.startsWith('/rest/v1/rpc/')) {

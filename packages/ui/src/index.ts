@@ -10,3 +10,4 @@ export * from './TelaLogin';
 export * from './atualizar';
 export * from './tema';
 export * from './marca';
+export * from './cadastro';

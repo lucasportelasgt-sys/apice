@@ -76,6 +76,29 @@ export async function criarConta(email: string, senha: string, voltarPara: strin
   return { sessao: data.session, precisaConfirmar: !data.session };
 }
 
+/**
+ * Entrar sem senha: manda um código de 6 números para o e-mail (só para quem já tem conta).
+ * No Supabase, o modelo de e-mail "Magic Link" precisa mostrar o {{ .Token }} (docs/supabase.md).
+ */
+export async function pedirCodigoEmail(email: string, voltarPara: string) {
+  const { error } = await supabase().auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false, emailRedirectTo: voltarPara },
+  });
+  if (error) throw traduzirErroLogin(error.message);
+}
+
+/** Confere o código que chegou no e-mail e abre a sessão. */
+export async function entrarComCodigo(email: string, codigo: string) {
+  const { data, error } = await supabase().auth.verifyOtp({
+    email,
+    token: codigo.replace(/\D/g, ''),
+    type: 'email',
+  });
+  if (error) throw traduzirErroLogin(error.message);
+  return data.session;
+}
+
 /** Abre o login do Google e volta para `voltarPara` (a página atual do app). */
 export async function entrarComGoogle(voltarPara: string) {
   const { error } = await supabase().auth.signInWithOAuth({
@@ -99,6 +122,12 @@ export function aoMudarSessao(fn: (sessao: Session | null) => void): () => void 
 export function traduzirErroLogin(msg: string): Error {
   const m = msg.toLowerCase();
   if (m.includes('invalid login credentials')) return new Error('E-mail ou senha incorretos.');
+  if (m.includes('token has expired') || m.includes('otp') || m.includes('token is invalid'))
+    return new Error('Código errado ou vencido. Confira os 6 números ou peça outro código.');
+  if (m.includes('signups not allowed') || m.includes('user not found'))
+    return new Error(
+      'Não achamos uma conta com este e-mail. Confira o e-mail ou crie a sua conta.',
+    );
   if (m.includes('already registered') || m.includes('already been registered'))
     return new Error('Já existe uma conta com este e-mail. Toque em "Já tenho conta" e entre.');
   if (m.includes('password should be') || m.includes('weak password'))

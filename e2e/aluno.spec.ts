@@ -65,10 +65,27 @@ test('Convite: cria a conta pelo link e a conta fica ligada ao aluno', async ({ 
   await conferirCelular(page);
   const form = page.getByRole('form', { name: 'Criar conta' });
   await form.getByLabel('E-mail').fill(NOVO.email);
-  await form.getByLabel(/Crie uma senha/).fill('curta');
+  await expect(page.getByRole('list', { name: 'Etapas do cadastro' })).toContainText('1Conta');
+  await form.getByLabel(/^Crie uma senha/).fill('curta');
+  await form.getByLabel('Confirme a senha', { exact: true }).fill('curta');
   await form.getByRole('button', { name: 'Criar conta e aceitar' }).click();
   await expect(page.getByText('A senha precisa ter pelo menos 8')).toBeVisible();
-  await form.getByLabel(/Crie uma senha/).fill('senha-de-teste-1');
+  await form.getByLabel(/^Crie uma senha/).fill('senha-de-teste-1');
+  // Confirmação diferente: avisa e não cria a conta
+  await form.getByLabel('Confirme a senha', { exact: true }).fill('senha-de-teste-2');
+  await expect(form.getByText('As senhas ainda não são iguais')).toBeVisible();
+  await form.getByRole('button', { name: 'Criar conta e aceitar' }).click();
+  await expect(page.getByText('As duas senhas não são iguais')).toBeVisible();
+  expect(banco['auth.signup']).toBeUndefined();
+  // O olho mostra o que foi digitado
+  await form.getByRole('button', { name: 'Mostrar confirme a senha' }).click();
+  await expect(form.getByLabel('Confirme a senha', { exact: true })).toHaveAttribute(
+    'type',
+    'text',
+  );
+  await form.getByLabel('Confirme a senha', { exact: true }).fill('senha-de-teste-1');
+  await expect(form.getByText('✓ As senhas são iguais')).toBeVisible();
+  await conferirCelular(page);
   await form.getByRole('button', { name: 'Criar conta e aceitar' }).click();
 
   await expect(page.getByRole('heading', { name: 'Olá, Carlos' })).toBeVisible();
@@ -91,7 +108,8 @@ test('Convite: com "Confirm email" ligado, pede para confirmar o e-mail', async 
   await abrir(page, banco, { usuario: NOVO, confirmarEmail: true });
   const form = page.getByRole('form', { name: 'Criar conta' });
   await form.getByLabel('E-mail').fill(NOVO.email);
-  await form.getByLabel(/Crie uma senha/).fill('senha-de-teste-1');
+  await form.getByLabel(/^Crie uma senha/).fill('senha-de-teste-1');
+  await form.getByLabel('Confirme a senha', { exact: true }).fill('senha-de-teste-1');
   await form.getByRole('button', { name: 'Criar conta e aceitar' }).click();
   await expect(page.getByRole('heading', { name: 'Confirme o seu e-mail' })).toBeVisible();
   await expect(page.getByText(NOVO.email)).toBeVisible();
@@ -105,10 +123,35 @@ test('Convite: com "Confirm email" ligado, pede para confirmar o e-mail', async 
   await page.getByRole('button', { name: 'Já tenho conta' }).click();
   const entrar = page.getByRole('form', { name: 'Entrar' });
   await entrar.getByLabel('E-mail').fill(NOVO.email);
-  await entrar.getByLabel('Senha').fill('senha-de-teste-1');
+  await entrar.getByLabel('Senha', { exact: true }).fill('senha-de-teste-1');
   await entrar.getByRole('button', { name: 'Entrar e aceitar' }).click();
   await expect(page.getByRole('heading', { name: 'Olá, Carlos' })).toBeVisible();
   expect(banco.alunos.find((a) => a.id === ID_A2)?.user_id).toBe(NOVO.id);
+});
+
+test('Convite: "Já tenho conta" entra com o código de 6 números do e-mail', async ({ page }) => {
+  const erros = vigiarErros(page);
+  const banco = bancoComConvite();
+  await abrir(page, banco);
+  await page.getByRole('button', { name: 'Já tenho conta' }).click();
+  await page.getByRole('button', { name: 'Com código no e-mail' }).click();
+  const entrar = page.getByRole('form', { name: 'Entrar' });
+  await entrar.getByLabel('E-mail').fill(NOVO.email);
+  await entrar.getByRole('button', { name: 'Enviar código' }).click();
+  await expect(entrar.getByText(`Enviamos o código para ${NOVO.email}`)).toBeVisible();
+  expect(banco['auth.otp']).toEqual([{ email: NOVO.email }]);
+  await conferirCelular(page);
+
+  // Código errado: avisa em português
+  await entrar.getByLabel('Código de 6 números').fill('000000');
+  await entrar.getByRole('button', { name: 'Entrar e aceitar' }).click();
+  await expect(page.getByText(/Código errado ou vencido/)).toBeVisible();
+
+  await entrar.getByLabel('Código de 6 números').fill('123 456');
+  await entrar.getByRole('button', { name: 'Entrar e aceitar' }).click();
+  await expect(page.getByRole('heading', { name: 'Olá, Carlos' })).toBeVisible();
+  expect(banco.alunos.find((a) => a.id === ID_A2)?.user_id).toBe(NOVO.id);
+  expect(erros).toEqual([]);
 });
 
 test('Convite vencido: avisa e pede um novo link', async ({ page }) => {

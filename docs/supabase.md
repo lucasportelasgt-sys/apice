@@ -68,6 +68,28 @@ Tudo aqui é no **plano gratuito**.
 
 > O e-mail que o Supabase manda de graça tem limite baixo, de poucos e-mails por hora. Para o beta serve. Antes de vender, a Fase 4 configura um envio próprio (SMTP).
 
+## 4b. Entrar com código no e-mail (sem senha)
+
+O app deixa entrar com um **código de 6 números** enviado ao e-mail, além da senha. Serve também para quem esqueceu a senha. É gratuito e já vem ligado no Supabase, mas o e-mail padrão manda um link em vez do código. Para o e-mail mostrar o código:
+
+1. No painel do Supabase: **Authentication → Emails** (ou **Email Templates**) → modelo **Magic Link**.
+2. Em **Subject** (assunto), coloque: `Seu código do Ápice: {{ .Token }}`
+3. Em **Body** (texto), troque tudo por:
+
+   ```html
+   <h2>Seu código de acesso ao Ápice</h2>
+   <p>Digite este código no app para entrar:</p>
+   <p style="font-size:32px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+   <p>O código vale por 1 hora. Se você não pediu, ignore este e-mail.</p>
+   ```
+
+4. Toque em **Save**.
+
+Observações:
+
+- Só entra quem já tem conta (o app pede o código com `shouldCreateUser: false`).
+- O Supabase gratuito manda poucos e-mails por hora. Se muitos alunos usarem ao mesmo tempo, aparece "muitas tentativas"; no lançamento (Fase 4) vale ligar um serviço de e-mail próprio (SMTP).
+
 ## 5. Login com Google
 
 Você vai criar uma "credencial" no Google, que é a permissão para o Ápice usar o "Entrar com Google".

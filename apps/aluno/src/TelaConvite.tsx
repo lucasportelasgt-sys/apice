@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { criarConta, entrarComEmail, entrarComGoogle } from '@apice/core';
-import { Botao, Campo, Mensagem, Pagina } from '@apice/ui';
+import { criarConta, entrarComGoogle } from '@apice/core';
+import { Botao, Campo, CampoSenha, EtapasCadastro, FormEntrar, Mensagem, Pagina } from '@apice/ui';
 import { enderecoDeVolta } from './convite';
 
 const SENHA_MINIMA = 8;
@@ -10,6 +10,7 @@ export function TelaConvite({ titulo, token }: { titulo: string; token: string }
   const [modo, setModo] = useState<'criar' | 'entrar'>('criar');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [senha2, setSenha2] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [confirmar, setConfirmar] = useState<string | null>(null);
@@ -17,17 +18,18 @@ export function TelaConvite({ titulo, token }: { titulo: string; token: string }
   async function enviar(e: FormEvent) {
     e.preventDefault();
     setErro(null);
-    if (modo === 'criar' && senha.length < SENHA_MINIMA) {
+    if (senha.length < SENHA_MINIMA) {
       setErro(`A senha precisa ter pelo menos ${SENHA_MINIMA} letras ou números.`);
+      return;
+    }
+    if (senha !== senha2) {
+      setErro('As duas senhas não são iguais. Digite a mesma senha nos dois campos.');
       return;
     }
     setEnviando(true);
     try {
-      if (modo === 'entrar') await entrarComEmail(email.trim(), senha);
-      else {
-        const r = await criarConta(email.trim(), senha, enderecoDeVolta(token));
-        if (r.precisaConfirmar) setConfirmar(email.trim());
-      }
+      const r = await criarConta(email.trim(), senha, enderecoDeVolta(token));
+      if (r.precisaConfirmar) setConfirmar(email.trim());
       // Com a sessão aberta, o app aceita o convite sozinho.
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Não deu certo. Tente de novo.');
@@ -70,6 +72,7 @@ export function TelaConvite({ titulo, token }: { titulo: string; token: string }
 
   return (
     <Pagina titulo={titulo}>
+      <EtapasCadastro atual={0} />
       <h1 className="ap-titulo">Você recebeu um convite</h1>
       <p className="ap-suave">
         O seu professor convidou você para acompanhar os treinos no {titulo}.{' '}
@@ -93,34 +96,49 @@ export function TelaConvite({ titulo, token }: { titulo: string; token: string }
           Já tenho conta
         </Botao>
       </div>
-      <form
-        className="ap-form"
-        onSubmit={enviar}
-        noValidate
-        aria-label={modo === 'criar' ? 'Criar conta' : 'Entrar'}
-      >
-        <Campo
-          rotulo="E-mail"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <Campo
-          rotulo={modo === 'criar' ? `Crie uma senha (mínimo ${SENHA_MINIMA})` : 'Senha'}
-          type="password"
-          autoComplete={modo === 'criar' ? 'new-password' : 'current-password'}
-          required
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-        />
-        {erro ? <Mensagem tipo="erro">{erro}</Mensagem> : null}
-        <Botao type="submit" disabled={enviando || !email || !senha}>
-          {enviando ? 'Aguarde…' : modo === 'criar' ? 'Criar conta e aceitar' : 'Entrar e aceitar'}
-        </Botao>
-      </form>
+      {modo === 'entrar' ? (
+        <FormEntrar voltarPara={enderecoDeVolta(token)} textoBotao="Entrar e aceitar" />
+      ) : (
+        <form className="ap-form" onSubmit={enviar} noValidate aria-label="Criar conta">
+          <Campo
+            rotulo="E-mail"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <CampoSenha
+            rotulo={`Crie uma senha (mínimo ${SENHA_MINIMA})`}
+            autoComplete="new-password"
+            required
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+          />
+          <CampoSenha
+            rotulo="Confirme a senha"
+            autoComplete="new-password"
+            required
+            value={senha2}
+            aria-invalid={!!senha2 && senha2 !== senha}
+            onChange={(e) => setSenha2(e.target.value)}
+            ajuda={
+              senha2 ? (
+                senha2 === senha ? (
+                  <p className="ap-campo__ok">✓ As senhas são iguais</p>
+                ) : (
+                  <p className="ap-campo__erro">As senhas ainda não são iguais</p>
+                )
+              ) : null
+            }
+          />
+          {erro ? <Mensagem tipo="erro">{erro}</Mensagem> : null}
+          <Botao type="submit" disabled={enviando || !email || !senha || !senha2}>
+            {enviando ? 'Aguarde…' : 'Criar conta e aceitar'}
+          </Botao>
+        </form>
+      )}
       <div className="ap-ou" aria-hidden="true">
         ou
       </div>

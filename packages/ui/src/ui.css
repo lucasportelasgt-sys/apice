@@ -1544,3 +1544,66 @@ a.ap-botao {
 .ap-numero--perigo .ap-numero__valor {
   color: var(--cor-perigo);
 }
+
+/* ---------- Cadastro e entrada ---------- */
+.ap-senha {
+  position: relative;
+  display: flex;
+}
+.ap-senha input {
+  flex: 1;
+  min-width: 0;
+  padding-right: calc(var(--toque-minimo) + var(--espaco-xs));
+}
+.ap-senha .ap-botao-icone {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--cor-texto-suave);
+}
+.ap-campo__ok {
+  color: var(--cor-sucesso);
+  margin: 0;
+  font-size: var(--tamanho-pequeno);
+}
+.ap-etapas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-xs);
+  margin: 0 0 var(--espaco-l);
+  padding: 0;
+  list-style: none;
+}
+.ap-etapas__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie-alta);
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+  font-weight: 600;
+}
+.ap-etapas__n {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cor-superficie);
+  font-size: 12px;
+}
+.ap-etapas__item--atual {
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+.ap-etapas__item--atual .ap-etapas__n {
+  background: var(--cor-sobre-primaria);
+  color: var(--cor-primaria);
+}
+.ap-etapas__item--feita .ap-etapas__n {
+  background: var(--cor-sucesso);
+  color: #fff;
+}

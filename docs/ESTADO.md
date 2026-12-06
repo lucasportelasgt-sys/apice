@@ -12,7 +12,7 @@ Plano aprovado em 06/12/2026: as decisões do Lucas estão no fim de `prompts/02
 
 - [x] **L1 Marca e tema**: cores do logo nos tokens (`packages/core/src/tema/tokens.ts`; no claro o botão usa o laranja escuro `#C2410C` para o texto branco ter contraste), `coresMarca` e `--degrade-marca`. O logo em SVG (`LogoApice`, em `packages/ui/src/marca.tsx`) aparece no cabeçalho dos apps. Os ícones dos apps foram gerados a partir do logo (`node scripts/gerar-icones.mjs`, agora com o Chromium do Playwright). Tema "Seguir o celular", "Claro" ou "Escuro" (`packages/ui/src/tema.tsx`), guardado no aparelho: no Perfil do instrutor (cartão "Aparência") e no botão de sol e lua do cabeçalho dos dois apps. Teste de tela novo.
 - [x] **L2 App do instrutor**: a ficha ficou em abas (`Abas`, em `packages/ui/src/navegacao.tsx`): Resumo (segurança, resumo, semana, acompanhamento, extras e regras), Treinos (séries por músculo, sessões, fases, diástase, mobilidade e progressão), Corrida (corrida, aeróbio e condicionamento) e Exportar (PDF, calendário, imagens, texto, modelos, tornar atual e excluir). "Editar treinos" abre a aba Treinos. Ao editar um exercício há atalhos 3×10, 3×12, 4×8, 4×10, 4×12 e 5×5 e pausas de 45 s, 60 s, 1 min 30 s e 2 min. O painel do dia mostra três números (treinaram, com faltas, alertas); os alertas ficam à vista e as faltas, os pagamentos atrasados e os treinos registrados abrem num toque. Cabeçalho da ficha em grafite com a faixa em degradê. O rodapé de abas continua (sem menu lateral).
-- [ ] L3 Cadastro e entrada do aluno: confirmar senha, código no e-mail, etapas.
+- [x] **L3 Cadastro e entrada**: criar conta pede a senha duas vezes ("Confirme a senha"), com o olho para mostrar ou esconder (`CampoSenha`), o aviso "as senhas ainda não são iguais" e o bloqueio se forem diferentes. Entrar (nos dois apps e no "Já tenho conta" do convite) tem duas opções (`FormEntrar`): com senha ou com código de 6 números no e-mail (`pedirCodigoEmail` e `entrarComCodigo`, em `packages/core/src/supabase.ts`), com "Mandar outro código" e mensagens em português. A linha de etapas do cadastro (Conta, Termo, Anamnese, Instalar) aparece no convite, no termo e na anamnese. **Sua parte:** trocar o modelo de e-mail "Magic Link" no Supabase para mostrar o código (passo 4b de `docs/supabase.md`).
 - [ ] L4 Tela de treino do aluno: abas, dias com treino, resumo, rodapé.
 - [ ] L5 Treino em andamento: séries, descanso, vídeo, avisar o professor, finalizar com PSE, salvo offline.
 - [ ] L6 Como instalar e "Ver como o aluno vê".
@@ -98,13 +98,12 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [ ] login com Google (passo 5);
    - [x] usuário de instrutor criado (passo 7);
    - [x] migração `20261205000100_logos.sql` (logo do instrutor, etapa 1.13) aplicada em 05/12/2026;
-   - [x] termo `docs/termo-v0.1.md` lido e publicado com `supabase/termos/publicar-termo-v0.1.sql` em 06/12/2026 (etapa 1.15): o aluno já pode aceitar o termo e mandar a anamnese.
+   - [x] termo `docs/termo-v0.1.md` lido e publicado com `supabase/termos/publicar-termo-v0.1.sql` em 06/12/2026 (etapa 1.15): o aluno já pode aceitar o termo e mandar a anamnese;
+   - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos; falta só o login com Google (passo 5).
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
 3. **GitHub** (`docs/publicar.md`): [x] publicado em 04/12/2026 em `https://lucasportelasgt-sys.github.io/apice/` (instrutor, aluno e timer), já ligado ao Supabase e **testado no celular** ("Olá, Lucas" com os 6 alunos). Cada `git push` testa e publica de novo.
-4. **Marca**: mandar as cores e o logo do Ápice. Hoje as cores e o ícone (um pico de montanha) são **provisórios**:
-   - troca das cores: `packages/core/src/tema/tokens.ts`;
-   - troca dos ícones: `apps/*/public/icones/`.
+4. **Marca**: [x] logo e cores recebidos em 06/12/2026 e aplicados na Fase 2 (L1).
 
 ## Pontos de atenção
 

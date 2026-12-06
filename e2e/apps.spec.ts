@@ -8,7 +8,7 @@ test('Ápice Instrutor abre e pede login', async ({ page }) => {
   await expect(page).toHaveTitle('Ápice Instrutor');
   await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
   await expect(page.getByLabel('E-mail')).toBeVisible();
-  await expect(page.getByLabel('Senha')).toBeVisible();
+  await expect(page.getByLabel('Senha', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Entrar com Google' })).toBeVisible();
   // Campo com 16 px: o iPhone não dá zoom ao tocar
   expect(await page.getByLabel('E-mail').evaluate((el) => getComputedStyle(el).fontSize)).toBe(
@@ -26,7 +26,7 @@ test('Ápice Aluno abre e pede login', async ({ page }) => {
   await expect(page.getByText('Entre para ver o seu treino.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeDisabled();
   await page.getByLabel('E-mail').fill('aluno@teste.invalid');
-  await page.getByLabel('Senha').fill('qualquer');
+  await page.getByLabel('Senha', { exact: true }).fill('qualquer');
   await expect(page.getByRole('button', { name: 'Entrar', exact: true })).toBeEnabled();
   await conferirCelular(page);
   expect(erros).toEqual([]);

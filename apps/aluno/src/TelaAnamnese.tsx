@@ -11,6 +11,7 @@ import {
 import {
   Botao,
   Carregando,
+  EtapasCadastro,
   Marcacao,
   Mensagem,
   Pagina,
@@ -142,6 +143,7 @@ function AceitarTermo({
 
   return (
     <>
+      <EtapasCadastro atual={1} />
       <h1 className="ap-titulo">Antes de começar</h1>
       <p className="ap-suave">
         A anamnese tem dados de saúde. Leia como eles são usados e aceite para continuar.
@@ -227,6 +229,7 @@ function Preencher({
 
   return (
     <div ref={topo}>
+      <EtapasCadastro atual={2} />
       <h1 className="ap-titulo">Sua anamnese</h1>
       <p className="ap-etapas" aria-live="polite">
         Etapa {atual + 1} de {total}: {final ? 'Conferir e enviar' : etapas[atual].titulo}
