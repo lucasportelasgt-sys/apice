@@ -20,6 +20,17 @@ export interface AcoesItem {
   remover: (bi: number, ii: number) => void;
 }
 
+/** Prescrições mais usadas, para editar com um toque. */
+const ATALHOS_SERIES: [number, string][] = [
+  [3, '10'],
+  [3, '12'],
+  [4, '8'],
+  [4, '10'],
+  [4, '12'],
+  [5, '5'],
+];
+const ATALHOS_PAUSA = [45, 60, 90, 120];
+
 function Exercicio({
   it,
   ii,
@@ -160,6 +171,32 @@ function Exercicio({
               }
             />
           </label>
+          <div className="ap-atalhos" role="group" aria-label={`Atalhos de séries de ${it.nome}`}>
+            {ATALHOS_SERIES.map(([se, re]) => (
+              <button
+                key={`${se}x${re}`}
+                type="button"
+                aria-pressed={it.series === se && String(it.reps) === re}
+                onClick={() => acoes.mudar(bi, ii, { series: se, reps: re })}
+              >
+                {se}×{re}
+              </button>
+            ))}
+          </div>
+          {b.tipo !== 'circuito' ? (
+            <div className="ap-atalhos" role="group" aria-label={`Atalhos de pausa de ${it.nome}`}>
+              {ATALHOS_PAUSA.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={it.pausa === p}
+                  onClick={() => acoes.mudar(bi, ii, { pausa: p })}
+                >
+                  {fmtPausa(p)}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

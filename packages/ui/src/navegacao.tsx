@@ -95,3 +95,33 @@ export function NavInferior({ itens }: { itens: ItemNav[] }) {
     </nav>
   );
 }
+
+/** Botões no topo para trocar de parte da tela (abas em forma de pílula, roláveis para o lado). */
+export function Abas<T extends string>({
+  rotulo,
+  abas,
+  atual,
+  aoMudar,
+}: {
+  rotulo: string;
+  abas: [T, string][];
+  atual: T;
+  aoMudar: (aba: T) => void;
+}) {
+  return (
+    <div className="ap-abas" role="tablist" aria-label={rotulo}>
+      {abas.map(([v, l]) => (
+        <button
+          key={v}
+          type="button"
+          role="tab"
+          aria-selected={atual === v}
+          className={`ap-abas__item${atual === v ? ' ap-abas__item--ativa' : ''}`}
+          onClick={() => aoMudar(v)}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}

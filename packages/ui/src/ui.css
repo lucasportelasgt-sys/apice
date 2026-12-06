@@ -833,9 +833,14 @@ a.ap-botao {
   background: var(--cor-superficie);
 }
 .ap-ficha-topo__faixa {
-  background: var(--cor-primaria);
-  color: var(--cor-sobre-primaria);
+  background: var(--cor-marca-grafite);
+  color: #f2f2f4;
+  border-top: 5px solid var(--cor-marca-laranja);
+  border-image: var(--degrade-marca) 1;
   padding: var(--espaco-m);
+}
+.ap-ficha-topo__faixa * {
+  color: inherit;
 }
 .ap-ficha-topo__faixa h1 {
   margin: var(--espaco-xs) 0;
@@ -1426,9 +1431,26 @@ a.ap-botao {
 .ap-detalhes summary {
   display: flex;
   align-items: center;
+  gap: var(--espaco-s);
   min-height: var(--toque-minimo);
   cursor: pointer;
   color: var(--cor-texto-suave);
+  list-style: none;
+}
+.ap-detalhes summary::-webkit-details-marker {
+  display: none;
+}
+.ap-detalhes summary::before {
+  content: '›';
+  display: inline-block;
+  width: 1em;
+  font-size: 1.3em;
+  line-height: 1;
+  color: var(--cor-primaria);
+  transition: transform 0.15s;
+}
+.ap-detalhes[open] > summary::before {
+  transform: rotate(90deg);
 }
 
 /* Link no meio do texto com altura mínima de toque (celular). */
@@ -1436,4 +1458,89 @@ a.ap-botao {
   display: inline-flex;
   align-items: center;
   min-height: var(--toque-minimo);
+}
+
+/* ---------- Abas em pílula (ficha do instrutor, treino do aluno) ---------- */
+.ap-abas {
+  display: flex;
+  gap: var(--espaco-s);
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--espaco-l)) var(--espaco-l);
+  padding: var(--espaco-xs) var(--espaco-l);
+  scrollbar-width: none;
+}
+.ap-abas::-webkit-scrollbar {
+  display: none;
+}
+.ap-abas__item {
+  flex: none;
+  padding: 0 var(--espaco-l);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ap-abas__item--ativa {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+
+/* ---------- Atalhos (séries × repetições, pausa) ---------- */
+.ap-atalhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-xs);
+  margin-top: var(--espaco-s);
+}
+.ap-atalhos button {
+  padding: 0 var(--espaco-m);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-s);
+  background: var(--cor-superficie-alta);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ap-atalhos button[aria-pressed='true'] {
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+
+.ap-ex__edit .ap-atalhos {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+/* ---------- Números grandes (painel do dia, resumo do aluno) ---------- */
+.ap-numeros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-s);
+  margin-bottom: var(--espaco-m);
+}
+.ap-numero {
+  display: grid;
+  gap: 2px;
+  padding: var(--espaco-m);
+  border-radius: var(--raio-m);
+  background: var(--cor-superficie-alta);
+}
+.ap-numero__rotulo {
+  font-size: var(--tamanho-pequeno);
+  color: var(--cor-texto-suave);
+}
+.ap-numero__valor {
+  font-size: var(--tamanho-grande);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.ap-numero--aviso .ap-numero__valor {
+  color: var(--cor-aviso);
+}
+.ap-numero--perigo .ap-numero__valor {
+  color: var(--cor-perigo);
 }

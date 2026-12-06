@@ -167,6 +167,9 @@ test('Ficha: abre, troca exercício e edita séries (salva sozinha)', async ({ p
   await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
   await expect(page.getByRole('heading', { level: 1, name: 'Bruna Fictícia' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Semana de treino' })).toBeVisible();
+  await conferirCelular(page);
+  await page.getByRole('tab', { name: 'Treinos' }).click();
+  await expect(page.getByRole('tab', { name: 'Treinos' })).toHaveAttribute('aria-selected', 'true');
   const sessoes = page.getByRole('article');
   expect(await sessoes.count()).toBeGreaterThan(1);
   await conferirCelular(page);
@@ -182,11 +185,28 @@ test('Ficha: abre, troca exercício e edita séries (salva sozinha)', async ({ p
   await opcoes.first().click();
   await expect.poll(() => plano().sessoes[0].blocos[0].itens[0].id).not.toBe(idAntes);
 
-  await page.getByRole('button', { name: 'Editar' }).click();
+  await page.getByRole('button', { name: 'Editar treinos' }).click();
   await expect(page.getByRole('button', { name: 'Concluir edição' })).toBeVisible();
   await conferirCelular(page);
   await primeiro.getByRole('spinbutton', { name: 'Séries' }).first().fill('5');
   await expect.poll(() => plano().sessoes[0].blocos[0].itens[0].series).toBe(5);
+
+  // Atalhos: 4×12 e pausa de 90 s com um toque
+  const atalhos = primeiro.getByRole('group', { name: /^Atalhos de séries/ }).first();
+  await atalhos.getByRole('button', { name: '4×12' }).click();
+  await expect.poll(() => plano().sessoes[0].blocos[0].itens[0].series).toBe(4);
+  await expect(atalhos.getByRole('button', { name: '4×12' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const pausas = primeiro.getByRole('group', { name: /^Atalhos de pausa/ }).first();
+  if (await pausas.count()) {
+    await pausas.getByRole('button', { name: '1 min 30 s' }).click();
+    await expect(pausas.getByRole('button', { name: '1 min 30 s' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  }
   await expect(page.getByText('Salvo', { exact: true })).toBeVisible();
   expect(erros).toEqual([]);
 });
@@ -303,6 +323,7 @@ test('Ficha: PDF A4 com links de vídeo, texto para WhatsApp e imagens', async (
   const erros = vigiarErros(page);
   await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
   await expect(page.getByRole('heading', { level: 1, name: 'Bruna Fictícia' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Exportar' }).click();
 
   // PDF: baixa o arquivo, com link clicável nos exercícios
   await page.getByRole('button', { name: 'PDF A4' }).click();
@@ -349,6 +370,7 @@ test('Ficha: PDF A4 com links de vídeo, texto para WhatsApp e imagens', async (
 test('Ficha: calendário em PDF e arquivo para o Google Agenda', async ({ page }) => {
   const erros = vigiarErros(page);
   await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await page.getByRole('tab', { name: 'Exportar' }).click();
   await page.getByRole('button', { name: 'Calendário' }).click();
   const dialogo = page.getByRole('dialog', { name: 'Calendário do ciclo' });
   await expect(dialogo.getByText(/folha\(s\) A4 deitada\(s\)/)).toBeVisible();
@@ -414,6 +436,7 @@ test('Biblioteca: filtra, busca e salva o meu vídeo de um exercício', async ({
 test('Modelos: salvar a ficha como modelo, usar numa ficha e excluir', async ({ page }) => {
   const erros = vigiarErros(page);
   await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await page.getByRole('tab', { name: 'Exportar' }).click();
   await page.getByRole('button', { name: 'Salvar como modelo' }).click();
   const salvar = page.getByRole('dialog', { name: 'Salvar como modelo' });
   await salvar.getByLabel('Nome do modelo').fill('Modelo de teste');
@@ -523,6 +546,7 @@ test('Perfil: dados da marca, CREF e logo (entram no PDF e no texto)', async ({ 
 
   // PDF e texto da ficha usam a marca nova, o logo e a assinatura
   await page.goto('/instrutor/#/fichas/' + ID_FICHA_A1);
+  await page.getByRole('tab', { name: 'Exportar' }).click();
   await page.getByRole('button', { name: 'PDF A4' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Gerar PDF' }).click();
@@ -674,16 +698,18 @@ test('Hoje: painel do dia com faltas, alerta de dor, pagamento atrasado e coment
     has: page.getByRole('heading', { name: 'Painel do dia' }),
   });
   const resumo = painel.getByLabel('Resumo do dia');
-  await expect(resumo).toContainText('0 treinou hoje');
-  await expect(resumo).toContainText('1 com faltas');
-  await expect(resumo).toContainText('1 alerta');
-  await expect(resumo).toContainText('1 pagamento atrasado');
+  await expect(resumo).toContainText(/Treinaram\s*0/);
+  await expect(resumo).toContainText(/Com faltas\s*1/);
+  await expect(resumo).toContainText(/Alertas\s*1/);
+  await expect(painel.getByText('1 pagamento atrasado')).toBeVisible();
 
-  // Faltas: treinos previstos de segunda (30/11) até ontem, só um registrado
+  // Faltas: treinos previstos de segunda (30/11) até ontem, só um registrado (abre o bloco)
+  await painel.getByText(/^Faltaram nos últimos 7 dias/).click();
   await expect(painel.getByRole('list', { name: 'Alunos com faltas' })).toContainText(
     /Bruna Fictícia: \d+ de \d+ treinos sem registro · último registro em 04\/12\/2026/,
   );
-  await expect(painel.getByRole('region', { name: 'Pagamentos atrasados' })).toContainText(
+  await painel.getByText(/^Pagamento atrasado \(/).click();
+  await expect(painel.getByRole('group', { name: 'Pagamentos atrasados' })).toContainText(
     'Carlos Fictício',
   );
   const alertas = painel.getByRole('list', { name: 'Alertas abertos' });
@@ -694,7 +720,7 @@ test('Hoje: painel do dia com faltas, alerta de dor, pagamento atrasado e coment
   await alertas.getByRole('button', { name: /^Resolver alerta de Bruna Fictícia/ }).click();
   await expect(page.getByText('Alerta resolvido.')).toBeVisible();
   expect(banco.alertas[0].resolvido_em).toBeTruthy();
-  await expect(resumo).toContainText('0 alertas');
+  await expect(resumo).toContainText(/Alertas\s*0/);
 
   // Comentário no treino com dor
   const treino = painel

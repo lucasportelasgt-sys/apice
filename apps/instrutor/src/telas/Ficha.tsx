@@ -14,6 +14,7 @@ import {
 } from '@apice/core';
 import { EXI, analisar, montarItem, treinoDoDia, type Item, type Plano } from '@apice/motor';
 import {
+  Abas,
   Botao,
   Cartao,
   Conteudo,
@@ -187,6 +188,14 @@ function Acompanhamento({
   );
 }
 
+type AbaFicha = 'resumo' | 'treinos' | 'corrida' | 'exportar';
+const ABAS_FICHA: [AbaFicha, string][] = [
+  ['resumo', 'Resumo'],
+  ['treinos', 'Treinos'],
+  ['corrida', 'Corrida'],
+  ['exportar', 'Exportar'],
+];
+
 function TelaFicha({
   ficha,
   aluno,
@@ -210,6 +219,7 @@ function TelaFicha({
   const [plano, setPlano] = useState<Plano>(ficha.plano);
   const [extras, setExtras] = useState<Record<string, unknown>>(ficha.extras ?? {});
   const [editando, setEditando] = useState(false);
+  const [aba, setAba] = useState<AbaFicha>('resumo');
   const [excluindo, setExcluindo] = useState(false);
   const [registros, setRegistros] = useState(registrosIniciais);
   const [comentarios, setComentarios] = useState(comentariosIniciais);
@@ -343,47 +353,17 @@ function TelaFicha({
               {TEXTO_SITUACAO[auto.situacao] || 'As edições salvam sozinhas'}
             </span>
           </p>
-          <div className="ap-linha-botoes">
-            {!pl.bloqueado && pl.sessoes.length ? (
+          {!pl.bloqueado && pl.sessoes.length ? (
+            <div className="ap-linha-botoes">
               <Botao
                 variante={editando ? 'principal' : 'secundario'}
                 aria-pressed={editando}
-                onClick={() => setEditando(!editando)}
+                onClick={() => {
+                  if (!editando) setAba('treinos');
+                  setEditando(!editando);
+                }}
               >
-                {editando ? 'Concluir edição' : 'Editar'}
-              </Botao>
-            ) : null}
-            {!pl.bloqueado && pl.sessoes.length ? (
-              <>
-                <Botao variante="secundario" onClick={() => setJanela('salvar-modelo')}>
-                  Salvar como modelo
-                </Botao>
-                {ctx ? (
-                  <Botao variante="secundario" onClick={() => setJanela('usar-modelo')}>
-                    Usar modelo
-                  </Botao>
-                ) : null}
-              </>
-            ) : null}
-            {!ficha.ativa ? (
-              <Botao variante="secundario" onClick={ativar}>
-                Tornar a ficha atual
-              </Botao>
-            ) : null}
-          </div>
-          {!pl.bloqueado ? (
-            <div className="ap-linha-botoes" aria-label="Enviar e imprimir">
-              <Botao variante="secundario" onClick={() => setJanela('calendario')}>
-                Calendário
-              </Botao>
-              <Botao variante="secundario" onClick={() => setJanela('pdf')}>
-                PDF A4
-              </Botao>
-              <Botao variante="secundario" onClick={() => setJanela('imagens')}>
-                Imagens
-              </Botao>
-              <Botao variante="secundario" onClick={() => setJanela('texto')}>
-                Texto WhatsApp
+                {editando ? 'Concluir edição' : 'Editar treinos'}
               </Botao>
             </div>
           ) : null}
@@ -398,23 +378,36 @@ function TelaFicha({
             conforme o alerta acima e gere a ficha depois da liberação.
           </p>
         </Cartao>
-      ) : (
+      ) : null}
+      <Abas<AbaFicha> rotulo="Partes da ficha" abas={ABAS_FICHA} atual={aba} aoMudar={setAba} />
+      {aba === 'resumo' ? (
         <>
-          <Seguranca plano={pl} />
-          <Resumo plano={pl} />
-          <Semana plano={pl} />
-          <Acompanhamento
-            ficha={{ ...ficha, plano: pl }}
-            registros={registros}
-            comentarios={comentarios}
-            aoMudarComentarios={setComentarios}
-            aoRegistrar={() => setJanela('registro')}
-            aoColar={() => setJanela('resumo')}
+          {!pl.bloqueado ? (
+            <>
+              <Seguranca plano={pl} />
+              <Resumo plano={pl} />
+              <Semana plano={pl} />
+              <Acompanhamento
+                ficha={{ ...ficha, plano: pl }}
+                registros={registros}
+                comentarios={comentarios}
+                aoMudarComentarios={setComentarios}
+                aoRegistrar={() => setJanela('registro')}
+                aoColar={() => setJanela('resumo')}
+              />
+            </>
+          ) : null}
+          <Extras
+            plano={pl}
+            ligados={ligados}
+            aoMudar={(l: ExtrasLigados) => setExtras((x) => ({ ...x, extras_on: l }))}
           />
-          <Corrida plano={pl} />
-          <FasesForca plano={pl} />
+          <Regras plano={pl} />
+        </>
+      ) : null}
+      {aba === 'treinos' && !pl.bloqueado ? (
+        <>
           <Volume plano={pl} />
-          <Diastase plano={pl} />
           {pl.sessoes.map((s, si) => (
             <SessaoFicha
               key={s.letra + si}
@@ -426,21 +419,69 @@ function TelaFicha({
               acoes={acoesDe(si)}
             />
           ))}
+          {!pl.sessoes.length ? <p className="ap-suave">Esta ficha não tem musculação.</p> : null}
+          <FasesForca plano={pl} />
+          <Diastase plano={pl} />
           <Mobilidade plano={pl} />
-          <Condicionamento plano={pl} />
-          <Aerobio plano={pl} />
           <Progressao plano={pl} />
         </>
-      )}
-      <Extras
-        plano={pl}
-        ligados={ligados}
-        aoMudar={(l: ExtrasLigados) => setExtras((x) => ({ ...x, extras_on: l }))}
-      />
-      <Regras plano={pl} />
-      <Botao variante="perigo" onClick={() => setExcluindo(true)}>
-        Excluir esta ficha
-      </Botao>
+      ) : null}
+      {aba === 'corrida' && !pl.bloqueado ? (
+        <>
+          {!pl.corrida ? <p className="ap-suave">Esta ficha não tem corrida.</p> : null}
+          <Corrida plano={pl} />
+          <Aerobio plano={pl} />
+          <Condicionamento plano={pl} />
+        </>
+      ) : null}
+      {aba === 'exportar' ? (
+        <>
+          {!pl.bloqueado ? (
+            <Cartao titulo="Enviar e imprimir">
+              <div className="ap-linha-botoes" aria-label="Enviar e imprimir">
+                <Botao variante="secundario" onClick={() => setJanela('pdf')}>
+                  PDF A4
+                </Botao>
+                <Botao variante="secundario" onClick={() => setJanela('calendario')}>
+                  Calendário
+                </Botao>
+                <Botao variante="secundario" onClick={() => setJanela('imagens')}>
+                  Imagens
+                </Botao>
+                <Botao variante="secundario" onClick={() => setJanela('texto')}>
+                  Texto WhatsApp
+                </Botao>
+              </div>
+            </Cartao>
+          ) : null}
+          {!pl.bloqueado && pl.sessoes.length ? (
+            <Cartao titulo="Modelos">
+              <div className="ap-linha-botoes">
+                <Botao variante="secundario" onClick={() => setJanela('salvar-modelo')}>
+                  Salvar como modelo
+                </Botao>
+                {ctx ? (
+                  <Botao variante="secundario" onClick={() => setJanela('usar-modelo')}>
+                    Usar modelo
+                  </Botao>
+                ) : null}
+              </div>
+            </Cartao>
+          ) : null}
+          <Cartao titulo="Esta ficha">
+            <div className="ap-linha-botoes">
+              {!ficha.ativa ? (
+                <Botao variante="secundario" onClick={ativar}>
+                  Tornar a ficha atual
+                </Botao>
+              ) : null}
+              <Botao variante="perigo" onClick={() => setExcluindo(true)}>
+                Excluir esta ficha
+              </Botao>
+            </div>
+          </Cartao>
+        </>
+      ) : null}
       {janela === 'registro' ? (
         <JanelaRegistro
           aluno={aluno}

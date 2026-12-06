@@ -104,18 +104,28 @@ export function PainelDoDia({
 
   return (
     <Cartao titulo="Painel do dia">
-      <p className="ap-chips" aria-label="Resumo do dia">
-        <span className="ap-chip ap-chip--sucesso">{treinaram.length} treinou hoje</span>
-        <span className={`ap-chip${faltaram.length ? ' ap-chip--aviso' : ''}`}>
-          {faltaram.length} com faltas
-        </span>
-        <span className={`ap-chip${abertos.length ? ' ap-chip--perigo' : ''}`}>
-          {abertos.length} alerta{abertos.length === 1 ? '' : 's'}
-        </span>
-        {atrasados.length ? (
-          <span className="ap-chip ap-chip--perigo">{atrasados.length} pagamento atrasado</span>
-        ) : null}
-      </p>
+      <div className="ap-numeros" aria-label="Resumo do dia">
+        <div className="ap-numero">
+          <span className="ap-numero__rotulo">Treinaram</span>
+          <b className="ap-numero__valor">{treinaram.length}</b>
+        </div>
+        <div className={`ap-numero${faltaram.length ? ' ap-numero--aviso' : ''}`}>
+          <span className="ap-numero__rotulo">Com faltas</span>
+          <b className="ap-numero__valor">{faltaram.length}</b>
+        </div>
+        <div className={`ap-numero${abertos.length ? ' ap-numero--perigo' : ''}`}>
+          <span className="ap-numero__rotulo">Alertas</span>
+          <b className="ap-numero__valor">{abertos.length}</b>
+        </div>
+      </div>
+      {atrasados.length ? (
+        <p className="ap-chips">
+          <span className="ap-chip ap-chip--perigo">
+            {atrasados.length} pagamento{atrasados.length === 1 ? '' : 's'} atrasado
+            {atrasados.length === 1 ? '' : 's'}
+          </span>
+        </p>
+      ) : null}
 
       {abertos.length ? (
         <section aria-label="Alertas">
@@ -149,8 +159,8 @@ export function PainelDoDia({
       ) : null}
 
       {faltaram.length ? (
-        <section aria-label="Faltas">
-          <h3 className="ap-rotulo">Faltaram (últimos 7 dias, até ontem)</h3>
+        <details className="ap-detalhes" aria-label="Faltas">
+          <summary>Faltaram nos últimos 7 dias ({faltaram.length})</summary>
           <ul className="ap-lista-simples" aria-label="Alunos com faltas">
             {faltaram.map((f) => (
               <li key={f.aluno.id}>
@@ -164,12 +174,12 @@ export function PainelDoDia({
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       ) : null}
 
       {atrasados.length ? (
-        <section aria-label="Pagamentos atrasados">
-          <h3 className="ap-rotulo">Pagamento atrasado</h3>
+        <details className="ap-detalhes" aria-label="Pagamentos atrasados">
+          <summary>Pagamento atrasado ({atrasados.length})</summary>
           <p>
             {atrasados.map((a, i) => (
               <span key={a.id}>
@@ -181,11 +191,11 @@ export function PainelDoDia({
             ))}
             .
           </p>
-        </section>
+        </details>
       ) : null}
 
-      <section aria-label="Treinos registrados">
-        <h3 className="ap-rotulo">Treinos registrados (hoje e 2 dias antes)</h3>
+      <details className="ap-detalhes" aria-label="Treinos registrados" open={recentes.length > 0}>
+        <summary>Treinos registrados: hoje e 2 dias antes ({recentes.length})</summary>
         {recentes.length ? (
           <>
             <ul className="ap-lista-simples" aria-label="Treinos recentes">
@@ -228,7 +238,7 @@ export function PainelDoDia({
         ) : (
           <p className="ap-suave">Nenhum treino registrado nesses dias.</p>
         )}
-      </section>
+      </details>
     </Cartao>
   );
 }
