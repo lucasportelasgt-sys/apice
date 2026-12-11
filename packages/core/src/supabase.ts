@@ -48,6 +48,48 @@ export async function obterSessao(): Promise<Session | null> {
   return data.session;
 }
 
+/**
+ * A sessão guardada neste aparelho. Sem internet o Supabase não consegue renovar o acesso e
+ * responde "sem sessão", mas a pessoa não saiu: o app pode abrir com o que já está salvo.
+ * (Quem sai de verdade, ou perde o acesso, tem esta cópia apagada pelo próprio Supabase.)
+ */
+export function sessaoGuardada(): Session | null {
+  if (!cliente) return null;
+  try {
+    const s = JSON.parse(localStorage.getItem(chaveDaSessao()) ?? 'null') as Session | null;
+    return s?.access_token && s.user?.id ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+const chaveDaSessao = () => (supabase().auth as unknown as { storageKey: string }).storageKey;
+
+/** O erro foi falta de internet (e não uma resposta do servidor)? */
+export function ehErroDeRede(e: unknown): boolean {
+  const m = e && typeof e === 'object' && 'message' in e ? String(e.message) : String(e);
+  return /fetch|network|load failed|sem internet/i.test(m);
+}
+
+/** Começo do nome das cópias de dados guardadas no aparelho (apagadas ao sair). */
+export const PREFIXO_COPIA = 'apice-copia:';
+
+export function guardarCopia(nome: string, dados: unknown) {
+  try {
+    localStorage.setItem(PREFIXO_COPIA + nome, JSON.stringify(dados));
+  } catch {
+    /* sem espaço ou navegação privada: o app segue, só não abre sem internet */
+  }
+}
+
+export function lerCopia<T>(nome: string): T | null {
+  try {
+    return JSON.parse(localStorage.getItem(PREFIXO_COPIA + nome) ?? 'null') as T | null;
+  } catch {
+    return null;
+  }
+}
+
 /** 'instrutor', 'aluno' ou null (login sem cadastro). */
 export async function obterPerfil(): Promise<Perfil | null> {
   const { data, error } = await supabase().rpc('meu_perfil');
@@ -112,7 +154,20 @@ export async function entrarComGoogle(voltarPara: string) {
 }
 
 export async function sair() {
-  await supabase().auth.signOut();
+  // Não deixar dados de saúde no aparelho de quem saiu.
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(PREFIXO_COPIA))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* navegador sem armazenamento */
+  }
+  const { error } = await supabase().auth.signOut();
+  if (error && sessaoGuardada()) {
+    // Sem internet o Supabase não sai: apaga a sessão daqui e abre o app de novo.
+    localStorage.removeItem(chaveDaSessao());
+    window.location.reload();
+  }
 }
 
 /** Avisa quando a pessoa entra ou sai. Devolve a função para parar de ouvir. */

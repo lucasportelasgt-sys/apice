@@ -2060,3 +2060,136 @@ a.ap-botao {
   max-width: 420px;
   margin: 0 auto;
 }
+
+/* Evolução do aluno */
+.ap-ev-cal {
+  display: grid;
+  gap: 4px;
+  margin: var(--espaco-s) 0;
+}
+.ap-ev-cal__linha {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.ap-ev-cal__linha--cab {
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-pequeno);
+}
+.ap-ev-cal__dia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 38px;
+  padding: 2px 0;
+  border: 1px solid transparent;
+  border-radius: var(--raio-s);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.ap-ev-cal__dia small {
+  font-weight: 400;
+  color: inherit;
+}
+.ap-ev-cal__dia--feito {
+  border-color: var(--cor-sucesso);
+  color: var(--cor-sucesso);
+}
+.ap-ev-cal__dia--faltou {
+  border-color: var(--cor-borda);
+  color: var(--cor-perigo);
+}
+.ap-ev-cal__dia--hoje {
+  background: var(--cor-primaria);
+  color: var(--cor-sobre-primaria);
+}
+.ap-ev-cal__dia--previsto {
+  background: var(--cor-superficie-alta);
+}
+.ap-ev-cal__dia--livre {
+  color: var(--cor-texto-suave);
+}
+.ap-ev-cal__dia--fora {
+  visibility: hidden;
+}
+.ap-ev-treino + .ap-ev-treino {
+  border-top: 1px solid var(--cor-borda);
+}
+.ap-ev-km {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ap-ev-km li {
+  display: grid;
+  grid-template-columns: 3rem 1fr 4.5rem;
+  align-items: center;
+  gap: var(--espaco-s);
+  padding: 4px 0;
+}
+.ap-ev-km .ap-num {
+  text-align: right;
+}
+
+/* Timer do aluno */
+.ap-timer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-s);
+  text-align: center;
+}
+.ap-timer p,
+.ap-timer h1 {
+  margin: 0;
+}
+.ap-timer__topo,
+.ap-timer__info {
+  color: var(--cor-texto-suave);
+  min-height: 1.5em;
+}
+.ap-timer__fase {
+  font-size: 1.6rem;
+  min-height: 2.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ap-timer__tempo {
+  font-size: clamp(5rem, 28vw, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ap-timer--execucao .ap-timer__tempo {
+  color: var(--cor-primaria);
+}
+.ap-timer--descanso .ap-timer__tempo,
+.ap-timer--transicao .ap-timer__tempo {
+  color: var(--cor-sucesso);
+}
+.ap-timer--preparacao .ap-timer__tempo {
+  color: var(--cor-aviso);
+}
+.ap-timer__pausa {
+  min-height: 64px;
+  font-size: 1.25rem;
+}
+.ap-timer .ap-linha-botoes > * {
+  flex: 1;
+}
+.ap-timer-opcao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-m);
+}
+.ap-timer-opcao .ap-botao {
+  flex: none;
+  width: auto;
+}
+.ap-timer-descansos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--espaco-s);
+}

@@ -6,8 +6,12 @@ import type { Session } from '@supabase/supabase-js';
 import {
   aoMudarSessao,
   esquecerVoltaLogin,
+  ehErroDeRede,
+  guardarCopia,
+  lerCopia,
   obterPerfil,
   obterSessao,
+  sessaoGuardada,
   supabaseConfigurado,
   type Perfil,
 } from '@apice/core';
@@ -38,8 +42,10 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     if (!configurado) return;
     let vivo = true;
 
-    async function atualizar(s: Session | null) {
+    async function atualizar(recebida: Session | null) {
       if (!vivo) return;
+      // Sem internet, "sem sessão" pode ser só o acesso que não deu para renovar.
+      const s = recebida ?? sessaoGuardada();
       setSessao(s);
       if (s) esquecerVoltaLogin();
       if (!s) {
@@ -49,17 +55,33 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       }
       try {
         const p = await obterPerfil();
+        guardarCopia('perfil:' + s.user.id, p);
         if (vivo) {
           setPerfil(p);
           setErro(null);
         }
       } catch (e) {
-        if (vivo)
+        const salvo = ehErroDeRede(e) ? lerCopia<Perfil>('perfil:' + s.user.id) : null;
+        if (salvo && vivo) {
+          setPerfil(salvo);
+          setErro(null);
+        } else if (vivo)
           setErro(e instanceof Error ? e.message : 'Não foi possível carregar o seu perfil.');
       } finally {
         if (vivo) setCarregando(false);
       }
     }
+
+    // Já sem internet: abre na hora com o que está salvo, sem esperar as tentativas de conexão.
+    const s0 = navigator.onLine ? null : sessaoGuardada();
+    const p0 = s0 && lerCopia<Perfil>('perfil:' + s0.user.id);
+    if (s0 && p0)
+      queueMicrotask(() => {
+        if (!vivo) return;
+        setSessao(s0);
+        setPerfil(p0);
+        setCarregando(false);
+      });
 
     obterSessao()
       .then(atualizar)

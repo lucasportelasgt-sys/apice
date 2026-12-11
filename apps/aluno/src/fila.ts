@@ -31,10 +31,14 @@ export async function salvarTreino(r: Omit<Registro, 'atualizado_em'>): Promise<
 }
 
 /** Junta o que veio do servidor com o que ainda está só no celular (o mais novo vale). */
-export async function juntarComLocais(doServidor: Registro[]): Promise<Registro[]> {
+export async function juntarComLocais(
+  doServidor: Registro[],
+  alunoId: string,
+): Promise<Registro[]> {
   let locais: Registro[] = [];
   try {
-    locais = await filaRegistros().listar();
+    // Só os deste aluno: outra conta pode ter usado o mesmo celular.
+    locais = (await filaRegistros().listar()).filter((l) => l.aluno_id === alunoId);
   } catch {
     /* sem IndexedDB (navegação privada antiga): só o servidor */
   }

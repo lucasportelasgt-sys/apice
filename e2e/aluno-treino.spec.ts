@@ -92,7 +92,7 @@ test('Treino do aluno: só os dias com treino, abrindo no de hoje', async ({ pag
   await expect(page.locator('.ap-al-ciclo__sem')).toHaveCount(8);
   await conferirCelular(page);
 
-  // Rodapé: Perfil com o professor, o tema e Sair; Timer em breve
+  // Rodapé: Perfil com o professor, o tema e Sair; Timer
   await page.getByRole('link', { name: 'Perfil' }).click();
   await expect(page.getByText('Paulo Teste (Paulo Treinos)')).toBeVisible();
   await expect(page.getByRole('radiogroup', { name: 'Tema' })).toBeVisible();
@@ -108,8 +108,8 @@ test('Treino do aluno: só os dias com treino, abrindo no de hoje', async ({ pag
   );
   await conferirCelular(page);
   await page.getByRole('link', { name: 'Timer' }).click();
-  await expect(page.getByText(/Em breve/)).toBeVisible();
-  await page.getByRole('link', { name: 'Treino' }).click();
+  await expect(page.getByRole('heading', { name: 'Modo livre' })).toBeVisible();
+  await page.getByRole('link', { name: 'Treino', exact: true }).click();
   await expect(page.getByRole('heading', { name: /^Semana 1 de 8/ })).toBeVisible();
   expect(erros).toEqual([]);
 });

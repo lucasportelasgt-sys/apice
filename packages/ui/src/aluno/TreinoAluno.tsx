@@ -23,6 +23,8 @@ import {
   type Ficha,
   type MapaVideos,
   type Registro,
+  timerDaCorrida,
+  timersDoDia,
 } from '@apice/core';
 import { treinoDoDia, type Plano, type TreinoCorrida, type TreinoDoDia } from '@apice/motor';
 import { Botao, Cartao } from '../componentes';
@@ -40,15 +42,19 @@ type Aba = 'semana' | 'corrida' | 'dados' | 'ciclo';
 
 /** Começar o treino do dia (o instrutor, em "Ver como o aluno vê", não passa). */
 export type AoComecar = (data: string, tipo: 'forca' | 'corrida') => void;
+export type AoTimer = (data: string) => void;
 
 export function TreinoAluno({
   dados,
   hoje,
   aoComecar,
+  aoTimer,
 }: {
   dados: DadosTreinoAluno;
   hoje: string;
   aoComecar?: AoComecar;
+  /** Abre o timer já preenchido com o treino do dia. */
+  aoTimer?: AoTimer;
 }) {
   const [aba, setAba] = useState<Aba>('semana');
   const plano = dados.ficha?.plano;
@@ -92,10 +98,16 @@ export function TreinoAluno({
       <Abas rotulo="Partes do treino" abas={abas} atual={aba} aoMudar={setAba} />
       <div role="tabpanel" aria-label={abas.find(([v]) => v === aba)?.[1]}>
         {aba === 'semana' ? (
-          <SemanaDeTreino plano={plano} hoje={hoje} videos={dados.videos} aoComecar={aoComecar} />
+          <SemanaDeTreino
+            plano={plano}
+            hoje={hoje}
+            videos={dados.videos}
+            aoComecar={aoComecar}
+            aoTimer={aoTimer}
+          />
         ) : null}
         {aba === 'corrida' ? (
-          <CorridaPeriodizada plano={plano} hoje={hoje} aoComecar={aoComecar} />
+          <CorridaPeriodizada plano={plano} hoje={hoje} aoComecar={aoComecar} aoTimer={aoTimer} />
         ) : null}
         {aba === 'dados' ? <DadosResumo dados={dados} plano={plano} hoje={hoje} /> : null}
         {aba === 'ciclo' ? <CicloCompleto plano={plano} hoje={hoje} /> : null}
@@ -193,11 +205,13 @@ function SemanaDeTreino({
   hoje,
   videos,
   aoComecar,
+  aoTimer,
 }: {
   plano: Plano;
   hoje: string;
   videos: MapaVideos;
   aoComecar?: AoComecar;
+  aoTimer?: AoTimer;
 }) {
   const s = useSemana(plano, hoje, () => true);
   return (
@@ -210,6 +224,7 @@ function SemanaDeTreino({
           hoje={hoje}
           videos={videos}
           aoComecar={aoComecar}
+          aoTimer={aoTimer}
         />
       ) : null}
     </>
@@ -233,16 +248,21 @@ function TreinoDoDiaAluno({
   hoje,
   videos,
   aoComecar,
+  aoTimer,
 }: {
   plano: Plano;
   t: TreinoDoDia;
   hoje: string;
   videos: MapaVideos;
   aoComecar?: AoComecar;
+  aoTimer?: AoTimer;
 }) {
   // Só dá para começar o treino de hoje ou de um dia que passou (treino atrasado).
   const pode = !!aoComecar && t.data <= hoje;
   const ex = exerciciosDoDia(plano, t);
+  const timers = aoTimer ? timersDoDia(plano, t) : [];
+  const timerDe = (tipo: 'forca' | 'corrida') =>
+    timers.some((x) => x.tipo === tipo) ? () => aoTimer!(t.data) : undefined;
   return (
     <>
       {t.forca ? (
@@ -289,6 +309,7 @@ function TreinoDoDiaAluno({
               ▶ Começar treino
             </Botao>
           ) : null}
+          <BotaoTimer aoTocar={timerDe('forca')} />
         </section>
       ) : null}
       {t.corrida ? (
@@ -296,6 +317,7 @@ function TreinoDoDiaAluno({
           c={t.corrida}
           marcas={!t.forca ? <Marcas t={t} hoje={hoje} /> : null}
           aoComecar={pode ? () => aoComecar!(t.data, 'corrida') : undefined}
+          aoTimer={timerDe('corrida')}
         />
       ) : null}
       {t.cond ? (
@@ -323,10 +345,12 @@ function CorridaDoDia({
   c,
   marcas,
   aoComecar,
+  aoTimer,
 }: {
   c: TreinoCorrida;
   marcas?: React.ReactNode;
   aoComecar?: () => void;
+  aoTimer?: () => void;
 }) {
   const passos = passosDaCorrida(c.partes);
   const total = [
@@ -355,8 +379,17 @@ function CorridaDoDia({
           ▶ Começar corrida
         </Botao>
       ) : null}
+      <BotaoTimer aoTocar={aoTimer} />
     </section>
   );
+}
+
+function BotaoTimer({ aoTocar }: { aoTocar?: () => void }) {
+  return aoTocar ? (
+    <Botao variante="secundario" className="ap-al-comecar" onClick={aoTocar}>
+      Abrir no timer
+    </Botao>
+  ) : null;
 }
 
 // ---------------- Corrida ----------------
@@ -365,10 +398,12 @@ function CorridaPeriodizada({
   plano,
   hoje,
   aoComecar,
+  aoTimer,
 }: {
   plano: Plano;
   hoje: string;
   aoComecar?: AoComecar;
+  aoTimer?: AoTimer;
 }) {
   const s = useSemana(plano, hoje, (d) => !!d.t.corrida);
   const c = plano.corrida!;
@@ -382,6 +417,9 @@ function CorridaPeriodizada({
           marcas={<Marcas t={s.dia.t} hoje={hoje} />}
           aoComecar={
             aoComecar && s.dia.data <= hoje ? () => aoComecar(s.dia!.data, 'corrida') : undefined
+          }
+          aoTimer={
+            aoTimer && timerDaCorrida(s.dia.t.corrida) ? () => aoTimer(s.dia!.data) : undefined
           }
         />
       ) : null}

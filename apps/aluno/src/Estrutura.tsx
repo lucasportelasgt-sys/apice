@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NOMES_APPS } from '@apice/core';
-import { ICONES, NavInferior, Pagina, type ItemNav } from '@apice/ui';
+import { ICONES, Mensagem, NavInferior, Pagina, type ItemNav } from '@apice/ui';
+import { useRecadosNovos } from './useDadosAluno';
 
 const ITENS: ItemNav[] = [
   { para: '/', rotulo: 'Treino', icone: ICONES.treino },
@@ -11,19 +12,21 @@ const ITENS: ItemNav[] = [
 
 /** Página do aluno com a barra de navegação no rodapé. */
 export function Estrutura({ children }: { children: ReactNode }) {
+  const recados = useRecadosNovos();
+  const itens = ITENS.map((i) => (i.para === '/evolucao' ? { ...i, contador: recados } : i));
   return (
-    <Pagina titulo={NOMES_APPS.aluno} nav={<NavInferior itens={ITENS} />}>
+    <Pagina titulo={NOMES_APPS.aluno} nav={<NavInferior itens={itens} />}>
       {children}
     </Pagina>
   );
 }
 
-/** Partes que chegam nas próximas etapas da Fase 2. */
-export function EmBreve({ titulo, texto }: { titulo: string; texto: string }) {
+/** Aviso de que a tela mostra a cópia guardada no celular. */
+export function AvisoSemInternet() {
   return (
-    <Estrutura>
-      <h1 className="ap-titulo">{titulo}</h1>
-      <p className="ap-suave">{texto}</p>
-    </Estrutura>
+    <Mensagem>
+      Sem internet: mostrando o que está salvo no celular. Pode treinar normalmente; o que você
+      marcar vai para o professor quando a internet voltar.
+    </Mensagem>
   );
 }

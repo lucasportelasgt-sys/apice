@@ -3,10 +3,12 @@
  * só vê os próprios dados e só grava dados de saúde depois de aceitar o termo.
  */
 import {
+  ehErroDeRede,
   normalizarAnamnese,
   supabase,
   type AnamneseRegistro,
   type Avaliacao,
+  type Comentario,
   type Ficha,
   type FormAnamnese,
   type MapaVideos,
@@ -23,7 +25,7 @@ interface Resposta<T> {
 function checar<T>(r: Resposta<T>, oQue: string): T {
   if (r.error) {
     const m = r.error.message;
-    if (/fetch|network/i.test(m))
+    if (ehErroDeRede(r.error))
       throw new Error(`Sem internet: não deu para ${oQue}. Tente de novo.`);
     if (/row-level security|42501|permission/i.test(m))
       throw new Error(`Sem permissão para ${oQue}. Aceite o termo antes de continuar.`);
@@ -42,6 +44,7 @@ export interface MeuInstrutor {
   nome: string;
   nome_marca: string | null;
   cref: string | null;
+  whatsapp: string | null;
 }
 
 export async function meuCadastro(uid: string): Promise<MeuCadastro> {
@@ -55,7 +58,11 @@ export async function meuCadastro(uid: string): Promise<MeuCadastro> {
 
 export async function meuInstrutor(id: string): Promise<MeuInstrutor | null> {
   const r = checar(
-    await supabase().from('instrutores').select('nome, nome_marca, cref').eq('id', id).limit(1),
+    await supabase()
+      .from('instrutores')
+      .select('nome, nome_marca, cref, whatsapp')
+      .eq('id', id)
+      .limit(1),
     'carregar os dados do seu professor',
   ) as MeuInstrutor[];
   return r[0] ?? null;
@@ -175,4 +182,45 @@ export async function videosDoProfessor(instrutorId: string): Promise<MapaVideos
     'carregar os vídeos dos exercícios',
   ) as VideoExercicio[];
   return Object.fromEntries(l.map((v) => [v.exercicio_id, v.url]));
+}
+
+/** Os recados do professor nos treinos do aluno (do mais novo para o mais antigo). */
+export async function meusComentarios(): Promise<Comentario[]> {
+  return checar(
+    await supabase().from('comentarios').select('*').order('criado_em', { ascending: false }),
+    'carregar os recados do professor',
+  ) as Comentario[];
+}
+
+export async function marcarComentarioLido(id: string): Promise<void> {
+  checar(
+    await supabase().rpc('marcar_comentario_lido', { p_comentario: id }),
+    'marcar o recado como lido',
+  );
+}
+
+/** Todos os dados do aluno que o app guarda, para ele baixar (LGPD). */
+export async function exportarMeusDados(alunoId: string): Promise<unknown> {
+  const buscar = async (tabela: string, coluna: string) =>
+    checar(await supabase().from(tabela).select('*').eq(coluna, alunoId), 'juntar os seus dados');
+  const tabelas: Record<string, unknown> = {};
+  // Do cadastro vai só o que é do aluno (não as anotações internas do professor).
+  tabelas.cadastro = checar(
+    await supabase()
+      .from('alunos')
+      .select('nome, nascimento, sexo, telefone, email, perfis, criado_em')
+      .eq('id', alunoId),
+    'juntar os seus dados',
+  );
+  for (const t of [
+    'consentimentos',
+    'anamneses',
+    'avaliacoes',
+    'fichas',
+    'registros',
+    'pagamentos',
+  ])
+    tabelas[t] = await buscar(t, 'aluno_id');
+  tabelas.comentarios = await meusComentarios();
+  return { app: 'Ápice', exportado_em: new Date().toISOString(), dados: tabelas };
 }

@@ -1,12 +1,22 @@
 # Estado do projeto Ápice
 
-_Atualizado em 06/12/2026: rodada 1 da Fase 2 (novo layout) concluída e publicada._
+_Atualizado em 11/12/2026: rodada 2 da Fase 2 (Evolução, Timer, anamnese ampliada e "Meus dados") concluída._
 
 ## Resumo
 
 A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18 de 18 etapas): o Ápice Instrutor faz tudo o que o app atual faz e ganhou convite do aluno, termo e anamnese pelo aluno, painel do dia, comentários, relatório mensal, perfil com logo e backup. Falta você testar no celular e fazer os itens de "Falta fazer (você)".
 
-## Fase 2: em andamento (rodada 1, novo layout: concluída)
+## Fase 2: rodada 2 (concluída, sem mudar o banco)
+
+- [x] **Evolução**: recados do professor com "Entendi" (o instrutor vê como lido; o rodapé mostra quantos há para ler), calendário do ciclo, treinos feitos com os detalhes e os comentários, e gráficos (cargas, km por semana, ritmo, esforço e peso). Lógica em `packages/core/src/evolucao.ts`.
+- [x] **Timer**: o circuito ou a corrida do dia já vem montado ("Abrir no timer" na tela do treino), descanso rápido e modo livre, com som, voz e vibração; no fim, "Marcar treino como feito". A conversão fica em `packages/core/src/treino-timer.ts`: ela lê os textos da corrida feitos pelo motor; se não entender alguma parte, o timer não aparece. O teste confere o tempo com o do motor nos planos de exemplo.
+- [x] **Sem internet**: o app do aluno abre com a cópia salva no celular (`apice-copia:` no localStorage, apagada ao sair).
+- [x] **Anamnese ampliada**: prazo do objetivo, dias preferidos, melhor horário e há quanto tempo corre. São informação para o instrutor; o motor não usa.
+- [x] **Meus dados (LGPD)**, no Perfil: baixar uma cópia e pedir a exclusão ao professor pelo WhatsApp (precisa do WhatsApp preenchido no Perfil do instrutor).
+
+**Falta na Fase 2:** link público de cadastro (muda o banco) e pagamento pelo Mercado Pago (precisa da conta do Lucas e do ok dele). Lembretes e Strava são da Fase 3.
+
+## Fase 2: rodada 1, novo layout (concluída)
 
 Plano aprovado em 06/12/2026: as decisões do Lucas estão no fim de `prompts/02-aluno.md`. Esta rodada tem 6 etapas (L1 a L6) e não muda o banco. Pagamento (Mercado Pago), link público, anamnese ampliada, timer, Evolução e lembretes ficam para as próximas rodadas.
 

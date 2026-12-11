@@ -22,12 +22,15 @@ export function GraficoLinha({
   pontos,
   unidade,
   direcao,
+  formatar,
 }: {
   titulo: string;
   pontos: Ponto[];
   unidade: string;
   /** 1 = subir é bom; -1 = descer é bom; 0 = neutro */
   direcao: number;
+  /** Como escrever o valor (ex.: ritmo em min:seg). */
+  formatar?: (v: number) => string;
 }) {
   const pts = pontos
     .filter((p): p is { x: string; y: number } => p.y != null && Number.isFinite(p.y))
@@ -48,7 +51,7 @@ export function GraficoLinha({
   const t1 = t(pts[pts.length - 1].x);
   const X = (x: string) => ML + (W - ML - MR) * (t1 === t0 ? 0.5 : (t(x) - t0) / (t1 - t0));
   const Y = (y: number) => MT + (H - MT - MB) * (1 - (y - lo) / (hi - lo));
-  const f = (v: number) => formatarNumero(Math.round(v * 10) / 10, v % 1 ? 1 : 0);
+  const f = formatar ?? ((v: number) => formatarNumero(Math.round(v * 10) / 10, v % 1 ? 1 : 0));
   const d = pts
     .map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`)
     .join(' ');
@@ -64,7 +67,7 @@ export function GraficoLinha({
         <b>{titulo}</b>
         <span className="ap-num" style={{ color: cor }}>
           {delta > 0 ? '+' : ''}
-          {f(delta)} {unidade}
+          {formatar && delta < 0 ? '−' + f(-delta) : f(delta)} {unidade}
         </span>
       </figcaption>
       <svg

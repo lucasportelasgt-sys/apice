@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@apice/core": "*",
+    "@apice/timer-core": "*",
     "@apice/motor": "*",
     "@apice/ui": "*",
     "react": "^19.3.1",

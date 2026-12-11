@@ -8,12 +8,12 @@ import {
   Mensagem,
   TreinoAluno,
 } from '@apice/ui';
-import { Estrutura } from './Estrutura';
+import { AvisoSemInternet, Estrutura } from './Estrutura';
 import { useDadosAluno } from './useDadosAluno';
 
 /** Início do aluno: avisos da anamnese e a tela de treino (semana, corrida, dados e ciclo). */
 export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
-  const { dados, erro } = useDadosAluno();
+  const { dados, erro, semInternet } = useDadosAluno();
   const ir = useNavigate();
   const anamnese = dados?.anamnese;
 
@@ -21,6 +21,7 @@ export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
     <Estrutura>
       {erro ? <Mensagem tipo="erro">{erro}</Mensagem> : null}
       {!erro && !dados ? <Carregando /> : null}
+      {semInternet ? <AvisoSemInternet /> : null}
       {boasVindas ? (
         <>
           <Mensagem tipo="sucesso">
@@ -53,6 +54,7 @@ export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
           dados={dados}
           hoje={hojeISO()}
           aoComecar={(data, tipo) => ir(`/treino/${data}/${tipo}`)}
+          aoTimer={(data) => ir(`/timer?dia=${data}`)}
         />
       ) : null}
     </Estrutura>

@@ -4,7 +4,7 @@
  * (método, estrutura, periodização, HIIT, etapa da diástase, ciclo): quem decide é o instrutor.
  */
 import { useCallback, useMemo, type ReactNode } from 'react';
-import { pressaoEmMmHg, type FormAnamnese } from '@apice/core';
+import { DIAS_CURTOS, pressaoEmMmHg, type FormAnamnese } from '@apice/core';
 import {
   DOR_REGIOES,
   calcIdade,
@@ -474,6 +474,11 @@ export function FormularioAnamnese({
           aberta
         >
           <CSelecao k="objetivo" rotulo="Objetivo principal" opcoes={Object.entries(OBJETIVOS)} />
+          <CTexto
+            k="prazo"
+            rotulo="Prazo do objetivo (opcional)"
+            dica="Ex.: corrida em 15/03, casamento em maio"
+          />
           <COpcoes
             k="modalidade"
             rotulo={instrutor ? 'O que periodizar' : 'O que você quer treinar'}
@@ -487,6 +492,23 @@ export function FormularioAnamnese({
                 ? 'A corrida segue as fases de Lydiard e os ritmos de Daniels (seção 5 da Base Científica).'
                 : undefined
             }
+          />
+          <p className="ap-rotulo">Dias em que pode treinar</p>
+          <div className="ap-grade">
+            {DIAS_CURTOS.map((d) => (
+              <CMarcarLista key={d} k="diasPreferidos" valor={d} rotulo={d} />
+            ))}
+          </div>
+          <CSelecao
+            k="horario"
+            rotulo="Melhor horário"
+            opcoes={[
+              ['', 'Tanto faz'],
+              ['manha', 'Manhã'],
+              ['almoco', 'Hora do almoço'],
+              ['tarde', 'Tarde'],
+              ['noite', 'Noite'],
+            ]}
           />
           <Mostrar se={musc}>
             <div className="ap-sub-bloco">
@@ -574,13 +596,28 @@ export function FormularioAnamnese({
                   ajuda="Em branco se ainda não corre"
                 />
               </div>
+              <CSelecao
+                k="tempoCorrida"
+                rotulo="Há quanto tempo corre"
+                opcoes={[
+                  ['', 'Não informado'],
+                  ['nunca', 'Ainda não corro'],
+                  ['menos6', 'Menos de 6 meses'],
+                  ['6a24', '6 meses a 2 anos'],
+                  ['mais24', 'Mais de 2 anos'],
+                ]}
+              />
               <div className="ap-grade">
                 <CSelecao k="provaDist" rotulo="Prova recente (para os ritmos)" opcoes={DIST_OPS} />
                 <CTexto
                   k="provaTempo"
                   rotulo="Tempo dessa prova"
                   dica="Ex.: 25:30 ou 1:52:00"
-                  ajuda="Sem prova? Use o teste de Cooper na parte 7"
+                  ajuda={
+                    instrutor
+                      ? 'Sem prova? Use o teste de Cooper na parte 7'
+                      : 'Nunca correu uma prova? Deixe em branco'
+                  }
                 />
               </div>
               <div className="ap-grade">

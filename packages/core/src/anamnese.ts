@@ -21,6 +21,12 @@ export type FormAnamnese = Anamnese & {
   estresse?: string;
   gosta?: string;
   evitar?: string;
+  /** Prova, evento ou prazo do objetivo (texto livre). */
+  prazo?: string;
+  /** Dias da semana em que a pessoa pode treinar: 'Seg', 'Ter'… */
+  diasPreferidos?: string[];
+  horario?: string;
+  tempoCorrida?: string;
 };
 
 /** Anamnese em branco, igual a `formVazio()` do app atual. */
