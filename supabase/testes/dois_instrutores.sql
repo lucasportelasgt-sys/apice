@@ -246,12 +246,12 @@ select pg_temp.okd('visitante sem login não tem permissão em nenhuma tabela do
      where n.nspname = 'public' and c.relkind = 'r'
        and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('anon', c.oid, 'insert')
          or has_table_privilege('anon', c.oid, 'update') or has_table_privilege('anon', c.oid, 'delete'))));
-select pg_temp.okd('funções do public: nenhuma liberada para visitante sem login',
+select pg_temp.okd('funções do public: só ver_link_publico é liberada para visitante sem login',
   not exists (
     select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
+     where n.nspname = 'public' and p.proname <> 'ver_link_publico' and has_function_privilege('anon', p.oid, 'execute')),
   (select string_agg(p.proname, ', ') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')));
+    where n.nspname = 'public' and p.proname <> 'ver_link_publico' and has_function_privilege('anon', p.oid, 'execute')));
 select pg_temp.okd('funções security definer têm search_path fixo',
   not exists (
     select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace

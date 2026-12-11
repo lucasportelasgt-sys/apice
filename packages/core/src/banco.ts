@@ -35,7 +35,7 @@ export interface Aluno {
   sexo: 'M' | 'F' | null;
   telefone: string | null;
   email: string | null;
-  status: 'ativo' | 'pausado' | 'inativo';
+  status: 'pendente' | 'ativo' | 'pausado' | 'inativo';
   perfis: string[];
   financeiro: Financeiro;
   extras: Record<string, unknown>;
@@ -51,6 +51,14 @@ export interface Convite {
   expira_em: string;
   usado_em: string | null;
   usado_por: string | null;
+}
+
+/** Link público de cadastro do instrutor (um por instrutor). */
+export interface LinkPublico {
+  instrutor_id: string;
+  codigo: string;
+  ativo: boolean;
+  criado_em: string;
 }
 
 export interface Termo {

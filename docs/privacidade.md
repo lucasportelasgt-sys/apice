@@ -6,7 +6,7 @@ O Ápice é um aplicativo que professores de musculação e corrida usam para mo
 
 ## Quem cuida dos dados
 
-- Cada professor (instrutor) é o responsável pelos dados dos alunos que ele convidou.
+- Cada professor (instrutor) é o responsável pelos dados dos alunos que ele convidou ou que se cadastraram pelo link dele.
 - Os dados ficam guardados no Supabase, um serviço de banco de dados na internet, em servidores no Brasil (São Paulo).
 - Um professor não vê os alunos de outro professor, e um aluno não vê os dados de outro aluno.
 

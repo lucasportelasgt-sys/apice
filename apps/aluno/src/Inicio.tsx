@@ -24,9 +24,7 @@ export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
       {semInternet ? <AvisoSemInternet /> : null}
       {boasVindas ? (
         <>
-          <Mensagem tipo="sucesso">
-            Convite aceito! A sua conta está ligada ao seu professor.
-          </Mensagem>
+          <Mensagem tipo="sucesso">Pronto! A sua conta está ligada ao seu professor.</Mensagem>
           {dados && anamnese?.status !== 'rascunho' ? (
             <>
               <EtapasCadastro atual={3} />

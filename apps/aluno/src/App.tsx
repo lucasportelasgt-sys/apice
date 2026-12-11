@@ -11,7 +11,8 @@ import {
   useSessao,
 } from '@apice/ui';
 import { AceitarConvite } from './AceitarConvite';
-import { conviteAtual, esquecerConvite, limparEndereco } from './convite';
+import { CadastroPeloLink } from './CadastroPeloLink';
+import { codigoDoLink, conviteAtual, esquecerConvite, limparEndereco } from './convite';
 import { Evolucao } from './Evolucao';
 import { Inicio } from './Inicio';
 import { Perfil } from './Perfil';
@@ -58,7 +59,10 @@ export function App() {
   if (!configurado) return <AvisoConfiguracao titulo={TITULO} />;
   if (carregando) return <Carregando />;
   if (!sessao) {
-    if (convite) return <TelaConvite titulo={TITULO} token={convite} />;
+    if (convite)
+      return (
+        <TelaConvite key={convite} titulo={TITULO} token={convite} aoDesistir={terminarConvite} />
+      );
     return <TelaLogin titulo={TITULO} subtitulo="Entre para ver o seu treino." />;
   }
   if (erro) {
@@ -68,6 +72,16 @@ export function App() {
       </Pagina>
     );
   }
+  const codigo = convite ? codigoDoLink(convite) : null;
+  if (perfil === null && codigo)
+    return (
+      <CadastroPeloLink
+        titulo={TITULO}
+        codigo={codigo}
+        aoAceitar={aceitou}
+        aoDesistir={terminarConvite}
+      />
+    );
   if (perfil === null && convite)
     return (
       <AceitarConvite
@@ -85,7 +99,7 @@ export function App() {
         <Mensagem>
           {perfil === 'instrutor'
             ? 'Esta é uma conta de instrutor. Use o app Ápice Instrutor.'
-            : 'Esta conta ainda não está ligada a um professor. Abra o link de convite que ele mandou para você.'}
+            : 'Esta conta ainda não está ligada a um professor. Abra o link que ele mandou para você.'}
         </Mensagem>
         {sessao.user.email ? (
           <p className="ap-pequeno ap-suave">

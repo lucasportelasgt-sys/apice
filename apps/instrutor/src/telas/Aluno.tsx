@@ -27,6 +27,7 @@ import { Graficos } from '../componentes/Graficos';
 import { Avatar } from '../componentes/Avatar';
 import { FormAluno } from '../componentes/FormAluno';
 import { PaginaDoAluno } from '../componentes/PaginaDoAluno';
+import { BotaoAceitar } from '../componentes/LinkPublico';
 import { ConviteDoAluno } from '../componentes/ConviteDoAluno';
 import { AnamneseDoAluno } from '../componentes/AnamneseDoAluno';
 import { RelatorioDoAluno } from '../componentes/RelatorioDoAluno';
@@ -133,6 +134,19 @@ export function Aluno() {
                   </span>
                 ))}
               </p>
+            ) : null}
+
+            {aluno.status === 'pendente' ? (
+              <Cartao titulo="Novo aluno pelo link">
+                <p className="ap-pequeno">
+                  {aluno.nome} se cadastrou pelo seu link. Se não for seu aluno, use "Excluir aluno"
+                  no fim da tela.
+                </p>
+                <BotaoAceitar
+                  aluno={aluno}
+                  aoMudar={(a) => carga.setDados((d) => (d ? { ...d, aluno: a } : d))}
+                />
+              </Cartao>
             ) : null}
 
             <div className="ap-linha-botoes">

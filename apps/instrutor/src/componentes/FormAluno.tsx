@@ -104,6 +104,9 @@ export function FormAluno({
             value={d.status}
             onChange={(e) => mudar('status', e.target.value)}
             opcoes={[
+              ...(aluno.status === 'pendente'
+                ? [{ valor: 'pendente', rotulo: 'Esperando você aceitar' }]
+                : []),
               { valor: 'ativo', rotulo: 'Ativo' },
               { valor: 'pausado', rotulo: 'Pausado' },
               { valor: 'inativo', rotulo: 'Inativo' },

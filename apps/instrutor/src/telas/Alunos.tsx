@@ -10,6 +10,7 @@ import { FormAluno } from '../componentes/FormAluno';
 import { idadeDe } from '../util';
 
 const NOME_STATUS: Record<Aluno['status'], string> = {
+  pendente: 'Esperando você aceitar',
   ativo: 'Ativo',
   pausado: 'Pausado',
   inativo: 'Inativo',

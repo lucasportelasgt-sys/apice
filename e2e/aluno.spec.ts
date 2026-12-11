@@ -89,7 +89,7 @@ test('Convite: cria a conta pelo link e a conta fica ligada ao aluno', async ({ 
   await form.getByRole('button', { name: 'Criar conta e aceitar' }).click();
 
   await expect(page.getByText('Olá, Carlos')).toBeVisible();
-  await expect(page.getByText('Convite aceito!')).toBeVisible();
+  await expect(page.getByText('Pronto! A sua conta está ligada')).toBeVisible();
   await expect(page.getByText('Coloque o Ápice na tela inicial')).toBeVisible();
   expect(banco.alunos.find((a) => a.id === ID_A2)?.user_id).toBe(NOVO.id);
   expect(banco.convites[0]).toMatchObject({ usado_por: NOVO.id });

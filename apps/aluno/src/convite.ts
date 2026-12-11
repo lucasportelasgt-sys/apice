@@ -5,11 +5,26 @@
  */
 const CHAVE = 'apice-convite';
 
-/** Código do convite no endereço: "#/convite/<código>" ou "?convite=<código>". */
+/**
+ * O link público do professor ("#/professor/<código>") usa o mesmo caminho do convite, guardado
+ * como "link:<código>".
+ */
+const PREFIXO_LINK = 'link:';
+const CODIGO_LINK = /^[a-z0-9-]{3,40}$/;
+
+/** O código do link público, ou null se for um convite individual. */
+export const codigoDoLink = (token: string): string | null =>
+  token.startsWith(PREFIXO_LINK) ? token.slice(PREFIXO_LINK.length) : null;
+
+/** Código do convite no endereço: "#/convite/<código>" ou "?convite=<código>" (ou o do link público). */
 export function conviteNoEndereco(hash: string, busca: string): string | null {
   const m = hash.match(/^#\/convite\/([A-Za-z0-9_-]{8,200})\/?$/);
   if (m) return m[1];
-  const q = new URLSearchParams(busca).get('convite');
+  const params = new URLSearchParams(busca);
+  const doHash = hash.match(/^#\/professor\/([^/?]+)\/?$/)?.[1];
+  const link = (doHash ?? params.get('professor') ?? '').toLowerCase();
+  if (CODIGO_LINK.test(link)) return PREFIXO_LINK + link;
+  const q = params.get('convite');
   return q && /^[A-Za-z0-9_-]{8,200}$/.test(q) ? q : null;
 }
 
@@ -45,8 +60,11 @@ export function conviteAtual(): string | null {
 }
 
 /** Endereço de volta do e-mail e do Google: a página do app com o código do convite. */
-export const enderecoDeVolta = (token: string) =>
-  window.location.origin + window.location.pathname + '?convite=' + encodeURIComponent(token);
+export function enderecoDeVolta(token: string): string {
+  const link = codigoDoLink(token);
+  const busca = link ? '?professor=' + link : '?convite=' + encodeURIComponent(token);
+  return window.location.origin + window.location.pathname + busca;
+}
 
 /** Tira o código do endereço (sem recarregar), para não reaparecer depois. */
 export function limparEndereco() {

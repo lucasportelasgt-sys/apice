@@ -29,6 +29,7 @@ import {
 import { Avatar } from '../componentes/Avatar';
 import { EtiquetaPagamento } from '../componentes/Financeiro';
 import { JanelaRegistro } from '../componentes/JanelaRegistro';
+import { NovosAlunos } from '../componentes/LinkPublico';
 import { JanelaResumo } from '../componentes/JanelaResumo';
 import { DIAS_DE_REGISTROS, PainelDoDia } from '../componentes/PainelDoDia';
 import { COR_TREINO_CORRIDA, textoSobre, totalTreino } from '../ficha/textos';
@@ -257,7 +258,7 @@ function TelaHoje({ d, aoMudar }: { d: Dados; aoMudar: (m: Partial<Dados>) => vo
   const pagDe = (id: string) => d.pagamentos.filter((p) => p.aluno_id === id);
   const regsDe = (f: Ficha) => d.registros.filter((r) => r.ficha_id === f.id);
   const com = ativos.filter((a) => fichaDe.has(a.id));
-  const sem = ativos.filter((a) => !fichaDe.has(a.id));
+  const sem = ativos.filter((a) => a.status !== 'pendente' && !fichaDe.has(a.id));
   const peso = (a: Aluno) => {
     const t = treinoDoDia(fichaDe.get(a.id)!.plano, data);
     return t && !t.descanso ? 0 : 1;
@@ -275,6 +276,10 @@ function TelaHoje({ d, aoMudar }: { d: Dados; aoMudar: (m: Partial<Dados>) => vo
   return (
     <>
       <h1 className="ap-titulo">Olá, {d.nome.split(' ')[0]}</h1>
+      <NovosAlunos
+        alunos={d.alunos}
+        aoMudar={(a) => aoMudar({ alunos: d.alunos.map((x) => (x.id === a.id ? a : x)) })}
+      />
       <PainelDoDia
         hoje={hoje}
         alunos={d.alunos}
