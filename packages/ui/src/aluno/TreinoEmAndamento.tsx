@@ -32,7 +32,7 @@ import {
 } from '@apice/core';
 import { DOR_REGIOES, type Plano, type TreinoDoDia } from '@apice/motor';
 import { Botao, Mensagem } from '../componentes';
-import { Janela } from '../janela';
+import { Janela, JanelaConfirmar } from '../janela';
 
 export interface TreinoParaSalvar {
   itens: ItemFeito[];
@@ -45,6 +45,8 @@ export interface TreinoParaSalvar {
 
 interface Progresso {
   inicio: number;
+  /** Hora em que o relógio foi pausado; vazio = andando. */
+  pausado?: number | null;
   ex: ExercicioAndamento[];
   avisos: AvisoAluno[];
   dor: Dor[];
@@ -59,15 +61,15 @@ function lerProgresso(chave: string): Progresso | null {
   }
 }
 
-/** Segundos desde `inicio`, atualizado a cada segundo. */
-function useSegundos(inicio: number | null) {
+/** Segundos desde `inicio` (parados em `pausado`), atualizados a cada segundo. */
+function useSegundos(inicio: number | null, pausado: number | null) {
   const [agora, setAgora] = useState(() => Date.now());
   useEffect(() => {
-    if (inicio == null) return;
+    if (inicio == null || pausado != null) return;
     const id = setInterval(() => setAgora(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [inicio]);
-  return inicio == null ? 0 : Math.max(0, Math.round((agora - inicio) / 1000));
+  }, [inicio, pausado]);
+  return inicio == null ? 0 : Math.max(0, Math.round(((pausado ?? agora) - inicio) / 1000));
 }
 
 export function TreinoEmAndamento({
@@ -106,7 +108,9 @@ export function TreinoEmAndamento({
   const [avisar, setAvisar] = useState(false);
   const [recado, setRecado] = useState<string | null>(null);
   const [estado, setEstado] = useState<EstadoSync | null>(null);
-  const segundos = useSegundos(etapa === 'treino' ? p.inicio : null);
+  const [zerar, setZerar] = useState(false);
+  const pausado = p.pausado ?? null;
+  const segundos = useSegundos(etapa === 'treino' ? p.inicio : null, pausado);
   const [tempoFinal, setTempoFinal] = useState(0);
 
   useEffect(() => {
@@ -117,6 +121,19 @@ export function TreinoEmAndamento({
       /* sem espaço: segue só na memória */
     }
   }, [chave, p, etapa]);
+
+  /** Ao continuar, o começo anda o tanto que ficou pausado. */
+  const alternarPausa = () =>
+    setP((v) =>
+      v.pausado == null
+        ? { ...v, pausado: Date.now() }
+        : { ...v, inicio: v.inicio + Date.now() - v.pausado, pausado: null },
+    );
+  function zerarTempo() {
+    const agora = Date.now();
+    setP((v) => ({ ...v, inicio: agora, pausado: v.pausado == null ? null : agora }));
+    setZerar(false);
+  }
 
   const mudarSerie = (i: number, j: number, campo: Partial<ExercicioAndamento['series'][0]>) =>
     setP((v) => ({
@@ -197,14 +214,28 @@ export function TreinoEmAndamento({
   return (
     <div className="ap-al-andamento">
       <div className="ap-al-andamento__topo">
-        <div>
-          <h1 className="ap-al-treino__titulo">{titulo}</h1>
-          <span className="ap-al-relogio" aria-label={`Tempo de treino ${relogio(segundos)}`}>
-            {relogio(segundos)}
-          </span>
-        </div>
+        <h1 className="ap-al-treino__titulo">{titulo}</h1>
         <Botao variante="secundario" onClick={() => setAvisar(true)}>
           Avisar o professor
+        </Botao>
+      </div>
+      <div className="ap-al-tempo">
+        <span
+          className={`ap-al-relogio${pausado != null ? ' ap-al-relogio--pausado' : ''}`}
+          aria-label={`Tempo de treino ${relogio(segundos)}${pausado != null ? ', pausado' : ''}`}
+        >
+          {relogio(segundos)}
+        </span>
+        <Botao variante="secundario" className="ap-botao--curto" onClick={alternarPausa}>
+          {pausado != null ? '▶ Continuar' : '⏸ Pausar'}
+        </Botao>
+        <Botao
+          variante="secundario"
+          className="ap-botao--curto"
+          aria-label="Zerar o tempo"
+          onClick={() => setZerar(true)}
+        >
+          ↺ Zerar
         </Botao>
       </div>
       {recado ? <Mensagem tipo="sucesso">{recado}</Mensagem> : null}
@@ -337,6 +368,15 @@ export function TreinoEmAndamento({
       <Janela aberta={!!video} titulo={video?.nome ?? 'Vídeo'} aoFechar={() => setVideo(null)}>
         {video ? <Video url={video.url} nome={video.nome} /> : null}
       </Janela>
+      <JanelaConfirmar
+        aberta={zerar}
+        titulo="Zerar o tempo?"
+        textoConfirmar="Zerar"
+        aoConfirmar={zerarTempo}
+        aoFechar={() => setZerar(false)}
+      >
+        <p>O relógio volta para 00:00. As séries que você marcou continuam.</p>
+      </JanelaConfirmar>
       <Janela aberta={avisar} titulo="Avisar o professor" aoFechar={() => setAvisar(false)}>
         {avisar ? <Avisar exercicios={p.ex.map((e) => e.nome)} aoEnviar={enviarAviso} /> : null}
       </Janela>

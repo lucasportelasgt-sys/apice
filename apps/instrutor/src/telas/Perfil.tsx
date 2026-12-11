@@ -21,6 +21,7 @@ import {
   salvarPerfil,
 } from '../dados';
 import { CartaoLinkPublico } from '../componentes/LinkPublico';
+import { CartaoAvisos } from '../componentes/Avisos';
 import { CartaoMercadoPago } from '../componentes/MercadoPago';
 import { baixarArquivo } from '../exportar/arquivo';
 import { identidadeDoPerfil, prepararLogo } from '../exportar/identidade';
@@ -36,6 +37,7 @@ export function Perfil() {
             <CartaoDados perfil={p} aoMudar={(n) => perfil.setDados(() => n)} />
             <CartaoLogo perfil={p} aoMudar={(n) => perfil.setDados(() => n)} />
             <CartaoLinkPublico perfil={p} />
+            <CartaoAvisos />
             <CartaoMercadoPago perfil={p} aoMudar={(n) => perfil.setDados(() => n)} />
           </>
         )}

@@ -64,7 +64,7 @@ test('Treino do aluno: só os dias com treino, abrindo no de hoje', async ({ pag
   await dias.getByRole('button', { name: 'Seg 30' }).click();
   await expect(page.getByRole('heading', { name: /^Treino A/ })).toBeVisible();
   const supino = page.locator('summary', { hasText: 'Supino reto com barra' });
-  await expect(supino).toContainText('3 × 6–8 · 2 min');
+  await expect(supino).toContainText('2 × 6–8 · 2 min');
   await supino.click();
   await expect(page.getByRole('link', { name: 'Ver o vídeo do professor' })).toHaveAttribute(
     'href',
@@ -229,6 +229,36 @@ test('Treino em andamento: séries, descanso, vídeo, aviso de dor e finalizar c
   await page.getByRole('button', { name: 'Voltar ao início' }).click();
   await expect(page.getByRole('heading', { name: /^Semana 1 de 8/ })).toBeVisible();
   expect(erros).toEqual([]);
+});
+
+test('Treino em andamento: pausar, continuar e zerar o tempo', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-03T10:00:00') });
+  await entrarComo(page, BRUNA);
+  await ligarSupabaseFalso(page, bancoDaBruna(), { meu_perfil: () => 'aluno' });
+  await page.goto('/aluno/#/');
+  await page.getByRole('button', { name: '▶ Começar treino' }).click();
+  const tempo = page.locator('.ap-al-relogio');
+  await expect(tempo).toBeVisible();
+  await page.clock.runFor(65_000);
+  await expect(tempo).toHaveText(/^0?1:0[4-8]$/);
+  await page.getByRole('button', { name: 'Pausar' }).click();
+  const parado = (await tempo.textContent())!;
+  await page.clock.runFor(120_000);
+  await expect(tempo).toHaveText(parado);
+  await conferirCelular(page);
+  await page.mouse.wheel(0, 400);
+  await page.clock.runFor(500);
+  await expect(page.getByRole('button', { name: 'Continuar' })).toBeInViewport();
+  // Pausado continua pausado mesmo fechando o app
+  await page.reload();
+  await page.clock.runFor(5_000);
+  await expect(tempo).toHaveText(parado);
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.clock.runFor(10_000);
+  await expect(tempo).toHaveText(/^0?1:[12]\d$/);
+  await page.getByRole('button', { name: 'Zerar o tempo' }).click();
+  await page.getByRole('button', { name: 'Zerar', exact: true }).click();
+  await expect(tempo).toHaveText(/^0?0:0[0-2]$/);
 });
 
 test('Treino em andamento: sem internet, fica salvo no celular e vai depois', async ({ page }) => {

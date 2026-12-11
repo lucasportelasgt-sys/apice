@@ -1,8 +1,8 @@
 # @apice/motor
 
-O motor de prescrição do app atual, **sem mudança na lógica**.
+O motor de prescrição do app atual, com **uma mudança**, pedida pelo Lucas em 11/12/2026: quando o tempo do aluno permite (em geral, a partir de 60 min), cada treino ganha 1 ou 2 exercícios. Ele tira séries antes de tirar exercícios e completa com o músculo menos treinado na semana, sem passar do tempo nem do volume máximo. Vale só para musculação tradicional de adultos sem condição especial (`podeMaisEx`). Com `semExerciciosExtras: true` na anamnese, o plano sai igual ao original, e os testes de igualdade usam isso.
 
-- `src/engine.js`: cópia de `referencia/motor/engine.js` com só duas coisas acrescentadas:
+- `src/engine.js`: cópia de `referencia/motor/engine.js` com a mudança acima e mais duas coisas acrescentadas:
   - no começo, `const module = undefined;`, para o Vitest seguir o mesmo caminho do navegador;
   - no fim, as linhas `export`, para usar como módulo ESM (`import { gerar } from '@apice/motor'`).
 - `src/engine.d.ts`: os tipos (Plano, Sessao, Bloco, Item, PlanoCorrida, TreinoDoDia…).

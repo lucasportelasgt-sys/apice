@@ -101,7 +101,7 @@ const casos: Record<string, Anamnese> = {
 describe('motor ESM = motor original', () => {
   for (const [nome, a] of Object.entries(casos)) {
     it(`gerar() igual: ${nome}`, () => {
-      const novo = Motor.gerar(structuredClone(a));
+      const novo = Motor.gerar({ ...structuredClone(a), semExerciciosExtras: true });
       const antigo = Original.gerar(structuredClone(a));
       expect(semHora(novo.plano)).toEqual(semHora(antigo.plano));
       // treino do dia em todas as datas do ciclo e uma antes/depois
@@ -120,6 +120,71 @@ describe('motor ESM = motor original', () => {
       Object.keys(Original).sort(),
     );
     expect(PTP.gerar).toBe(Motor.gerar);
+  });
+});
+
+describe('mais exercícios quando o tempo permite (Ápice)', () => {
+  const contar = (p: Plano) =>
+    p.sessoes.map((s) =>
+      s.blocos
+        .filter((b) => b.tipo === 'forca' || b.tipo === 'core')
+        .reduce((n, b) => n + b.itens.length, 0),
+    );
+  const soma = (l: number[]) => l.reduce((x, y) => x + y, 0);
+  const comum = { ...base, nascimento: '1992-01-01', local: 'academia' as const };
+
+  it('em 60 min ou mais entram exercícios; nunca estoura o tempo, repete ou usa exercício proibido', () => {
+    for (const objetivo of ['hipertrofia', 'emagrecimento', 'forca', 'saude'] as const)
+      for (const experiencia of ['nunca', '6a24', 'mais24'] as const)
+        for (const dias of [2, 3, 4, 5, 6])
+          for (const estrutura of ['auto', 'repetir'] as const)
+            for (const duracao of [30, 45, 60, 75, 90]) {
+              const a = { ...comum, objetivo, experiencia, dias, estrutura, duracao };
+              const antes = Motor.gerar({ ...a, semExerciciosExtras: true }).plano;
+              const { plano, ctx } = Motor.gerar(a) as { plano: Plano; ctx: never };
+              const caso = JSON.stringify({ objetivo, experiencia, dias, estrutura, duracao });
+              expect(soma(contar(plano)), caso).toBeGreaterThanOrEqual(soma(contar(antes)));
+              plano.sessoes.forEach((s, i) => {
+                const tetoAntes = antes.sessoes[i].minutos ?? 0;
+                expect(s.minutos, caso).toBeLessThanOrEqual(Math.max(duracao + 2, tetoAntes));
+                const ids = s.blocos.flatMap((b) => b.itens.map((it) => it.id));
+                expect(new Set(ids).size, caso).toBe(ids.length);
+                for (const id of ids) expect(Motor.permitido(Motor.EXI[id], ctx, true)).toBe(true);
+              });
+            }
+    const de = (d: number) =>
+      soma(
+        contar(
+          Motor.gerar({ ...comum, objetivo: 'hipertrofia', dias: 4, duracao: d }).plano,
+        ),
+      );
+    const original = soma(
+      contar(
+        Motor.gerar({
+          ...comum,
+          objetivo: 'hipertrofia',
+          dias: 4,
+          duracao: 60,
+          semExerciciosExtras: true,
+        }).plano,
+      ),
+    );
+    expect(de(60)).toBeGreaterThanOrEqual(original + 4); // pelo menos 1 a mais por sessão, em média
+    expect(de(90)).toBeGreaterThan(de(60));
+  });
+
+  it('não muda nada para gestante, pós-parto, idoso, adolescente ou liberação médica pendente', () => {
+    const especiais: Anamnese[] = [
+      casos.gestante,
+      { ...comum, sexo: 'F', estado: 'posparto', ppSemanas: 10, dias: 3, duracao: 60 } as Anamnese,
+      { ...comum, nascimento: '1950-01-01', dias: 3, duracao: 60 },
+      { ...comum, nascimento: '2011-01-01', dias: 3, duracao: 60 },
+      { ...comum, parq: [true, false, false, false, false, false, false], dias: 3, duracao: 75 },
+    ];
+    for (const a of especiais)
+      expect(semHora(Motor.gerar(structuredClone(a)).plano)).toEqual(
+        semHora(Motor.gerar({ ...structuredClone(a), semExerciciosExtras: true }).plano),
+      );
   });
 });
 

@@ -23,7 +23,13 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
   - Uma conta do Mercado Pago só, por enquanto: com mais de um instrutor, a função exige `MP_INSTRUTOR_ID`. Cada um ligar a própria conta (OAuth) fica para quando houver outro instrutor.
   - **Ainda não testado com o Mercado Pago de verdade.**
 
-**Fase 2:** só falta ativar e testar o pagamento. Lembretes e Strava são da Fase 3.
+- [x] **Ajustes pedidos em 11/12/2026**:
+  - anamnese: os botões do fim não flutuam mais sobre as perguntas;
+  - treino em andamento: botões Pausar/Continuar e Zerar no relógio (a pausa vale mesmo fechando o app);
+  - motor: quando o tempo permite, 1 ou 2 exercícios a mais por treino (`packages/motor/LEIA-ME.md`); só vale para fichas novas;
+  - avisos no celular do instrutor quando o aluno envia a anamnese (`docs/avisos.md`; **falta o Lucas ativar**): função `avisos`, migração `20261211000300_avisos.sql` e `apps/instrutor/public/aviso-sw.js`. Na aba Hoje, quem já enviou aparece primeiro, com "só falta aceitar".
+
+**Fase 2:** só falta ativar e testar o pagamento e os avisos. Lembretes e Strava são da Fase 3.
 
 ## Fase 2: rodada 1, novo layout (concluída)
 
@@ -129,6 +135,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] termo `docs/termo-v0.1.md` lido e publicado com `supabase/termos/publicar-termo-v0.1.sql` em 06/12/2026 (etapa 1.15): o aluno já pode aceitar o termo e mandar a anamnese;
    - [x] migração `20261211000100_link_publico.sql` (link público de cadastro) aplicada em 11/12/2026;
    - [ ] pagamento pelo Mercado Pago: `docs/mercado-pago.md` (migração, função e chave);
+   - [ ] avisos no celular: `docs/avisos.md` (migração e função);
    - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos.
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.

@@ -1215,6 +1215,14 @@ const module = undefined;
         if (circ.itens.length > 5) { circ.itens.pop(); continue; }
       }
       const pGrande = fb && fb.itens.filter((x) => x.series > 2).sort((x, y) => y.series - x.series)[0];
+      // Ápice: enquanto couber no alvo, tira séries (acessórios até 2, principais até 3) antes de tirar exercícios
+      if (ctx.maisEx && contarEx(s) <= alvoEx(ctx)) {
+        const ac = fb && fb.itens.filter((x) => x.papel === 'A' && x.series > 2).sort((x, y) => y.series - x.series)[0];
+        if (ac) { ac.series--; continue; }
+        if (pGrande && pGrande.series > 3) { pGrande.series--; continue; }
+        // Força e hipertrofia com pouco tempo: o aeróbio vai para os dias sem treino (complementoTxt) em vez de sair exercício
+        if (['hipertrofia', 'forca'].includes(ctx.objetivo) && ctx.duracao >= 40 && s.cardio && s.cardio.tipo === 'mod' && contarEx(s) <= 5) { s.cardio = null; continue; }
+      }
       // AB repetido: cada treino precisa cobrir todos os músculos da região, então corta séries antes de cortar exercícios
       if (ctx.repetir && pGrande && pGrande.series > 3) { pGrande.series--; continue; }
       if (fb && idxA.length > 1) { fb.itens.splice(idxA[idxA.length - 1], 1); continue; }
@@ -1232,6 +1240,64 @@ const module = undefined;
     }
     const circ = s.blocos.find((b) => b.tipo === 'circuito');
     if (circ) circ.titulo = tituloCircuito(circ);
+    s.minutos = minutosSessao(s, ctx);
+  }
+
+  // ---------------- Ápice: mais exercícios quando o tempo permite (pedido do Lucas, 11/12/2026) ----------------
+  // Só na musculação tradicional de adultos sem condição especial; quem tem liberação pendente fica de fora.
+  function podeMaisEx(a, ctx) {
+    return !a.semExerciciosExtras && ctx.metodoFinal === 'tradicional' && ctx.estado === 'nenhum' && !ctx.pos && !ctx.dra &&
+      !ctx.idoso && !ctx.adolescente && !ctx.riscoQueda && !ctx.pendente && !ctx.paNaoControlada;
+  }
+  function alvoEx(ctx) {
+    const d = ctx.duracao;
+    const n = d <= 35 ? 4 : d <= 50 ? 5 : d <= 65 ? 7 : d <= 80 ? 8 : 9;
+    return d > 35 && d <= 80 && ctx.objetivo === 'forca' ? n - 1 : n; // força: descansos longos, menos exercícios
+  }
+  function contarEx(s) { return (s.blocos || []).filter((b) => b.tipo === 'forca' || b.tipo === 'core').reduce((t, b) => t + b.itens.length, 0); }
+  const EXTRAS_SESSAO = {
+    FB: ['quad_iso', 'post_iso', 'gluteo', 'panturrilha', 'peito_iso', 'pux_h', 'ombro_iso', 'ombro_post', 'biceps', 'triceps'],
+    SU: ['peito_iso', 'pux_h', 'pux_v', 'ombro_post', 'ombro_iso', 'biceps', 'triceps', 'core_ar'],
+    IN: ['post_iso', 'quad_iso', 'gluteo', 'panturrilha', 'unilateral', 'core_ar'],
+    EM: ['peito_iso', 'ombro_iso', 'emp_v', 'triceps', 'core_ae'],
+    PU: ['pux_h', 'pux_v', 'ombro_post', 'biceps', 'core_ar'],
+    PE: ['post_iso', 'quad_iso', 'gluteo', 'panturrilha', 'unilateral']
+  };
+  // Até 2 exercícios a mais por sessão: músculo com menos séries na semana, sem passar do volume nem do tempo
+  function completarSessao(s, ctx, sessoes, pesos) {
+    const padroes = EXTRAS_SESSAO[String(s.tipo).slice(0, 2)];
+    const fb = s.blocos && s.blocos.find((b) => b.tipo === 'forca');
+    if (!padroes || !fb) return;
+    const w = pesos ? pesos[sessoes.indexOf(s)] : 1;
+    const vMax = PRESC[ctx.objetivo].vol[ctx.nv][1];
+    for (let k = 0; k < 2 && contarEx(s) < alvoEx(ctx); k++) {
+      const vol = volumeSemanal(sessoes, pesos);
+      const usados = {};
+      sessoes.forEach((x) => (x.blocos || []).forEach((b) => b.itens.forEach((it) => { usados[it.id] = (usados[it.id] || 0) + 1; })));
+      const itensSessao = s.blocos.flatMap((b) => b.itens);
+      const naSessao = new Set(itensSessao.map((it) => it.id));
+      const opcoes = padroes.map((p) => {
+        const e = escolher(p, ctx, 'A', usados, naSessao);
+        if (!e || !permitido(e, ctx, false) || e.m.some((m) => vol[m] + 2 * w > vMax)) return null;
+        const repetido = itensSessao.filter((it) => it.p === p).length;
+        return { e, nota: Math.max(...e.m.map((m) => vol[m])) + repetido * 8 };
+      }).filter(Boolean).sort((x, y) => x.nota - y.nota);
+      let entrou = false;
+      for (const { e } of opcoes) {
+        const ehCore = e.p.startsWith('core');
+        const it = montarItem(e, ehCore ? 'C' : 'A', ctx, 2, s.zona);
+        it.series = e.m.every((m) => vol[m] + 3 * w <= vMax) ? clamp(it.series, 2, 3) : 2;
+        let bloco = ehCore ? s.blocos.find((b) => b.tipo === 'core') : fb;
+        const novoBloco = !bloco;
+        if (novoBloco) { bloco = { tipo: 'core', titulo: 'Core', itens: [] }; s.blocos.splice(s.blocos.indexOf(fb) + 1, 0, bloco); }
+        bloco.itens.push(it);
+        if (minutosSessao(s, ctx) > ctx.duracao + 2) it.series = 2;
+        if (minutosSessao(s, ctx) <= ctx.duracao + 2) { entrou = true; break; }
+        bloco.itens.pop();
+        if (novoBloco) s.blocos.splice(s.blocos.indexOf(bloco), 1);
+      }
+      if (!entrou) break;
+    }
     s.minutos = minutosSessao(s, ctx);
   }
 
@@ -2012,7 +2078,12 @@ const module = undefined;
     const seq = repet ? repet.base : seqDiv;
     const sessoes = gerarSessoes(ctx, seq, repet ? repet.seqFreq : null);
     const aer = planoAerobio(ctx, sessoes, nCond);
+    ctx.maisEx = podeMaisEx(a, ctx);
     sessoes.forEach((s) => ajustarTempo(s, ctx));
+    if (ctx.maisEx) {
+      const vezes = repet ? sessoes.map((_, i) => repet.seqFreq.filter((t) => t === repet.base[i]).length) : null;
+      sessoes.forEach((s) => completarSessao(s, ctx, sessoes, vezes));
+    }
     const P = PRESC[ctx.objetivo];
     plano.metodo = ctx.metodoFinal;
     plano.sessoes = sessoes;

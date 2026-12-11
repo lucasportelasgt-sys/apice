@@ -98,12 +98,16 @@ test('Instrutor: cria o link, desliga e aceita quem se cadastrou', async ({ page
   const b = banco();
   b.links_publicos = [];
   b.alunos[1].status = 'pendente';
+  b.anamneses = [
+    { id: 'n1', aluno_id: b.alunos[1].id, preenchida_por: 'aluno', status: 'pendente', dados: {} },
+  ];
   await entrarComo(page, INSTRUTOR);
   await ligarSupabaseFalso(page, b, { meu_perfil: () => 'instrutor' });
   await page.goto('/instrutor/#/');
 
   const novos = page.getByRole('list', { name: 'Novos alunos pelo link' });
   await expect(novos).toContainText('Carlos Fictício');
+  await expect(novos).toContainText('só falta aceitar');
   await conferirCelular(page);
   await novos.getByRole('button', { name: 'Aceitar Carlos Fictício' }).click();
   await expect(novos).toHaveCount(0);

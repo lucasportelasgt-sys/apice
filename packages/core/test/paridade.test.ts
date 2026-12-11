@@ -51,7 +51,8 @@ function paraNumeros(o: unknown): unknown {
 const semHora = (p: Plano) => JSON.parse(JSON.stringify({ ...p, geradoEm: '' }));
 
 function conferir(a: FormAnamnese) {
-  const novo = Motor.gerar(structuredClone(a)).plano;
+  // Sem os exercícios a mais do Ápice, que o app atual não tem.
+  const novo = Motor.gerar({ ...structuredClone(a), semExerciciosExtras: true }).plano;
   const atual = AppAtual.gerar(structuredClone(a)).plano;
   expect(semHora(novo)).toEqual(semHora(atual));
   // O treino do dia também, em cada dia do ciclo.

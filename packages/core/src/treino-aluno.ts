@@ -65,7 +65,8 @@ export function seriesDaSemana(it: Item, t: TreinoDoDia | null, circuito = false
   const base = Number(it.series) || 1;
   if (t?.faseForca?.nome === 'Deload') return Math.max(1, Math.ceil(base / 2));
   const s = t?.prog?.series ?? '';
-  if (/[−-]1/.test(s)) return Math.max(1, base - 1);
+  // Semana com uma série a menos: quem já tem só 2 continua com 2.
+  if (/[−-]1/.test(s)) return Math.max(Math.min(base, 2), base - 1);
   if (/\+1/.test(s)) return circuito || it.papel === 'P' ? base + 1 : base;
   if (/metade/i.test(s)) return Math.max(1, Math.ceil(base / 2));
   return base;

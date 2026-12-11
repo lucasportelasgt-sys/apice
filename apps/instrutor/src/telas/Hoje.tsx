@@ -18,6 +18,7 @@ import {
 import { feriados, treinoDoDia, type Plano, type TreinoDoDia } from '@apice/motor';
 import { Botao, Conteudo, useCarregar } from '@apice/ui';
 import {
+  alunosComAnamneseEnviada,
   conferirPagamentos,
   listarAlertasAbertos,
   listarAlunos,
@@ -38,6 +39,8 @@ import { COR_TREINO_CORRIDA, textoSobre, totalTreino } from '../ficha/textos';
 interface Dados {
   nome: string;
   recebePeloApp: boolean;
+  /** Alunos que já enviaram a anamnese. */
+  enviaram: string[];
   alunos: Aluno[];
   fichas: Ficha[];
   pagamentos: Pagamento[];
@@ -49,12 +52,13 @@ interface Dados {
 /** Treino do dia de cada aluno, como a aba Hoje do app atual. */
 export function Hoje() {
   const carga = useCarregar(async (): Promise<Dados> => {
-    const [perfil, alunos, fichas, pagamentos, alertas] = await Promise.all([
+    const [perfil, alunos, fichas, pagamentos, alertas, enviaram] = await Promise.all([
       meuPerfilInstrutor(),
       listarAlunos(),
       listarFichasAtivas(),
       listarPagamentos(),
       listarAlertasAbertos(),
+      alunosComAnamneseEnviada(),
     ]);
     const registros = await listarRegistrosDasFichas(fichas.map((f) => f.id));
     const desde = somarDias(hojeISO(), -(DIAS_DE_REGISTROS - 1));
@@ -64,6 +68,7 @@ export function Hoje() {
     return {
       nome: perfil.nome,
       recebePeloApp: !!perfil.mp_ativo,
+      enviaram,
       alunos,
       fichas,
       pagamentos,
@@ -306,6 +311,7 @@ function TelaHoje({ d, aoMudar }: { d: Dados; aoMudar: (m: Partial<Dados>) => vo
     <>
       <h1 className="ap-titulo">Olá, {d.nome.split(' ')[0]}</h1>
       <NovosAlunos
+        enviaram={d.enviaram}
         alunos={d.alunos}
         aoMudar={(a) => aoMudar({ alunos: d.alunos.map((x) => (x.id === a.id ? a : x)) })}
       />

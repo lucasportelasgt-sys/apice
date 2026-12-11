@@ -141,6 +141,10 @@ export async function enviarAnamnese(id: string, form: FormAnamnese): Promise<st
       .eq('id', id),
     'enviar a anamnese',
   );
+  // Avisa o celular do professor. Se falhar, a anamnese já está enviada.
+  supabase()
+    .functions.invoke('avisos', { body: { acao: 'anamnese' } })
+    .catch(() => {});
   return aviso ?? null;
 }
 

@@ -51,6 +51,9 @@ export default defineConfig({
       workbox: {
         cacheId: 'apice-instrutor',
         cleanupOutdatedCaches: true,
+        // Avisos no celular (public/aviso-sw.js).
+        importScripts: ['aviso-sw.js'],
+        globIgnores: ['aviso-sw.js'],
         globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
       },
     }),

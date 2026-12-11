@@ -137,6 +137,19 @@ export function separarAnamneses(lista: AnamneseRegistro[]): {
  * Pede ao aluno que preencha a anamnese no app dele. Vai preenchida com a última anamnese
  * (ou com o cadastro), para o aluno só conferir e atualizar.
  */
+/** Quem já enviou a anamnese e espera a revisão (ids dos alunos). */
+export async function alunosComAnamneseEnviada(): Promise<string[]> {
+  const r = checar(
+    await supabase()
+      .from('anamneses')
+      .select('aluno_id')
+      .eq('preenchida_por', 'aluno')
+      .eq('status', 'pendente'),
+    'ver as anamneses enviadas',
+  ) as { aluno_id: string }[];
+  return r.map((a) => a.aluno_id);
+}
+
 export async function pedirAnamnese(
   aluno: Aluno,
   base: AnamneseRegistro | null,

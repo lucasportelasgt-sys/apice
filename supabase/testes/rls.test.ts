@@ -25,6 +25,7 @@ const ARQUIVOS = {
   'termo.sql': { nome: 'termo e anamnese pelo aluno', minimo: 16 },
   'link.sql': { nome: 'link público de cadastro', minimo: 23 },
   'pagamento.sql': { nome: 'pagamentos pelo Mercado Pago', minimo: 16 },
+  'avisos.sql': { nome: 'avisos no celular', minimo: 7 },
   'painel.sql': { nome: 'painel do dia e comentários', minimo: 14 },
   'dois_instrutores.sql': {
     nome: 'varredura com dois instrutores (todas as tabelas e Storage)',
@@ -46,6 +47,7 @@ beforeAll(async () => {
   // O Lucas aplica à mão: rodar estas duas vezes não pode dar erro.
   await db.exec(ler('migrations/20261211000100_link_publico.sql'));
   await db.exec(ler('migrations/20261211000200_mercado_pago.sql'));
+  await db.exec(ler('migrations/20261211000300_avisos.sql'));
   await db.exec(ler('termos/publicar-termo-v0.1.sql'));
   await db.exec(ler('termos/publicar-termo-v0.1.sql'));
   const t = await db.query<{ texto: string }>(

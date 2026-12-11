@@ -13,7 +13,7 @@ import {
   videoParaEmbutir,
 } from '../src/treino-sessao';
 
-const plano = gerar(formDeExemplo('ex1', '2027-01-04')).plano;
+const plano = gerar({ ...formDeExemplo('ex1', '2027-01-04'), semExerciciosExtras: true }).plano;
 const seg1 = treinoDoDia(plano, '2027-01-04'); // treino A, semana 1
 const seg2 = treinoDoDia(plano, '2027-01-11'); // treino A, semana 2
 

@@ -162,8 +162,20 @@ export function BotaoAceitar({ aluno, aoMudar }: { aluno: Aluno; aoMudar: (a: Al
 }
 
 /** Hoje: quem se cadastrou pelo link e espera o aceite. */
-export function NovosAlunos({ alunos, aoMudar }: { alunos: Aluno[]; aoMudar: (a: Aluno) => void }) {
-  const novos = alunos.filter((a) => a.status === 'pendente');
+export function NovosAlunos({
+  alunos,
+  enviaram,
+  aoMudar,
+}: {
+  alunos: Aluno[];
+  /** Quem já enviou a anamnese (vem primeiro: só falta aceitar). */
+  enviaram: string[];
+  aoMudar: (a: Aluno) => void;
+}) {
+  const pronto = (a: Aluno) => enviaram.includes(a.id);
+  const novos = alunos
+    .filter((a) => a.status === 'pendente')
+    .sort((a, b) => Number(pronto(b)) - Number(pronto(a)));
   if (!novos.length) return null;
   return (
     <Cartao titulo={`Novos alunos pelo link (${novos.length})`}>
@@ -174,6 +186,9 @@ export function NovosAlunos({ alunos, aoMudar }: { alunos: Aluno[]; aoMudar: (a:
               <b>{a.nome}</b>
               <span className="ap-bloco ap-pequeno ap-suave">
                 {[a.telefone, `desde ${formatarData(a.criado_em)}`].filter(Boolean).join(' · ')}
+              </span>
+              <span className={`ap-chip ${pronto(a) ? 'ap-chip--sucesso' : ''}`}>
+                {pronto(a) ? 'Anamnese enviada: só falta aceitar' : 'Ainda preenchendo a anamnese'}
               </span>
             </span>
             <span className="ap-linha-botoes">

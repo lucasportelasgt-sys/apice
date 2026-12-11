@@ -12,7 +12,7 @@ import {
   textoPausa,
 } from '../src/treino-aluno';
 
-const plano = gerar(formDeExemplo('ex1', '2027-01-04')).plano; // começa numa segunda
+const plano = gerar({ ...formDeExemplo('ex1', '2027-01-04'), semExerciciosExtras: true }).plano; // começa numa segunda
 
 const item = (series: number, papel = 'A') => ({ series, papel, reps: '10–12' }) as unknown as Item;
 const dia = (extra: Partial<TreinoDoDia>) => extra as TreinoDoDia;

@@ -44,6 +44,8 @@ export interface Anamnese {
   objetivo?: Objetivo;
   dias?: number | string;
   duracao?: number | string;
+  /** true = igual ao motor original, sem os exercícios a mais quando sobra tempo (usado nos testes). */
+  semExerciciosExtras?: boolean;
   local?: 'academia' | 'casa' | 'peso_corporal' | 'ar_livre';
   equip?: string[];
   metodo?: string;
