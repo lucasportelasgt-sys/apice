@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { hojeISO, sair } from '@apice/core';
 import {
   Botao,
@@ -55,6 +56,14 @@ export function Perfil() {
           {prof.cref ? <p className="ap-pequeno ap-suave">CREF {prof.cref}</p> : null}
         </Cartao>
       ) : null}
+      <Cartao titulo="Pagamento">
+        <p className="ap-pequeno ap-suave">
+          Pix, assinatura no cartão, cancelamento e pagamentos feitos.
+        </p>
+        <Link className="ap-botao ap-botao--secundario" to="/pagamento">
+          Abrir pagamento
+        </Link>
+      </Cartao>
       <Cartao titulo="Aparência">
         <SeletorTema />
       </Cartao>

@@ -134,7 +134,7 @@ function preencher(tabela: string, l: Linha): Linha {
   if (tabela === 'convites') n.expira_em ??= new Date(Date.now() + 7 * 86400000).toISOString();
   if (
     !('id' in n) &&
-    !['convites', 'termos', 'consentimentos', 'videos_exercicios'].includes(tabela)
+    !['convites', 'planos', 'termos', 'consentimentos', 'videos_exercicios'].includes(tabela)
   )
     n.id = randomUUID();
   if (tabela === 'convites' && !n.token) n.token = randomUUID().replace(/-/g, '');
@@ -237,6 +237,17 @@ export function criarResponder(
         return json(f(req.postDataJSON() ?? {}, banco) ?? null);
       } catch (e) {
         return json({ message: (e as Error).message, code: 'P0001' }, 400);
+      }
+    }
+
+    // Edge Functions: passadas junto das rpcs, com o nome 'funcao:<nome>'.
+    if (caminho.startsWith('/functions/v1/')) {
+      const f = rpcs['funcao:' + caminho.slice('/functions/v1/'.length)];
+      if (!f) return json({}, 404);
+      try {
+        return json(f(req.postDataJSON() ?? {}, banco));
+      } catch (e) {
+        return json({ erro: (e as Error).message }, 400);
       }
     }
 

@@ -1,6 +1,6 @@
 ## Política de privacidade do Ápice
 
-Versão de 07/12/2026
+Versão de 11/12/2026
 
 O Ápice é um aplicativo que professores de musculação e corrida usam para montar e acompanhar o treino dos seus alunos. Esta página explica, de forma simples, quais dados o Ápice guarda, para quê e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
 
@@ -15,6 +15,7 @@ O Ápice é um aplicativo que professores de musculação e corrida usam para mo
 - Cadastro: nome, data de nascimento, sexo, telefone e e-mail.
 - Saúde (dado sensível), só depois que o aluno aceita o termo de consentimento: respostas do questionário de prontidão para atividade física (PAR-Q+), doenças, remédios, dores, lesões, gestação e pós-parto, pressão arterial, frequência cardíaca, peso, altura e medidas.
 - Treino: fichas, cargas, repetições, esforço percebido, dores relatadas, corridas e comentários do professor.
+- Pagamento, se o professor recebe pelo app: plano, valor, datas e se foi pago. O número do cartão **não** passa pelo Ápice nem fica guardado nele.
 
 ## Entrar com Google
 
@@ -22,13 +23,17 @@ Quem escolhe "Entrar com Google" autoriza o Ápice a receber da conta Google ape
 
 O uso de informações recebidas das APIs do Google segue a [Política de dados de usuários dos serviços de API do Google](https://developers.google.com/terms/api-services-user-data-policy), incluindo os requisitos de uso limitado.
 
+## Pagamento pelo Mercado Pago
+
+Quando o aluno paga pelo app, o Ápice envia ao **Mercado Pago**, que processa o pagamento, o primeiro nome, o e-mail, o valor e o plano (musculação, corrida ou os dois). Os dados do cartão são digitados direto no site do Mercado Pago, que segue a [própria política de privacidade](https://www.mercadopago.com.br/privacidade). Nenhum dado de saúde é enviado.
+
 ## Para que usamos
 
 - Montar um treino seguro e adequado a cada aluno.
 - Saber quando é preciso liberação médica antes de treinar.
 - Acompanhar a evolução e ajustar o treino.
 
-Os dados não são vendidos, não são usados para propaganda e não são passados a outras pessoas, a não ser quando a lei obrigar.
+Os dados não são vendidos, não são usados para propaganda e não são passados a outras pessoas, a não ser o necessário para o pagamento (acima) ou quando a lei obrigar.
 
 ## Por quanto tempo
 

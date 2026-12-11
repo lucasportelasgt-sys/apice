@@ -22,6 +22,9 @@ export const TABELAS_BACKUP = [
   'pagamentos',
   'modelos',
   'videos_exercicios',
+  'planos',
+  'assinaturas',
+  'cobrancas_pix',
 ] as const;
 export type TabelaBackup = (typeof TABELAS_BACKUP)[number];
 
@@ -37,13 +40,13 @@ const PARTE = 1000;
 async function lerTudo(tabela: TabelaBackup): Promise<Record<string, unknown>[]> {
   const linhas: Record<string, unknown>[] = [];
   for (let de = 0; ; de += PARTE) {
-    const parte = checar(
-      await supabase()
-        .from(tabela)
-        .select('*')
-        .range(de, de + PARTE - 1),
-      'montar o backup',
-    ) as Record<string, unknown>[];
+    const r = await supabase()
+      .from(tabela)
+      .select('*')
+      .range(de, de + PARTE - 1);
+    // Tabela de uma migração que ainda não foi aplicada: não há o que copiar.
+    if (r.error && ['42P01', 'PGRST205'].includes(r.error.code)) return linhas;
+    const parte = checar(r, 'montar o backup') as Record<string, unknown>[];
     linhas.push(...parte);
     if (parte.length < PARTE) return linhas;
   }

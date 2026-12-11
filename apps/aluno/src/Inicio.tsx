@@ -9,6 +9,7 @@ import {
   TreinoAluno,
 } from '@apice/ui';
 import { AvisoSemInternet, Estrutura } from './Estrutura';
+import { AvisoPagamento } from './TelaPagamento';
 import { useDadosAluno } from './useDadosAluno';
 
 /** Início do aluno: avisos da anamnese e a tela de treino (semana, corrida, dados e ciclo). */
@@ -47,6 +48,7 @@ export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
       {anamnese?.status === 'pendente' ? (
         <Mensagem>Anamnese enviada. O seu professor vai revisar e montar o seu treino.</Mensagem>
       ) : null}
+      <AvisoPagamento />
       {dados ? (
         <TreinoAluno
           dados={dados}

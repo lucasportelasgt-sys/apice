@@ -16,7 +16,14 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
 
 - [x] **Link público de cadastro**: no Perfil do instrutor, "Link para novos alunos" cria, copia, muda e desliga o link (`aluno/#/professor/<código>`). Quem se cadastra vira aluno "pendente", já com a anamnese pedida; na aba Hoje, "Novos alunos pelo link" tem Aceitar e Ver. Limite de 50 pendentes, contra cadastros falsos. Migração `20261211000100_link_publico.sql`, testada em `supabase/testes/link.sql`. Migração aplicada em 11/12/2026. O e-mail grátis do Supabase não serve para desconhecidos (poucos por hora e só para a equipe do projeto): por isso o Google aparece primeiro; para o cadastro por e-mail, é preciso um SMTP próprio.
 
-**Falta na Fase 2:** pagamento pelo Mercado Pago (precisa da conta do Lucas e do ok dele). Lembretes e Strava são da Fase 3.
+- [x] **Pagamento pelo Mercado Pago (código pronto em 11/12/2026; falta o Lucas ativar, `docs/mercado-pago.md`)**: Pix do mês ou assinatura no cartão, com cancelamento pelo aluno e pelo instrutor. Decisões: o aluno novo paga só depois do aceite; atraso só avisa.
+  - Edge Function `supabase/functions/mercado-pago` (um arquivo, sem dependências, para colar no painel): ações `pix`, `assinar`, `cancelar` e `conferir`. O preço vem sempre do banco e "pago" só vale quando o Mercado Pago confirma.
+  - Sem webhook: a tela Hoje e a tela de pagamento perguntam ao Mercado Pago (`conferir`). A documentação deles diz que as assinaturas não usam o webhook do painel.
+  - Migração `20261211000200_mercado_pago.sql` (tabelas `planos`, `assinaturas` e `cobrancas_pix`; os apps só leem as duas últimas). Testes em `supabase/testes/pagamento.sql`, `supabase/testes/mercado-pago.test.ts` e `e2e/pagamento.spec.ts`.
+  - Uma conta do Mercado Pago só, por enquanto: com mais de um instrutor, a função exige `MP_INSTRUTOR_ID`. Cada um ligar a própria conta (OAuth) fica para quando houver outro instrutor.
+  - **Ainda não testado com o Mercado Pago de verdade.**
+
+**Fase 2:** só falta ativar e testar o pagamento. Lembretes e Strava são da Fase 3.
 
 ## Fase 2: rodada 1, novo layout (concluída)
 
@@ -121,6 +128,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] migração `20261205000100_logos.sql` (logo do instrutor, etapa 1.13) aplicada em 05/12/2026;
    - [x] termo `docs/termo-v0.1.md` lido e publicado com `supabase/termos/publicar-termo-v0.1.sql` em 06/12/2026 (etapa 1.15): o aluno já pode aceitar o termo e mandar a anamnese;
    - [x] migração `20261211000100_link_publico.sql` (link público de cadastro) aplicada em 11/12/2026;
+   - [ ] pagamento pelo Mercado Pago: `docs/mercado-pago.md` (migração, função e chave);
    - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos.
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.

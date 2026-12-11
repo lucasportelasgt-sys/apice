@@ -17,6 +17,7 @@ import { Evolucao } from './Evolucao';
 import { Inicio } from './Inicio';
 import { Perfil } from './Perfil';
 import { sincronizarAoVoltarInternet } from './fila';
+import { TelaPagamento } from './TelaPagamento';
 import { TelaTimer } from './TelaTimer';
 import { TelaTreino } from './TelaTreino';
 import { TelaAnamnese } from './TelaAnamnese';
@@ -117,6 +118,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/anamnese" element={<TelaAnamnese />} />
+      <Route path="/pagamento" element={<TelaPagamento />} />
       <Route path="/perfil" element={<Perfil />} />
       <Route path="/treino/:data/:tipo" element={<TelaTreino />} />
       <Route path="/timer" element={<TelaTimer />} />

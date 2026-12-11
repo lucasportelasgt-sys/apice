@@ -13,6 +13,10 @@ configurarSupabase({
   chave: import.meta.env.VITE_SUPABASE_ANON_KEY,
 });
 
+// Voltou do Mercado Pago: abre a tela de pagamento.
+if (new URLSearchParams(window.location.search).has('pagamento'))
+  window.history.replaceState(null, '', window.location.pathname + '#/pagamento');
+
 aplicarTema();
 escutarInstalacao();
 manterAtualizado(registerSW);

@@ -13,6 +13,8 @@ export interface Instrutor {
   whatsapp: string | null;
   cref: string | null;
   logo_url: string | null;
+  /** Recebe pelo Mercado Pago (não vem antes da migração 20261211000200). */
+  mp_ativo?: boolean;
   criado_em: string;
 }
 
@@ -184,6 +186,30 @@ export interface Pagamento {
   valor: number;
   pago_em: string;
   metodo: 'pix' | 'dinheiro' | 'cartao' | 'outro';
+  /** Número no Mercado Pago (vazio no que o instrutor registra à mão). */
+  mp_id?: string | null;
+  criado_em: string;
+}
+
+export type Modalidade = 'musculacao' | 'corrida' | 'combo';
+
+/** Preço por mês de uma modalidade (tabela `planos`). */
+export interface PlanoPreco {
+  instrutor_id: string;
+  modalidade: Modalidade;
+  valor: number;
+  ativo: boolean;
+}
+
+/** Assinatura no cartão. Só a função "mercado-pago" grava. */
+export interface Assinatura {
+  id: string;
+  aluno_id: string;
+  instrutor_id: string;
+  plano: string;
+  valor: number;
+  status: 'pendente' | 'ativa' | 'pausada' | 'cancelada';
+  proxima_cobranca: string | null;
   criado_em: string;
 }
 

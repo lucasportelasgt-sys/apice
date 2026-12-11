@@ -11,6 +11,7 @@ import {
   type TipoFinanceiro,
 } from '@apice/core';
 import { Botao, Campo, Grade, Janela, Selecao, mensagemDeErro, useAviso } from '@apice/ui';
+import { AssinaturaDoAluno } from './MercadoPago';
 import { excluirPagamento, registrarPagamento, salvarFinanceiro } from '../dados';
 
 export const TIPOS_FIN: { valor: TipoFinanceiro; rotulo: string }[] = [
@@ -95,26 +96,31 @@ export function Financeiro({
                 <b>{mesTexto(p.referencia)}</b> · {formatarDinheiro(p.valor)} · pago em{' '}
                 {formatarData(p.pago_em)} ({METODOS.find((m) => m.valor === p.metodo)?.rotulo})
               </span>
-              <button
-                type="button"
-                className="ap-botao ap-botao--secundario ap-botao--curto"
-                aria-label={`Apagar pagamento de ${mesTexto(p.referencia)}`}
-                onClick={async () => {
-                  try {
-                    await excluirPagamento(p.id);
-                    aoMudarPagamentos(pagamentos.filter((x) => x.id !== p.id));
-                    avisar('Pagamento apagado.');
-                  } catch (e) {
-                    avisar(mensagemDeErro(e), 'erro');
-                  }
-                }}
-              >
-                ×
-              </button>
+              {p.mp_id ? (
+                <span className="ap-chip">Mercado Pago</span>
+              ) : (
+                <button
+                  type="button"
+                  className="ap-botao ap-botao--secundario ap-botao--curto"
+                  aria-label={`Apagar pagamento de ${mesTexto(p.referencia)}`}
+                  onClick={async () => {
+                    try {
+                      await excluirPagamento(p.id);
+                      aoMudarPagamentos(pagamentos.filter((x) => x.id !== p.id));
+                      avisar('Pagamento apagado.');
+                    } catch (e) {
+                      avisar(mensagemDeErro(e), 'erro');
+                    }
+                  }}
+                >
+                  ×
+                </button>
+              )}
             </li>
           ))}
         </ul>
       ) : null}
+      <AssinaturaDoAluno alunoId={aluno.id} />
       <div className="ap-linha-botoes">
         {fin.tipo === 'pagante' ? (
           <Botao
@@ -152,6 +158,8 @@ export function Financeiro({
             try {
               // Um pagamento por mês: registrar de novo o mesmo mês substitui.
               const repetidos = pagamentos.filter((x) => x.referencia === p.referencia);
+              if (repetidos.some((x) => x.mp_id))
+                throw new Error('Este mês já foi pago pelo Mercado Pago.');
               for (const r of repetidos) await excluirPagamento(r.id);
               const novo = await registrarPagamento({ ...p, aluno_id: aluno.id });
               aoMudarPagamentos(

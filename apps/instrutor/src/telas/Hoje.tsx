@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import {
   adesao,
@@ -18,6 +18,7 @@ import {
 import { feriados, treinoDoDia, type Plano, type TreinoDoDia } from '@apice/motor';
 import { Botao, Conteudo, useCarregar } from '@apice/ui';
 import {
+  conferirPagamentos,
   listarAlertasAbertos,
   listarAlunos,
   listarComentarios,
@@ -36,6 +37,7 @@ import { COR_TREINO_CORRIDA, textoSobre, totalTreino } from '../ficha/textos';
 
 interface Dados {
   nome: string;
+  recebePeloApp: boolean;
   alunos: Aluno[];
   fichas: Ficha[];
   pagamentos: Pagamento[];
@@ -59,8 +61,35 @@ export function Hoje() {
     const comentarios = await listarComentarios(
       registros.filter((r) => r.data >= desde).map((r) => r.id),
     );
-    return { nome: perfil.nome, alunos, fichas, pagamentos, registros, alertas, comentarios };
+    return {
+      nome: perfil.nome,
+      recebePeloApp: !!perfil.mp_ativo,
+      alunos,
+      fichas,
+      pagamentos,
+      registros,
+      alertas,
+      comentarios,
+    };
   }, []);
+
+  // Pergunta ao Mercado Pago o que foi pago. Se falhar, a tela segue com o que já tem.
+  const recebe = carga.dados?.recebePeloApp;
+  const { setDados } = carga;
+  useEffect(() => {
+    if (!recebe) return;
+    let vivo = true;
+    conferirPagamentos()
+      .then((conferiu) => (conferiu ? Promise.all([listarPagamentos(), listarAlunos()]) : null))
+      .then((r) => {
+        if (vivo && r) setDados((x) => (x ? { ...x, pagamentos: r[0], alunos: r[1] } : x));
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [recebe, setDados]);
+
   return (
     <Conteudo carga={carga}>
       {(d) => <TelaHoje d={d} aoMudar={(m) => carga.setDados((x) => (x ? { ...x, ...m } : x))} />}

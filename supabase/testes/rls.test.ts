@@ -24,6 +24,7 @@ const ARQUIVOS = {
   // Roda depois de supabase/termos/publicar-termo-v0.1.sql (aplicado duas vezes, como se fosse repetido).
   'termo.sql': { nome: 'termo e anamnese pelo aluno', minimo: 16 },
   'link.sql': { nome: 'link público de cadastro', minimo: 23 },
+  'pagamento.sql': { nome: 'pagamentos pelo Mercado Pago', minimo: 16 },
   'painel.sql': { nome: 'painel do dia e comentários', minimo: 14 },
   'dois_instrutores.sql': {
     nome: 'varredura com dois instrutores (todas as tabelas e Storage)',
@@ -42,8 +43,9 @@ beforeAll(async () => {
     .filter((f) => f.endsWith('.sql'))
     .sort();
   for (const m of migracoes) await db.exec(ler(path.join('migrations', m)));
-  // O Lucas aplica à mão: rodar esta duas vezes não pode dar erro.
+  // O Lucas aplica à mão: rodar estas duas vezes não pode dar erro.
   await db.exec(ler('migrations/20261211000100_link_publico.sql'));
+  await db.exec(ler('migrations/20261211000200_mercado_pago.sql'));
   await db.exec(ler('termos/publicar-termo-v0.1.sql'));
   await db.exec(ler('termos/publicar-termo-v0.1.sql'));
   const t = await db.query<{ texto: string }>(

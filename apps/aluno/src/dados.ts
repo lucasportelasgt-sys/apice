@@ -221,6 +221,12 @@ export async function exportarMeusDados(alunoId: string): Promise<unknown> {
     'pagamentos',
   ])
     tabelas[t] = await buscar(t, 'aluno_id');
+  // Só existem depois da migração do Mercado Pago.
+  for (const t of ['assinaturas', 'cobrancas_pix']) {
+    const r = await supabase().from(t).select('*').eq('aluno_id', alunoId);
+    if (!r.error) tabelas[t] = r.data;
+    else if (!['42P01', 'PGRST205'].includes(r.error.code)) checar(r, 'juntar os seus dados');
+  }
   tabelas.comentarios = await meusComentarios();
   return { app: 'Ápice', exportado_em: new Date().toISOString(), dados: tabelas };
 }

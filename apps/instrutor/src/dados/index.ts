@@ -10,4 +10,5 @@ export * from './modelos';
 export * from './backup';
 export * from './convites';
 export * from './link';
+export * from './pagamento';
 export * from './painel';
