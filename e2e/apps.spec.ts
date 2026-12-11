@@ -54,3 +54,26 @@ test('Página inicial leva aos três apps', async ({ page }) => {
   }
   await conferirCelular(page);
 });
+
+for (const app of ['instrutor', 'aluno']) {
+  test(`${app}: mostra por que o login com Google não deu certo`, async ({ page }) => {
+    const erro = 'error=server_error&error_description=Unable+to+exchange+external+code%3A+x';
+    await page.goto(`/${app}/?${erro}#${erro}`);
+    await expect(page.getByText('código G1')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Entrar com Google' })).toBeVisible();
+    expect(page.url()).not.toContain('error');
+    // Recarregar não repete o aviso.
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Entrar com Google' })).toBeVisible();
+    await expect(page.getByText('código G1')).toHaveCount(0);
+
+    await page.goto(`/${app}/?code=codigo-sem-par`);
+    await expect(page.getByText('código G6')).toBeVisible();
+  });
+}
+
+test('Convite: o erro do Google aparece e o convite não se perde', async ({ page }) => {
+  await page.goto('/aluno/?convite=convite0123456789&error=access_denied#error=access_denied');
+  await expect(page.getByText('Você recebeu um convite')).toBeVisible();
+  await expect(page.getByText('código G4')).toBeVisible();
+});

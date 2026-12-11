@@ -5,6 +5,7 @@
  */
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
 import type { Perfil } from './banco';
+import { capturarVoltaLogin, esquecerVoltaLogin } from './volta-login';
 
 let cliente: SupabaseClient | null = null;
 
@@ -19,6 +20,7 @@ export function configurarSupabase({ url, chave }: ConfigSupabase): SupabaseClie
     cliente = null;
     return null;
   }
+  capturarVoltaLogin();
   cliente = createClient(url, chave, {
     auth: {
       persistSession: true,
@@ -101,6 +103,7 @@ export async function entrarComCodigo(email: string, codigo: string) {
 
 /** Abre o login do Google e volta para `voltarPara` (a página atual do app). */
 export async function entrarComGoogle(voltarPara: string) {
+  esquecerVoltaLogin();
   const { error } = await supabase().auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo: voltarPara },

@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { Session } from '@supabase/supabase-js';
 import {
   aoMudarSessao,
+  esquecerVoltaLogin,
   obterPerfil,
   obterSessao,
   supabaseConfigurado,
@@ -40,6 +41,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
     async function atualizar(s: Session | null) {
       if (!vivo) return;
       setSessao(s);
+      if (s) esquecerVoltaLogin();
       if (!s) {
         setPerfil(null);
         setCarregando(false);

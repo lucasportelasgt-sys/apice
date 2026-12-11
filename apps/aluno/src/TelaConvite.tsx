@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { criarConta, entrarComGoogle } from '@apice/core';
+import { criarConta, entrarComGoogle, mensagemVoltaLogin } from '@apice/core';
 import { Botao, Campo, CampoSenha, EtapasCadastro, FormEntrar, Mensagem, Pagina } from '@apice/ui';
 import { enderecoDeVolta } from './convite';
 
@@ -12,6 +12,7 @@ export function TelaConvite({ titulo, token }: { titulo: string; token: string }
   const [senha, setSenha] = useState('');
   const [senha2, setSenha2] = useState('');
   const [erro, setErro] = useState<string | null>(null);
+  const [aviso] = useState(mensagemVoltaLogin);
   const [enviando, setEnviando] = useState(false);
   const [confirmar, setConfirmar] = useState<string | null>(null);
 
@@ -80,6 +81,7 @@ export function TelaConvite({ titulo, token }: { titulo: string; token: string }
           ? 'Crie a sua conta para aceitar.'
           : 'Entre com a sua conta para aceitar.'}
       </p>
+      {aviso ? <Mensagem tipo="erro">{aviso}</Mensagem> : null}
       <div className="ap-linha-botoes" role="group" aria-label="Tenho ou não conta">
         <Botao
           variante={modo === 'criar' ? 'principal' : 'secundario'}

@@ -41,6 +41,11 @@ export function App() {
         <Mensagem>
           Esta conta não é de instrutor. Se você é aluno, use o app <b>Ápice Aluno</b>.
         </Mensagem>
+        {sessao.user.email ? (
+          <p className="ap-pequeno ap-suave">
+            Você entrou como <b>{sessao.user.email}</b>. Para usar outra conta, toque em Sair.
+          </p>
+        ) : null}
         <p />
         <Botao variante="secundario" onClick={() => sair()}>
           Sair

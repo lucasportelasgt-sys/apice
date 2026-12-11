@@ -86,6 +86,11 @@ export function App() {
             ? 'Esta é uma conta de instrutor. Use o app Ápice Instrutor.'
             : 'Esta conta ainda não está ligada a um professor. Abra o link de convite que ele mandou para você.'}
         </Mensagem>
+        {sessao.user.email ? (
+          <p className="ap-pequeno ap-suave">
+            Você entrou como <b>{sessao.user.email}</b>. Para usar outra conta, toque em Sair.
+          </p>
+        ) : null}
         <p />
         <Botao variante="secundario" onClick={() => sair()}>
           Sair
