@@ -4,7 +4,7 @@ _Atualizado em 06/12/2026: rodada 1 da Fase 2 (novo layout) concluída e publica
 
 ## Resumo
 
-A Fase 0 está pronta e publicada (só falta o login com Google). **A Fase 1 está concluída e publicada** (18 de 18 etapas): o Ápice Instrutor faz tudo o que o app atual faz e ganhou convite do aluno, termo e anamnese pelo aluno, painel do dia, comentários, relatório mensal, perfil com logo e backup. Falta você testar no celular e fazer os itens de "Falta fazer (você)".
+A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18 de 18 etapas): o Ápice Instrutor faz tudo o que o app atual faz e ganhou convite do aluno, termo e anamnese pelo aluno, painel do dia, comentários, relatório mensal, perfil com logo e backup. Falta você testar no celular e fazer os itens de "Falta fazer (você)".
 
 ## Fase 2: em andamento (rodada 1, novo layout: concluída)
 
@@ -104,12 +104,12 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] `.env` preenchido, com a chave pública conferida;
    - [x] migração `20261204000400_permissoes_service_role.sql` aplicada e `rls.sql` com 50 de 50; chave secreta conferida;
    - [x] login por e-mail e URLs de redirecionamento;
-   - [ ] login com Google (passo 5);
+   - [x] login com Google (passo 5), testado em 10/12/2026;
    - [x] usuário de instrutor criado (passo 7);
    - [x] migração `20261205000100_logos.sql` (logo do instrutor, etapa 1.13) aplicada em 05/12/2026;
    - [x] termo `docs/termo-v0.1.md` lido e publicado com `supabase/termos/publicar-termo-v0.1.sql` em 06/12/2026 (etapa 1.15): o aluno já pode aceitar o termo e mandar a anamnese;
    - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
-2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos; falta só o login com Google (passo 5).
+2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos.
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
 3. **GitHub** (`docs/publicar.md`): [x] publicado em 04/12/2026 em `https://lucasportelasgt-sys.github.io/apice/` (instrutor, aluno e timer), já ligado ao Supabase e **testado no celular** ("Olá, Lucas" com os 6 alunos). Cada `git push` testa e publica de novo.
 4. **Marca**: [x] logo e cores recebidos em 06/12/2026 e aplicados na Fase 2 (L1).
