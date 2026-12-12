@@ -136,7 +136,8 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] migração `20261205000100_logos.sql` (logo do instrutor, etapa 1.13) aplicada em 05/12/2026;
    - [x] termo `docs/termo-v0.1.md` lido e publicado com `supabase/termos/publicar-termo-v0.1.sql` em 06/12/2026 (etapa 1.15): o aluno já pode aceitar o termo e mandar a anamnese;
    - [x] migração `20261211000100_link_publico.sql` (link público de cadastro) aplicada em 11/12/2026;
-   - [ ] pagamento pelo Mercado Pago: `docs/mercado-pago.md` (migração, função e chave);
+   - [x] pagamento pelo Mercado Pago ativado com a chave de produção; Pix real de R$ 1 recebido em 12/12/2026;
+   - [ ] testar a assinatura no cartão (quem paga precisa de conta no Mercado Pago com o mesmo e-mail);
    - [ ] avisos no celular: `docs/avisos.md` (migração e função);
    - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos.
@@ -171,5 +172,6 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 
 ## Próximos passos
 
-- Terminar a lista "Falta fazer" acima e testar no celular.
-- Fase 1 concluída. Depois do seu teste no celular, ajustes que você pedir; em seguida, a **Fase 2** (Ápice Aluno: treino do dia, registro pelo aluno, histórico e comentários do professor).
+- Terminar a lista "Falta fazer" acima (avisos no celular e teste do cartão).
+- Fases 0, 1 e 2 concluídas. Próxima: **Fase 3** (`prompts/03-integracoes.md`): lembrete de treino no celular do aluno, Strava e relatório mensal automático.
+- Depois: **Fase 4** (`prompts/04-lancamento.md`): beta com 3 a 5 alunos, revisão de segurança, termos com advogado, e-mail próprio (SMTP), página de apresentação.
