@@ -8,6 +8,9 @@ import {
   esquecerVoltaLogin,
   ehErroDeRede,
   guardarCopia,
+  lembrarNovaSenha,
+  pedeNovaSenha,
+  voltouParaNovaSenha,
   lerCopia,
   obterPerfil,
   obterSessao,
@@ -24,6 +27,9 @@ export interface EstadoSessao {
   perfil: Perfil | null;
   erro: string | null;
   recarregar: () => void;
+  /** Voltou pelo link do "Esqueci minha senha": falta criar a senha nova. */
+  novaSenha: boolean;
+  terminarNovaSenha: () => void;
 }
 
 const Contexto = createContext<EstadoSessao | null>(null);
@@ -35,6 +41,11 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   const [perfil, setPerfil] = useState<Perfil | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
+  const [novaSenha, setNovaSenha] = useState(pedeNovaSenha);
+  const terminarNovaSenha = useCallback(() => {
+    lembrarNovaSenha(false);
+    setNovaSenha(false);
+  }, []);
 
   const recarregar = useCallback(() => setVersao((v) => v + 1), []);
 
@@ -49,6 +60,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       setSessao(s);
       if (s) esquecerVoltaLogin();
       if (!s) {
+        lembrarNovaSenha(false);
+        setNovaSenha(false);
         setPerfil(null);
         setCarregando(false);
         return;
@@ -84,7 +97,13 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       });
 
     obterSessao()
-      .then(atualizar)
+      .then((s) => {
+        if (voltouParaNovaSenha() && s && vivo) {
+          lembrarNovaSenha(true);
+          setNovaSenha(true);
+        }
+        return atualizar(s);
+      })
       .catch(() => atualizar(null));
     // Não chamar o Supabase direto dentro do aviso de mudança (pode travar): adia um instante.
     const parar = aoMudarSessao((s) => setTimeout(() => atualizar(s), 0));
@@ -95,7 +114,18 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   }, [configurado, versao]);
 
   return (
-    <Contexto.Provider value={{ configurado, carregando, sessao, perfil, erro, recarregar }}>
+    <Contexto.Provider
+      value={{
+        configurado,
+        carregando,
+        sessao,
+        perfil,
+        erro,
+        recarregar,
+        novaSenha,
+        terminarNovaSenha,
+      }}
+    >
       {children}
     </Contexto.Provider>
   );

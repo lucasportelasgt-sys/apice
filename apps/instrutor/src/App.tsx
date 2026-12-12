@@ -8,6 +8,7 @@ import {
   Pagina,
   ProvedorAvisos,
   TelaLogin,
+  TelaNovaSenha,
   useSessao,
 } from '@apice/ui';
 import { Estrutura } from './Estrutura';
@@ -23,11 +24,12 @@ import { Perfil } from './telas/Perfil';
 const TITULO = NOMES_APPS.instrutor;
 
 export function App() {
-  const { configurado, carregando, sessao, perfil, erro } = useSessao();
+  const { configurado, carregando, sessao, perfil, erro, novaSenha } = useSessao();
 
   if (!configurado) return <AvisoConfiguracao titulo={TITULO} />;
   if (carregando) return <Carregando />;
   if (!sessao) return <TelaLogin titulo={TITULO} subtitulo="Área do personal." />;
+  if (novaSenha) return <TelaNovaSenha titulo={TITULO} />;
   if (erro) {
     return (
       <Pagina titulo={TITULO}>

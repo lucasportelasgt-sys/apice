@@ -3,9 +3,9 @@
  * O app chama `configurarSupabase()` uma vez, com os valores do `.env`
  * (VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY).
  */
-import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type Session, type SupabaseClient, type User } from '@supabase/supabase-js';
 import type { Perfil } from './banco';
-import { capturarVoltaLogin, esquecerVoltaLogin } from './volta-login';
+import { capturarVoltaLogin, esquecerVoltaLogin, MARCA_NOVA_SENHA } from './volta-login';
 
 let cliente: SupabaseClient | null = null;
 
@@ -153,6 +153,58 @@ export async function entrarComGoogle(voltarPara: string) {
   if (error) throw traduzirErroLogin(error.message);
 }
 
+/**
+ * "Esqueci minha senha": manda um link para o e-mail. O link volta para `voltarPara` com uma
+ * marca no endereço, e o app abre a tela "Criar nova senha" (sessao.tsx).
+ * Não diz se o e-mail tem conta (ninguém descobre quem é aluno pelo formulário).
+ */
+export async function pedirNovaSenha(email: string, voltarPara: string) {
+  const u = new URL(voltarPara);
+  u.searchParams.set(MARCA_NOVA_SENHA, '1');
+  const { error } = await supabase().auth.resetPasswordForEmail(email, {
+    redirectTo: u.toString(),
+  });
+  if (error) throw traduzirErroLogin(error.message);
+}
+
+/** A conta já tem senha? (Quem só entrou pelo Google não tem.) */
+export function temSenha(u: User): boolean {
+  const provedores = (u.app_metadata?.providers as string[] | undefined) ?? [];
+  return (
+    !!u.user_metadata?.tem_senha ||
+    provedores.includes('email') ||
+    (u.identities ?? []).some((i) => i.provider === 'email')
+  );
+}
+
+/**
+ * Troca (ou cria) a senha e desconecta os outros aparelhos.
+ * Com `atual`, confere a senha atual antes: um celular esquecido aberto não basta para trocar.
+ */
+export async function trocarSenha(nova: string, atual?: string) {
+  if (atual !== undefined) {
+    const email = (await obterSessao())?.user.email;
+    if (!email) throw new Error('Entre de novo para trocar a senha.');
+    const { error } = await supabase().auth.signInWithPassword({ email, password: atual });
+    if (error)
+      throw /invalid login credentials/i.test(error.message)
+        ? new Error('A senha atual está errada.')
+        : traduzirErroLogin(error.message);
+  }
+  const { error } = await supabase().auth.updateUser({ password: nova, data: { tem_senha: true } });
+  if (error) throw traduzirErroLogin(error.message);
+  // A senha já mudou; se só esta parte falhar, não vale avisar erro.
+  await supabase()
+    .auth.signOut({ scope: 'others' })
+    .catch(() => {});
+}
+
+/** Desconecta a conta dos outros aparelhos; este continua conectado. */
+export async function sairDosOutrosAparelhos() {
+  const { error } = await supabase().auth.signOut({ scope: 'others' });
+  if (error) throw traduzirErroLogin(error.message);
+}
+
 export async function sair() {
   // Não deixar dados de saúde no aparelho de quem saiu.
   try {
@@ -188,6 +240,10 @@ export function traduzirErroLogin(msg: string): Error {
     );
   if (m.includes('already registered') || m.includes('already been registered'))
     return new Error('Já existe uma conta com este e-mail. Toque em "Já tenho conta" e entre.');
+  if (m.includes('different from the old'))
+    return new Error('A senha nova precisa ser diferente da atual.');
+  if (m.includes('reauthenticat'))
+    return new Error('Por segurança, saia e entre de novo antes de trocar a senha.');
   if (m.includes('password should be') || m.includes('weak password'))
     return new Error('A senha precisa ter pelo menos 8 letras ou números.');
   if (m.includes('invalid') && m.includes('email'))

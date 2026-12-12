@@ -29,6 +29,8 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
   - motor: quando o tempo permite, 1 ou 2 exercícios a mais por treino (`packages/motor/LEIA-ME.md`); só vale para fichas novas;
   - avisos no celular do instrutor quando o aluno envia a anamnese (`docs/avisos.md`; **falta o Lucas ativar**): função `avisos`, migração `20261211000300_avisos.sql` e `apps/instrutor/public/aviso-sw.js`. Na aba Hoje, quem já enviou aparece primeiro, com "só falta aceitar".
 
+- [x] **Senha (12/12/2026)**: "Esqueci minha senha" na tela de entrar (link por e-mail que abre "Criar nova senha"), "Alterar senha" ou "Criar senha" (quem entra pelo Google) e "Sair dos outros aparelhos" no Perfil dos dois apps (`packages/ui/src/senha.tsx`). Trocar o e-mail ficou de fora, a pedido do Lucas.
+
 **Fase 2:** só falta ativar e testar o pagamento e os avisos. Lembretes e Strava são da Fase 3.
 
 ## Fase 2: rodada 1, novo layout (concluída)

@@ -5,6 +5,7 @@ import {
   Campo,
   Cartao,
   CartaoInstalar,
+  CartaoSenha,
   Conteudo,
   mensagemDeErro,
   SeletorTema,
@@ -42,6 +43,7 @@ export function Perfil() {
           </>
         )}
       </Conteudo>
+      <CartaoSenha />
       <Cartao titulo="Aparência">
         <SeletorTema />
       </Cartao>

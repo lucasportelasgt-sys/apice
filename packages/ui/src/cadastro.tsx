@@ -3,7 +3,7 @@
  * (senha ou código no e-mail) e a linha de etapas do cadastro do aluno.
  */
 import { useId, useState, type FormEvent, type InputHTMLAttributes } from 'react';
-import { entrarComCodigo, entrarComEmail, pedirCodigoEmail } from '@apice/core';
+import { entrarComCodigo, entrarComEmail, pedirCodigoEmail, pedirNovaSenha } from '@apice/core';
 import { Botao, Campo, Mensagem } from './componentes';
 
 const OLHO = (
@@ -81,6 +81,7 @@ export function FormEntrar({
   const [codigoEnviado, setCodigoEnviado] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const [esqueci, setEsqueci] = useState(false);
 
   async function rodar(fn: () => Promise<unknown>) {
     setErro(null);
@@ -109,6 +110,19 @@ export function FormEntrar({
     setModo(m);
     setErro(null);
   }
+
+  if (esqueci)
+    return (
+      <EsqueciSenha
+        emailInicial={email}
+        voltarPara={voltarPara}
+        aoVoltar={(e) => {
+          setEmail(e);
+          setEsqueci(false);
+          setErro(null);
+        }}
+      />
+    );
 
   const pronto =
     !!email &&
@@ -159,6 +173,11 @@ export function FormEntrar({
             required
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
+            ajuda={
+              <button type="button" className="ap-link-toque" onClick={() => setEsqueci(true)}>
+                Esqueci minha senha
+              </button>
+            }
           />
         ) : codigoEnviado ? (
           <>
@@ -197,6 +216,70 @@ export function FormEntrar({
         </Botao>
       </form>
     </>
+  );
+}
+
+/** Pede o link para criar uma senha nova. */
+function EsqueciSenha({
+  emailInicial,
+  voltarPara,
+  aoVoltar,
+}: {
+  emailInicial: string;
+  voltarPara: string;
+  aoVoltar: (email: string) => void;
+}) {
+  const [email, setEmail] = useState(emailInicial);
+  const [enviado, setEnviado] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    setErro(null);
+    setEnviando(true);
+    try {
+      await pedirNovaSenha(email.trim(), voltarPara);
+      setEnviado(true);
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : 'Não deu certo. Tente de novo.');
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <form className="ap-form" onSubmit={enviar} noValidate aria-label="Esqueci minha senha">
+      <h2 className="ap-subtitulo">Esqueci minha senha</h2>
+      {enviado ? (
+        <Mensagem tipo="sucesso">
+          Se existir uma conta com <b>{email.trim()}</b>, mandamos um link para criar a senha nova.
+          Abra o link <b>neste mesmo aparelho e navegador</b>. Veja também a caixa de spam.
+        </Mensagem>
+      ) : (
+        <p className="ap-pequeno ap-suave">
+          Digite o seu e-mail. Mandamos um link para você criar uma senha nova.
+        </p>
+      )}
+      <Campo
+        rotulo="E-mail"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        value={email}
+        onChange={(e) => {
+          setEmail(e.target.value);
+          setEnviado(false);
+        }}
+      />
+      {erro ? <Mensagem tipo="erro">{erro}</Mensagem> : null}
+      <Botao type="submit" disabled={enviando || !email.trim()}>
+        {enviando ? 'Aguarde…' : enviado ? 'Mandar de novo' : 'Mandar link'}
+      </Botao>
+      <Botao variante="secundario" onClick={() => aoVoltar(email)}>
+        Voltar para entrar
+      </Botao>
+    </form>
   );
 }
 

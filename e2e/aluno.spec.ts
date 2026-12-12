@@ -164,7 +164,7 @@ test('Convite vencido: avisa e pede um novo link', async ({ page }) => {
   await expect(page.getByText(/expirou/)).toBeVisible();
   expect(banco.alunos.find((a) => a.id === ID_A2)?.user_id).toBeNull();
   await conferirCelular(page);
-  await page.getByRole('button', { name: 'Sair' }).click();
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Entrar' })).toBeVisible();
   expect(erros).toEqual([]);
 });

@@ -152,6 +152,8 @@ export interface AuthFalso {
   usuario?: { id: string; email: string };
   /** true = imita o "Confirm email" ligado: criar conta não entra na hora. */
   confirmarEmail?: boolean;
+  /** Senha certa da conta (sem isto, qualquer senha entra). */
+  senha?: string;
 }
 
 export function sessaoFalsa(usuario: { id: string; email: string }) {
@@ -208,7 +210,39 @@ export function criarResponder(
       if (auth.confirmarEmail) return json(sessaoFalsa(auth.usuario).user);
       return json(sessaoFalsa(auth.usuario));
     }
-    if (caminho === '/auth/v1/token' && auth.usuario) return json(sessaoFalsa(auth.usuario));
+    if (caminho === '/auth/v1/token' && auth.usuario) {
+      const corpo = req.postDataJSON() ?? {};
+      if (
+        url.searchParams.get('grant_type') === 'password' &&
+        auth.senha &&
+        corpo.password !== auth.senha
+      )
+        return json(
+          { error: 'invalid_grant', error_description: 'Invalid login credentials' },
+          400,
+        );
+      return json(sessaoFalsa(auth.usuario));
+    }
+    // Senha: pedir o link, trocar e sair dos outros aparelhos (o teste confere o que foi pedido).
+    if (caminho === '/auth/v1/recover') {
+      banco['auth.recover'] = [
+        { email: req.postDataJSON()?.email, redirect_to: url.searchParams.get('redirect_to') },
+      ];
+      return json({});
+    }
+    if (caminho === '/auth/v1/user' && req.method() === 'PUT' && auth.usuario) {
+      const corpo = req.postDataJSON() ?? {};
+      banco['auth.senha'] = [...(banco['auth.senha'] ?? []), { senha: corpo.password }];
+      const u = sessaoFalsa(auth.usuario).user;
+      return json({ ...u, user_metadata: { ...u.user_metadata, ...(corpo.data ?? {}) } });
+    }
+    if (caminho === '/auth/v1/logout') {
+      banco['auth.logout'] = [
+        ...(banco['auth.logout'] ?? []),
+        { scope: url.searchParams.get('scope') },
+      ];
+      return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
+    }
     // Entrar com código no e-mail: pedir o código e conferir (o código certo é 123456).
     if (caminho === '/auth/v1/otp') {
       banco['auth.otp'] = [...(banco['auth.otp'] ?? []), { email: req.postDataJSON()?.email }];

@@ -5,6 +5,7 @@ import {
   Botao,
   Cartao,
   CartaoInstalar,
+  CartaoSenha,
   Mensagem,
   SeletorTema,
   mensagemDeErro,
@@ -64,6 +65,7 @@ export function Perfil() {
           Abrir pagamento
         </Link>
       </Cartao>
+      <CartaoSenha />
       <Cartao titulo="Aparência">
         <SeletorTema />
       </Cartao>

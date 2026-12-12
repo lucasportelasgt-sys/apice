@@ -8,6 +8,7 @@ import {
   Mensagem,
   Pagina,
   TelaLogin,
+  TelaNovaSenha,
   useSessao,
 } from '@apice/ui';
 import { AceitarConvite } from './AceitarConvite';
@@ -26,7 +27,7 @@ import { TelaConvite } from './TelaConvite';
 const TITULO = NOMES_APPS.aluno;
 
 export function App() {
-  const { configurado, carregando, sessao, perfil, erro, recarregar } = useSessao();
+  const { configurado, carregando, sessao, perfil, erro, recarregar, novaSenha } = useSessao();
   const [convite, setConvite] = useState(conviteAtual);
   const [boasVindas, setBoasVindas] = useState(false);
 
@@ -66,6 +67,7 @@ export function App() {
       );
     return <TelaLogin titulo={TITULO} subtitulo="Entre para ver o seu treino." />;
   }
+  if (novaSenha) return <TelaNovaSenha titulo={TITULO} />;
   if (erro) {
     return (
       <Pagina titulo={TITULO}>

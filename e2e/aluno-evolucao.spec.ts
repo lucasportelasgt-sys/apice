@@ -173,7 +173,7 @@ test('Sem internet: o app abre com o que está salvo no celular', async ({ page 
 
   // Sair apaga a cópia deste celular
   await page.getByRole('link', { name: 'Perfil' }).click();
-  await page.getByRole('button', { name: 'Sair' }).click();
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
   await expect
     .poll(() =>
       page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('apice-copia:'))),

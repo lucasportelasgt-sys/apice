@@ -11,6 +11,7 @@ export * from './atualizar';
 export * from './tema';
 export * from './marca';
 export * from './cadastro';
+export * from './senha';
 export * from './aluno/TreinoAluno';
 export * from './aluno/TreinoEmAndamento';
 export * from './aluno/Instalar';

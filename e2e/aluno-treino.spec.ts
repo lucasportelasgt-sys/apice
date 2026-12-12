@@ -96,7 +96,7 @@ test('Treino do aluno: só os dias com treino, abrindo no de hoje', async ({ pag
   await page.getByRole('link', { name: 'Perfil' }).click();
   await expect(page.getByText('Paulo Teste (Paulo Treinos)')).toBeVisible();
   await expect(page.getByRole('radiogroup', { name: 'Tema' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
   // Instalar o app: passos do iPhone e do Android
   await page.getByRole('button', { name: 'Android' }).click();
   await expect(page.getByRole('list', { name: 'Passos no Android' })).toContainText(

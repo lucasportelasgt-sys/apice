@@ -2067,7 +2067,7 @@ a.ap-botao {
   background: var(--cor-superficie-alta);
   font-weight: 600;
 }
-.ap-al-exa button.ap-link-toque {
+button.ap-link-toque {
   background: none;
   border: 0;
   padding: 0;
