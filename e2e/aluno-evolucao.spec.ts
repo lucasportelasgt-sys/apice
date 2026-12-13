@@ -88,7 +88,15 @@ test('Evolução: recado do professor, calendário, histórico e gráficos', asy
   await page.getByRole('tab', { name: 'Gráficos' }).click();
   await expect(page.getByRole('heading', { name: 'Quilômetros por semana' })).toBeVisible();
   await expect(page.getByText('Esforço (PSE)')).toBeVisible();
-  await expect(page.getByText('Supino reto com barra')).toBeVisible();
+  // Carga por exercício: escolhe o exercício e vê o recorde e o gráfico
+  const carga = page
+    .locator('section, .ap-cartao', {
+      has: page.getByRole('heading', { name: 'Carga por exercício' }),
+    })
+    .first();
+  await expect(carga.getByLabel('Exercício')).toHaveValue('Supino reto com barra');
+  await expect(carga.getByText('Recorde:')).toContainText('40 kg em 30/11/2026');
+  await expect(carga.getByText('Supino reto com barra', { exact: true })).toBeVisible();
   await conferirCelular(page);
   expect(erros).toEqual([]);
 });

@@ -19,7 +19,16 @@ import {
   type Registro,
 } from '@apice/core';
 import { DOR_REGIOES, EXI } from '@apice/motor';
-import { Abas, Botao, Carregando, Cartao, GraficoLinha, Mensagem, mensagemDeErro } from '@apice/ui';
+import {
+  Abas,
+  Botao,
+  Carregando,
+  Cartao,
+  GraficoLinha,
+  Mensagem,
+  mensagemDeErro,
+  Selecao,
+} from '@apice/ui';
 import { marcarComentarioLido } from './dados';
 import { AvisoSemInternet, Estrutura } from './Estrutura';
 import { recadoLido, useDadosAluno, type DadosDoAluno } from './useDadosAluno';
@@ -247,10 +256,10 @@ function TreinoFeito({ r, comentarios }: { r: Registro; comentarios: Comentario[
 function Graficos({ dados }: { dados: DadosDoAluno }) {
   const hoje = hojeISO();
   const g = useMemo(() => {
-    const cargas = Object.entries(seriesDeCarga(dados.registros, nomeDoItem))
-      .filter(([, v]) => v.length >= 2)
-      .sort((a, b) => b[1].length - a[1].length)
-      .slice(0, 6);
+    // Todos os exercícios com carga anotada: o mais treinado primeiro.
+    const cargas = Object.entries(seriesDeCarga(dados.registros, nomeDoItem)).sort(
+      (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'pt-BR'),
+    );
     return {
       cargas,
       ritmo: ritmosDeCorrida(dados.registros),
@@ -291,10 +300,8 @@ function Graficos({ dados }: { dados: DadosDoAluno }) {
           </ul>
         </Cartao>
       ) : null}
+      {g.cargas.length ? <CargaPorExercicio series={g.cargas} /> : null}
       <div className="ap-graficos">
-        {g.cargas.map(([nome, pontos]) => (
-          <GraficoLinha key={nome} titulo={nome} unidade="kg" direcao={1} pontos={pontos} />
-        ))}
         <GraficoLinha
           titulo="Ritmo da corrida"
           unidade="/km"
@@ -306,5 +313,46 @@ function Graficos({ dados }: { dados: DadosDoAluno }) {
         <GraficoLinha titulo="Peso" unidade="kg" direcao={0} pontos={g.peso} />
       </div>
     </>
+  );
+}
+
+type Pontos = { x: string; y: number }[];
+
+const kg = (v: number) => `${formatarNumero(v, v % 1 ? 1 : 0)} kg`;
+
+/** Histórico de carga de um exercício à escolha: gráfico, recorde e última vez. */
+function CargaPorExercicio({ series }: { series: [string, Pontos][] }) {
+  const [nome, setNome] = useState(series[0][0]);
+  const [titulo, pontos] = series.find(([n]) => n === nome) ?? series[0];
+  // Recorde: a maior carga; se repetiu, vale a primeira vez que chegou nela.
+  const recorde = pontos.reduce((m, p) => (p.y > m.y ? p : m));
+  const ultima = pontos[pontos.length - 1];
+  return (
+    <Cartao titulo="Carga por exercício">
+      <Selecao
+        rotulo="Exercício"
+        value={titulo}
+        onChange={(e) => setNome(e.target.value)}
+        opcoes={series.map(([n, p]) => ({
+          valor: n,
+          rotulo: `${n} (${p.length} ${p.length === 1 ? 'treino' : 'treinos'})`,
+        }))}
+      />
+      <p>
+        Recorde: <b className="ap-num">{kg(recorde.y)}</b> em {formatarData(recorde.x)}
+      </p>
+      {ultima !== recorde ? (
+        <p className="ap-suave">
+          Última vez: {kg(ultima.y)} em {formatarData(ultima.x)}
+        </p>
+      ) : null}
+      {pontos.length >= 2 ? (
+        <GraficoLinha titulo={titulo} unidade="kg" direcao={1} pontos={pontos} />
+      ) : (
+        <p className="ap-suave">
+          O gráfico aparece a partir do segundo treino com a carga anotada.
+        </p>
+      )}
+    </Cartao>
   );
 }
