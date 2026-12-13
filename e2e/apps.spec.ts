@@ -105,3 +105,18 @@ test('Convite: o erro do Google aparece e o convite não se perde', async ({ pag
   await expect(page.getByText('Você recebeu um convite')).toBeVisible();
   await expect(page.getByText('código G4')).toBeVisible();
 });
+
+test('Base científica: página pública, conferida e legível no celular', async ({ page }) => {
+  await page.goto('/base-cientifica/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ápice: base científica');
+  await expect(
+    page.getByRole('heading', { name: '15. Dores e lesões por região e intensidade' }),
+  ).toBeVisible();
+  expect(await page.locator('tbody tr').count()).toBeGreaterThan(150);
+  await expect(page.getByText('Kassiano W et al.')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Conferência das referências (13/12/2026)' }),
+  ).toBeVisible();
+  await expect(page.getByText('Portela')).toHaveCount(0);
+  await conferirCelular(page);
+});

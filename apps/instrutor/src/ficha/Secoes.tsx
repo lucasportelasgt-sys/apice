@@ -56,7 +56,8 @@ export function Seguranca({ plano }: { plano: Plano }) {
       <p className="ap-suave">
         O app tira os exercícios que carregam demais a região conforme a intensidade da dor. O botão
         Trocar também só oferece opções seguras. Regra geral: dor de até 3/10 durante o exercício,
-        que volta ao normal até a manhã seguinte, é aceitável.
+        que volta ao normal até a manhã seguinte, é aceitável. O estudo de referência aceita até
+        5/10; o app usa 3/10 por cautela.
       </p>
       {lista.map((r) => (
         <div key={r.regiao} className="ap-seg-regiao" style={{ borderLeftColor: COR_SEV[r.sev] }}>

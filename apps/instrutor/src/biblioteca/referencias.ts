@@ -41,8 +41,8 @@ export const REFERENCIAS: { grupo: string; itens: Referencia[] }[] = [
     itens: [
       {
         nivel: 'A',
-        titulo: 'ACSM Position Stand 2026 — Resistance Training Prescription (MSSE)',
-        url: 'https://acsm.org/resistance-training-guidelines-update-2026/',
+        titulo: 'Currier et al., 2026 — ACSM Position Stand: prescrição do treino de força (MSSE)',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/41843416/',
       },
       {
         nivel: 'A',
@@ -63,6 +63,11 @@ export const REFERENCIAS: { grupo: string; itens: Referencia[] }[] = [
         nivel: 'A',
         titulo: 'Moesgaard et al., 2022 — Periodização linear x ondulatória (Sports Med)',
         url: 'https://pubmed.ncbi.nlm.nih.gov/?term=Effects+of+periodization+on+strength+and+muscle+hypertrophy+in+volume-equated+resistance+training+programs',
+      },
+      {
+        nivel: 'B',
+        titulo: 'Kassiano et al., 2022 — Variar os exercícios (J Strength Cond Res)',
+        url: 'https://pubmed.ncbi.nlm.nih.gov/35438660/',
       },
       {
         nivel: 'C',
@@ -164,7 +169,7 @@ export const REFERENCIAS: { grupo: string; itens: Referencia[] }[] = [
       },
       {
         nivel: 'A',
-        titulo: 'Physiotherapy 2023 — Intervenções conservadoras para diástase (meta-análise)',
+        titulo: 'Benjamin et al., 2023 — Intervenções conservadoras para diástase (meta-análise)',
         url: 'https://pubmed.ncbi.nlm.nih.gov/36934466/',
       },
       {

@@ -13,8 +13,8 @@ import {
   type TreinoCorrida,
 } from '@apice/motor';
 
-/** Link da Base Científica (o documento do app atual). */
-export const URL_BASE_CIENTIFICA = 'https://claude.ai/artifact/GTx4j4ZTKQMNZYBz2eyA6u';
+/** Página pública da base científica, gerada de docs/base-cientifica.md (scripts/montar-site.mjs). */
+export const URL_BASE_CIENTIFICA = '../base-cientifica/';
 
 /** Cor do texto sobre uma cor de fundo (o amarelo pede texto escuro). */
 export const textoSobre = (cor: string) =>
