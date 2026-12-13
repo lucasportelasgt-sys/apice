@@ -1,67 +1,71 @@
-/** Avisos no celular do instrutor (função "avisos" e tabela avisos_aparelhos). */
+/** Avisos no celular do instrutor: aluno enviou a anamnese e aluno com dor. */
+import {
+  FALTA_AVISOS,
+  dadosDaInscricao,
+  faltaMigracao,
+  inscricaoAtual,
+  novaInscricao,
+  situacaoDoAparelho,
+  testarAvisos,
+  type SituacaoAvisos,
+} from '@apice/core';
 import { ErroDados, checar, meuId, supabase } from './base';
 
-export type SituacaoAvisos = 'ligado' | 'desligado' | 'bloqueado' | 'sem-suporte';
+export type { SituacaoAvisos };
 
-const FALTA = 'Falta ativar os avisos no Supabase (veja docs/avisos.md).';
-
-const temSuporte = () =>
-  'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-
-async function inscricao(): Promise<PushSubscription | null> {
-  const reg = await navigator.serviceWorker.getRegistration();
-  return (await reg?.pushManager.getSubscription()) ?? null;
+export interface EstadoAvisos {
+  s: SituacaoAvisos;
+  /** Também avisa quando um aluno registra dor. */
+  dor: boolean;
 }
 
-async function chamar<T>(acao: 'chave' | 'teste'): Promise<T> {
-  const r = await supabase().functions.invoke('avisos', { body: { acao } });
-  if (!r.error) return r.data as T;
-  const resposta = (r.error as { context?: unknown }).context;
-  if (resposta instanceof Response && resposta.status === 404) throw new ErroDados(FALTA);
-  throw new ErroDados('Não deu para falar com os avisos. Confira a internet e tente de novo.');
-}
-
-export async function situacaoAvisos(): Promise<SituacaoAvisos> {
-  if (!temSuporte()) return 'sem-suporte';
-  if (Notification.permission === 'denied') return 'bloqueado';
-  const s = await inscricao();
-  if (!s) return 'desligado';
-  // Aparelho que o servidor já tirou da lista conta como desligado (a tela oferece ligar de novo).
-  const r = await supabase().from('avisos_aparelhos').select('endereco').eq('endereco', s.endpoint);
-  return !r.error && !r.data.length ? 'desligado' : 'ligado';
-}
-
-function bytes(base64url: string): Uint8Array<ArrayBuffer> {
-  const b = atob(base64url.replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from(b, (c) => c.charCodeAt(0));
-}
-
-/** Chamar no toque do botão: o celular só pergunta da permissão assim. */
-export async function ligarAvisos(): Promise<SituacaoAvisos> {
-  // iPhone: a pergunta precisa vir antes de qualquer espera.
-  const permissao = await Notification.requestPermission();
-  if (permissao !== 'granted') return permissao === 'denied' ? 'bloqueado' : 'desligado';
-  const { chave } = await chamar<{ chave: string }>('chave');
-  const reg = await navigator.serviceWorker.ready;
-  // Uma inscrição antiga pode ser de outra chave ou de outra conta neste aparelho.
-  await (await reg.pushManager.getSubscription())?.unsubscribe();
-  const s = await reg.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: bytes(chave),
-  });
+export async function situacaoAvisos(): Promise<EstadoAvisos> {
+  const antes = situacaoDoAparelho();
+  if (antes) return { s: antes, dor: true };
+  const sub = await inscricaoAtual();
+  if (!sub) return { s: 'desligado', dor: true };
   const r = await supabase()
     .from('avisos_aparelhos')
-    .insert({ endereco: s.endpoint, instrutor_id: await meuId() });
+    .select('endereco, p256dh, dor')
+    .eq('endereco', sub.endpoint);
   if (r.error) {
-    await s.unsubscribe();
-    if (['42P01', 'PGRST205'].includes(r.error.code)) throw new ErroDados(FALTA);
+    // Sem a migração nova ainda: lê como antes.
+    const v = await supabase().from('avisos_aparelhos').select('endereco').eq('endereco', sub.endpoint);
+    return { s: !v.error && !v.data.length ? 'desligado' : 'ligado', dor: true };
+  }
+  // Aparelho que o servidor já tirou da lista conta como desligado (a tela oferece ligar de novo).
+  const linha = r.data[0] as { p256dh: string | null; dor: boolean } | undefined;
+  if (!linha) return { s: 'desligado', dor: true };
+  // Ligado antes das chaves existirem: completa agora, para os avisos virem com texto.
+  if (!linha.p256dh) {
+    const { p256dh, auth } = dadosDaInscricao(sub);
+    await supabase().from('avisos_aparelhos').update({ p256dh, auth }).eq('endereco', sub.endpoint);
+  }
+  return { s: 'ligado', dor: linha.dor !== false };
+}
+
+export async function ligarAvisos(): Promise<EstadoAvisos> {
+  const n = await novaInscricao();
+  if (n.situacao !== 'ok') return { s: n.situacao, dor: true };
+  const d = dadosDaInscricao(n.inscricao);
+  let r = await supabase()
+    .from('avisos_aparelhos')
+    .insert({ ...d, instrutor_id: await meuId() });
+  // Sem a migração nova: guarda só o endereço (os avisos vêm sem texto até rodar a migração).
+  if (r.error && faltaMigracao(r.error) && r.error.code !== 'PGRST205' && r.error.code !== '42P01')
+    r = await supabase()
+      .from('avisos_aparelhos')
+      .insert({ endereco: d.endereco, instrutor_id: await meuId() });
+  if (r.error) {
+    await n.inscricao.unsubscribe();
+    if (faltaMigracao(r.error)) throw new ErroDados(FALTA_AVISOS);
     checar(r, 'ligar os avisos');
   }
-  return 'ligado';
+  return { s: 'ligado', dor: true };
 }
 
 export async function desligarAvisos(): Promise<void> {
-  const s = await inscricao();
+  const s = await inscricaoAtual();
   if (!s) return;
   checar(
     await supabase().from('avisos_aparelhos').delete().eq('endereco', s.endpoint),
@@ -70,7 +74,15 @@ export async function desligarAvisos(): Promise<void> {
   await s.unsubscribe();
 }
 
-export async function testarAviso(): Promise<void> {
-  const { enviados } = await chamar<{ enviados: number }>('teste');
-  if (!enviados) throw new ErroDados('O aviso não saiu. Desligue, ligue de novo e tente outra vez.');
+export async function avisoDeDor(ligado: boolean): Promise<void> {
+  const s = await inscricaoAtual();
+  if (!s) return;
+  const r = await supabase()
+    .from('avisos_aparelhos')
+    .update({ dor: ligado })
+    .eq('endereco', s.endpoint);
+  if (faltaMigracao(r.error)) throw new ErroDados(FALTA_AVISOS);
+  checar(r, 'mudar o aviso de dor');
 }
+
+export { testarAvisos as testarAviso };

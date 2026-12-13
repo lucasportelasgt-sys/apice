@@ -1,6 +1,7 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router';
 import { NOMES_APPS } from '@apice/core';
-import { ICONES, NavInferior, Pagina } from '@apice/ui';
+import { Carregando, ICONES, NavInferior, Pagina } from '@apice/ui';
 
 const ITENS = [
   { para: '/', rotulo: 'Hoje', icone: ICONES.hoje },
@@ -14,7 +15,10 @@ const ITENS = [
 export function Estrutura() {
   return (
     <Pagina titulo={NOMES_APPS.instrutor} nav={<NavInferior itens={ITENS} />}>
-      <Outlet />
+      {/* A tela que carrega na hora de abrir não esconde a navegação. */}
+      <Suspense fallback={<Carregando />}>
+        <Outlet />
+      </Suspense>
     </Pagina>
   );
 }

@@ -13,6 +13,7 @@ import {
 } from '@apice/ui';
 import { exportarMeusDados, meuCadastro, meuInstrutor, type MeuInstrutor } from './dados';
 import { Estrutura } from './Estrutura';
+import { CartaoLembrete } from './CartaoLembrete';
 
 export function Perfil() {
   const { sessao } = useSessao();
@@ -65,6 +66,7 @@ export function Perfil() {
           Abrir pagamento
         </Link>
       </Cartao>
+      {alunoId ? <CartaoLembrete alunoId={alunoId} /> : null}
       <CartaoSenha />
       <Cartao titulo="Aparência">
         <SeletorTema />

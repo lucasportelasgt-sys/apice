@@ -66,3 +66,11 @@ describe('código dos apps', () => {
     expect(app).toMatch(/perfil !== 'instrutor'/);
   });
 });
+
+it('o arquivo dos avisos é o mesmo nos dois apps', () => {
+  const ler = (app: string) =>
+    fs
+      .readFileSync(path.join(raiz, 'apps', app, 'public', 'aviso-sw.js'), 'utf8')
+      .replace(/\r\n/g, '\n');
+  expect(ler('aluno')).toBe(ler('instrutor'));
+});

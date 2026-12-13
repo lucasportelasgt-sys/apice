@@ -885,3 +885,27 @@ test('Tema: escolher no Perfil e trocar pelo sol/lua do cabeçalho (fica guardad
   ).toBeVisible();
   expect(erros).toEqual([]);
 });
+
+test('Do dia 1º ao 7, a aba Hoje lembra dos relatórios do mês que passou', async ({ page }) => {
+  const erros = vigiarErros(page);
+  await page.clock.setFixedTime(new Date('2026-12-03T10:00:00'));
+  await page.goto('/instrutor/');
+  const cartao = page.locator('.ap-cartao').filter({ hasText: 'Relatórios de novembro prontos' });
+  const lista = cartao.getByRole('list', { name: 'Relatórios do mês' });
+  await expect(lista.getByRole('listitem').first()).toBeVisible();
+  const antes = await lista.getByRole('listitem').count();
+  expect(antes).toBeGreaterThan(0);
+  await conferirCelular(page);
+  await lista.getByRole('link').first().click();
+  await expect(page.getByText('Relatório mensal')).toBeVisible();
+  await page.goBack();
+  for (let n = antes; n > 0; n--)
+    await lista.getByRole('button', { name: 'Já enviei' }).first().click();
+  await expect(cartao).toHaveCount(0);
+  // Dia 8 em diante: some
+  await page.clock.setFixedTime(new Date('2026-12-08T10:00:00'));
+  await page.goto('/instrutor/');
+  await expect(page.getByRole('heading', { name: 'Olá, Paulo' })).toBeVisible();
+  await expect(page.getByText('Relatórios de novembro prontos')).toHaveCount(0);
+  expect(erros).toEqual([]);
+});

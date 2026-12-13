@@ -31,6 +31,7 @@ import { BotaoAceitar } from '../componentes/LinkPublico';
 import { ConviteDoAluno } from '../componentes/ConviteDoAluno';
 import { AnamneseDoAluno } from '../componentes/AnamneseDoAluno';
 import { RelatorioDoAluno } from '../componentes/RelatorioDoAluno';
+import { RolarSePedido } from '../componentes/RelatoriosDoMes';
 import { identidadeDoPerfil } from '../exportar/identidade';
 import { TabelaEvolucao } from '../componentes/TabelaEvolucao';
 import { objetivoDaFicha } from './Alunos';
@@ -195,6 +196,7 @@ export function Aluno() {
             </Cartao>
 
             <Cartao titulo="Relatório mensal">
+              <RolarSePedido />
               <RelatorioDoAluno
                 aluno={aluno}
                 fichas={fichas}

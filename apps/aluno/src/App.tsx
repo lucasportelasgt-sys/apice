@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Route, Routes } from 'react-router';
 import { NOMES_APPS, sair } from '@apice/core';
 import {
@@ -14,17 +14,24 @@ import {
 import { AceitarConvite } from './AceitarConvite';
 import { CadastroPeloLink } from './CadastroPeloLink';
 import { codigoDoLink, conviteAtual, esquecerConvite, limparEndereco } from './convite';
-import { Evolucao } from './Evolucao';
 import { Inicio } from './Inicio';
 import { Perfil } from './Perfil';
 import { sincronizarAoVoltarInternet } from './fila';
-import { TelaPagamento } from './TelaPagamento';
-import { TelaTimer } from './TelaTimer';
 import { TelaTreino } from './TelaTreino';
-import { TelaAnamnese } from './TelaAnamnese';
 import { TelaConvite } from './TelaConvite';
 
 const TITULO = NOMES_APPS.aluno;
+
+// Telas que não são a do dia a dia: carregam só quando abertas (o app abre mais rápido no 4G).
+// Sem internet continuam abrindo: o app guarda todas no celular na primeira visita.
+const Evolucao = lazy(() => import('./Evolucao').then((m) => ({ default: m.Evolucao })));
+const TelaPagamento = lazy(() =>
+  import('./TelaPagamento').then((m) => ({ default: m.TelaPagamento })),
+);
+const TelaTimer = lazy(() => import('./TelaTimer').then((m) => ({ default: m.TelaTimer })));
+const TelaAnamnese = lazy(() =>
+  import('./TelaAnamnese').then((m) => ({ default: m.TelaAnamnese })),
+);
 
 export function App() {
   const { configurado, carregando, sessao, perfil, erro, recarregar, novaSenha } = useSessao();
@@ -118,14 +125,16 @@ export function App() {
   }
 
   return (
-    <Routes>
-      <Route path="/anamnese" element={<TelaAnamnese />} />
-      <Route path="/pagamento" element={<TelaPagamento />} />
-      <Route path="/perfil" element={<Perfil />} />
-      <Route path="/treino/:data/:tipo" element={<TelaTreino />} />
-      <Route path="/timer" element={<TelaTimer />} />
-      <Route path="/evolucao" element={<Evolucao />} />
-      <Route path="*" element={<Inicio boasVindas={boasVindas} />} />
-    </Routes>
+    <Suspense fallback={<Carregando />}>
+      <Routes>
+        <Route path="/anamnese" element={<TelaAnamnese />} />
+        <Route path="/pagamento" element={<TelaPagamento />} />
+        <Route path="/perfil" element={<Perfil />} />
+        <Route path="/treino/:data/:tipo" element={<TelaTreino />} />
+        <Route path="/timer" element={<TelaTimer />} />
+        <Route path="/evolucao" element={<Evolucao />} />
+        <Route path="*" element={<Inicio boasVindas={boasVindas} />} />
+      </Routes>
+    </Suspense>
   );
 }

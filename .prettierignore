@@ -14,3 +14,4 @@ packages/motor/API.md
 packages/core/src/tema/tema.css
 supabase/testes/rls.sql
 .github/
+supabase/functions/avisos/

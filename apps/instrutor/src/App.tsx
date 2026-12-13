@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
 import { NOMES_APPS, sair } from '@apice/core';
 import {
@@ -14,14 +15,19 @@ import {
 import { Estrutura } from './Estrutura';
 import { Hoje } from './telas/Hoje';
 import { Alunos } from './telas/Alunos';
-import { Aluno } from './telas/Aluno';
-import { Anamnese } from './telas/Anamnese';
-import { Ficha } from './telas/Ficha';
-import { Biblioteca } from './telas/Biblioteca';
-import { Modelos } from './telas/Modelos';
-import { Perfil } from './telas/Perfil';
 
 const TITULO = NOMES_APPS.instrutor;
+
+// Telas abertas só de vez em quando: carregam quando abertas (o app abre mais rápido no 4G).
+// Sem internet continuam abrindo: o app guarda todas no celular na primeira visita.
+const Anamnese = lazy(() => import('./telas/Anamnese').then((m) => ({ default: m.Anamnese })));
+const Ficha = lazy(() => import('./telas/Ficha').then((m) => ({ default: m.Ficha })));
+const Biblioteca = lazy(() =>
+  import('./telas/Biblioteca').then((m) => ({ default: m.Biblioteca })),
+);
+const Modelos = lazy(() => import('./telas/Modelos').then((m) => ({ default: m.Modelos })));
+const Perfil = lazy(() => import('./telas/Perfil').then((m) => ({ default: m.Perfil })));
+const Aluno = lazy(() => import('./telas/Aluno').then((m) => ({ default: m.Aluno })));
 
 export function App() {
   const { configurado, carregando, sessao, perfil, erro, novaSenha } = useSessao();
@@ -58,19 +64,21 @@ export function App() {
 
   return (
     <ProvedorAvisos>
-      <Routes>
-        <Route element={<Estrutura />}>
-          <Route index element={<Hoje />} />
-          <Route path="alunos" element={<Alunos />} />
-          <Route path="alunos/:id" element={<Aluno />} />
-          <Route path="alunos/:id/anamnese" element={<Anamnese />} />
-          <Route path="fichas/:id" element={<Ficha />} />
-          <Route path="biblioteca" element={<Biblioteca />} />
-          <Route path="modelos" element={<Modelos />} />
-          <Route path="perfil" element={<Perfil />} />
-          <Route path="*" element={<Hoje />} />
-        </Route>
-      </Routes>
+      <Suspense fallback={<Carregando />}>
+        <Routes>
+          <Route element={<Estrutura />}>
+            <Route index element={<Hoje />} />
+            <Route path="alunos" element={<Alunos />} />
+            <Route path="alunos/:id" element={<Aluno />} />
+            <Route path="alunos/:id/anamnese" element={<Anamnese />} />
+            <Route path="fichas/:id" element={<Ficha />} />
+            <Route path="biblioteca" element={<Biblioteca />} />
+            <Route path="modelos" element={<Modelos />} />
+            <Route path="perfil" element={<Perfil />} />
+            <Route path="*" element={<Hoje />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </ProvedorAvisos>
   );
 }

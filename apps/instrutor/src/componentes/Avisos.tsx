@@ -3,33 +3,35 @@ import {
   Botao,
   Cartao,
   Conteudo,
+  Marcacao,
   Mensagem,
   mensagemDeErro,
   useAviso,
   useCarregar,
 } from '@apice/ui';
 import {
+  avisoDeDor,
   desligarAvisos,
   ligarAvisos,
   situacaoAvisos,
   testarAviso,
-  type SituacaoAvisos,
+  type EstadoAvisos,
 } from '../dados';
 
-/** Perfil: liga a notificação no celular quando um aluno envia a anamnese. */
+/** Perfil: notificação no celular quando um aluno envia a anamnese ou registra dor. */
 export function CartaoAvisos() {
   const avisar = useAviso();
-  const carga = useCarregar(async () => ({ s: await situacaoAvisos() }), []);
+  const carga = useCarregar(situacaoAvisos, []);
   const [ocupado, setOcupado] = useState(false);
 
-  async function fazer(f: () => Promise<SituacaoAvisos | void>, texto: string) {
+  async function fazer(f: () => Promise<EstadoAvisos | void>, texto: string) {
     setOcupado(true);
     try {
-      const s = await f();
-      if (s) carga.setDados(() => ({ s }));
-      if (!s || s === 'ligado') avisar(texto, 'sucesso');
-    } catch (e) {
-      avisar(mensagemDeErro(e), 'erro');
+      const e = await f();
+      if (e) carga.setDados(() => e);
+      if (!e || e.s === 'ligado') avisar(texto, 'sucesso');
+    } catch (err) {
+      avisar(mensagemDeErro(err), 'erro');
     }
     setOcupado(false);
   }
@@ -37,10 +39,11 @@ export function CartaoAvisos() {
   return (
     <Cartao titulo="Avisos no celular">
       <p className="ap-pequeno">
-        O celular avisa quando um aluno termina a anamnese, mesmo com o app fechado.
+        O celular avisa quando um aluno termina a anamnese, mesmo com o app fechado. O aviso não
+        mostra o nome do aluno.
       </p>
       <Conteudo carga={carga}>
-        {({ s }) =>
+        {({ s, dor }) =>
           s === 'sem-suporte' ? (
             <Mensagem>
               Este navegador não mostra avisos. No iPhone, primeiro coloque o app na tela de início
@@ -52,26 +55,48 @@ export function CartaoAvisos() {
               do celular e abra o app de novo.
             </Mensagem>
           ) : s === 'ligado' ? (
-            <div className="ap-linha-botoes">
-              <Botao
+            <>
+              <Marcacao
+                rotulo="Avisar também quando um aluno registrar dor"
+                checked={dor}
                 disabled={ocupado}
-                onClick={() => fazer(testarAviso, 'Aviso de teste enviado.')}
-              >
-                Testar aviso
-              </Botao>
-              <Botao
-                variante="secundario"
-                disabled={ocupado}
-                onClick={() =>
-                  fazer(async () => {
-                    await desligarAvisos();
-                    carga.setDados(() => ({ s: 'desligado' as SituacaoAvisos }));
-                  }, 'Avisos desligados neste aparelho.')
-                }
-              >
-                Desligar avisos
-              </Botao>
-            </div>
+                onChange={(e) => {
+                  const ligado = e.target.checked;
+                  carga.setDados(() => ({ s, dor: ligado }));
+                  fazer(
+                    async () => {
+                      try {
+                        await avisoDeDor(ligado);
+                      } catch (err) {
+                        carga.setDados(() => ({ s, dor: !ligado }));
+                        throw err;
+                      }
+                    },
+                    ligado ? 'Aviso de dor ligado.' : 'Aviso de dor desligado.',
+                  );
+                }}
+              />
+              <div className="ap-linha-botoes">
+                <Botao
+                  disabled={ocupado}
+                  onClick={() => fazer(testarAviso, 'Aviso de teste enviado.')}
+                >
+                  Testar aviso
+                </Botao>
+                <Botao
+                  variante="secundario"
+                  disabled={ocupado}
+                  onClick={() =>
+                    fazer(async () => {
+                      await desligarAvisos();
+                      return { s: 'desligado', dor };
+                    }, 'Avisos desligados neste aparelho.')
+                  }
+                >
+                  Desligar avisos
+                </Botao>
+              </div>
+            </>
           ) : (
             <Botao
               disabled={ocupado}

@@ -5,7 +5,8 @@
   "description": "Banco do Ápice: migrações, regras de acesso (RLS) e testes num Postgres local (PGlite).",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "funcoes": "node montar-funcoes.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1"

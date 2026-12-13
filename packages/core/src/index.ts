@@ -18,3 +18,4 @@ export * from './treino-sessao';
 export * from './evolucao';
 export * from './treino-timer';
 export * from './pagamento';
+export * from './avisos';

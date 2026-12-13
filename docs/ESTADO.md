@@ -1,6 +1,6 @@
 # Estado do projeto Ápice
 
-_Atualizado em 11/12/2026: rodada 2 da Fase 2 (Evolução, Timer, anamnese ampliada, "Meus dados" e link público) concluída._
+_Atualizado em 12/12/2026: Fase 3 (lembretes, aviso de dor, relatórios do mês e velocidade) concluída; Strava adiado._
 
 ## Resumo
 
@@ -31,7 +31,16 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
 
 - [x] **Senha (12/12/2026)**: "Esqueci minha senha" na tela de entrar (link por e-mail que abre "Criar nova senha"), "Alterar senha" ou "Criar senha" (quem entra pelo Google) e "Sair dos outros aparelhos" no Perfil dos dois apps (`packages/ui/src/senha.tsx`). Trocar o e-mail ficou de fora, a pedido do Lucas.
 
-**Fase 2:** só falta ativar e testar o pagamento e os avisos. Lembretes e Strava são da Fase 3.
+**Fase 2:** concluída.
+
+## Fase 3: lembretes e avisos (12/12/2026)
+
+- [x] **Lembrete de treino** no celular do aluno (Perfil → Lembrete de treino, com horário): só em dia com treino e se ele ainda não registrou. Texto: "Hoje é Treino A. Bora?".
+- [x] **Aviso de dor** no celular do instrutor (pode desligar no Perfil). Os avisos agora levam texto, criptografado como manda o padrão da web (RFC 8291, testado com o exemplo oficial).
+- [x] Função `avisos` montada a partir de `supabase/funcoes-fonte/avisos.ts` junto com o motor (`npm run funcoes -w supabase`); relógio a cada 5 minutos com pg_cron (`supabase/agendar/avisos-a-cada-5-min.sql`). Migração `20261212000100_lembretes.sql`.
+- [x] **Relatórios do mês**: do dia 1º ao 7, a aba Hoje mostra os alunos para mandar o relatório do mês anterior, com "Já enviei".
+- [x] **Velocidade**: telas pouco usadas carregam só quando abertas (e continuam funcionando sem internet). Arquivo principal (gzip): instrutor 273 → 248 KB, aluno 252 → 242 KB. O que sobra é quase todo o motor, o React e o Supabase, que a tela inicial precisa.
+- [ ] **Strava: adiado** (decisão do Lucas). Em 2026 o Strava exige assinatura paga para criar a integração, limita a 10 atletas sem aprovação e o contrato diz que os dados de um atleta só podem ser mostrados a ele mesmo. Antes de fazer: perguntar ao Strava se o professor pode ver a corrida do aluno.
 
 ## Fase 2: rodada 1, novo layout (concluída)
 
@@ -138,7 +147,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] migração `20261211000100_link_publico.sql` (link público de cadastro) aplicada em 11/12/2026;
    - [x] pagamento pelo Mercado Pago ativado com a chave de produção; Pix real de R$ 1 recebido em 12/12/2026;
    - [ ] testar a assinatura no cartão (quem paga precisa de conta no Mercado Pago com o mesmo e-mail);
-   - [ ] avisos no celular: `docs/avisos.md` (migração e função);
+   - [ ] avisos e lembretes no celular: `docs/avisos.md` (duas migrações, o relógio e a função);
    - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos.
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
@@ -173,5 +182,5 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 ## Próximos passos
 
 - Terminar a lista "Falta fazer" acima (avisos no celular e teste do cartão).
-- Fases 0, 1 e 2 concluídas. Próxima: **Fase 3** (`prompts/03-integracoes.md`): lembrete de treino no celular do aluno, Strava e relatório mensal automático.
+- Fases 0 a 3 concluídas (Strava adiado). Próxima: **Fase 4** (`prompts/04-lancamento.md`).
 - Depois: **Fase 4** (`prompts/04-lancamento.md`): beta com 3 a 5 alunos, revisão de segurança, termos com advogado, e-mail próprio (SMTP), página de apresentação.

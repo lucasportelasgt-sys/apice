@@ -27,6 +27,10 @@ O uso de informações recebidas das APIs do Google segue a [Política de dados 
 
 Quando o aluno paga pelo app, o Ápice envia ao **Mercado Pago**, que processa o pagamento, o primeiro nome, o e-mail, o valor e o plano (musculação, corrida ou os dois). Os dados do cartão são digitados direto no site do Mercado Pago, que segue a [própria política de privacidade](https://www.mercadopago.com.br/privacidade). Nenhum dado de saúde é enviado.
 
+## Avisos no celular
+
+Se você ligar os avisos (o lembrete de treino, para o aluno), o Ápice guarda o endereço que o navegador do seu celular cria para receber notificações, as chaves que protegem o texto e o horário escolhido. O aviso passa pelo serviço de notificações do seu celular (Google ou Apple) já criptografado e nunca leva dado de saúde: só textos como "Hoje é Treino A. Bora?". Desligar no Perfil apaga esses dados.
+
 ## Para que usamos
 
 - Montar um treino seguro e adequado a cada aluno.

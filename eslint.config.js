@@ -15,6 +15,7 @@ export default tseslint.config(
       'apps/timer/**',
       'packages/motor/src/engine.js',
       'packages/motor/test/**',
+      'supabase/functions/avisos/**',
       'test-results/**',
       'playwright-report/**',
     ],

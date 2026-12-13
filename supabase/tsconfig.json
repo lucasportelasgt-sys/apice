@@ -1,5 +1,6 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["testes/**/*.ts", "functions/**/*.ts"]
+  "exclude": ["functions/avisos/**"],
+  "include": ["testes/**/*.ts", "functions/**/*.ts", "funcoes-fonte/**/*.ts"]
 }
