@@ -5,6 +5,7 @@ import {
   Botao,
   Cartao,
   CartaoInstalar,
+  CartaoReportar,
   CartaoSenha,
   Mensagem,
   SeletorTema,
@@ -73,6 +74,7 @@ export function Perfil() {
       </Cartao>
       <CartaoInstalar titulo="Instalar o app" />
       {alunoId ? <MeusDados alunoId={alunoId} nome={nome} prof={prof} /> : null}
+      <CartaoReportar versao={__VERSAO_APP__} paraQuem="o seu professor" />
       <Botao variante="secundario" onClick={() => sair()}>
         Sair
       </Botao>

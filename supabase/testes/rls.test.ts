@@ -27,6 +27,7 @@ const ARQUIVOS = {
   'pagamento.sql': { nome: 'pagamentos pelo Mercado Pago', minimo: 16 },
   'avisos.sql': { nome: 'avisos no celular', minimo: 7 },
   'lembretes.sql': { nome: 'lembrete de treino', minimo: 8 },
+  'feedback.sql': { nome: 'reportar problema', minimo: 14 },
   'painel.sql': { nome: 'painel do dia e comentários', minimo: 14 },
   'dois_instrutores.sql': {
     nome: 'varredura com dois instrutores (todas as tabelas e Storage)',
@@ -50,6 +51,7 @@ beforeAll(async () => {
   await db.exec(ler('migrations/20261211000200_mercado_pago.sql'));
   await db.exec(ler('migrations/20261211000300_avisos.sql'));
   await db.exec(ler('migrations/20261212000100_lembretes.sql'));
+  await db.exec(ler('migrations/20261213000100_feedback.sql'));
   await db.exec(ler('termos/publicar-termo-v0.1.sql'));
   await db.exec(ler('termos/publicar-termo-v0.1.sql'));
   const t = await db.query<{ texto: string }>(

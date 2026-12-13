@@ -5,6 +5,7 @@ import {
   Campo,
   Cartao,
   CartaoInstalar,
+  CartaoReportar,
   CartaoSenha,
   Conteudo,
   mensagemDeErro,
@@ -23,6 +24,7 @@ import {
 } from '../dados';
 import { CartaoLinkPublico } from '../componentes/LinkPublico';
 import { CartaoAvisos } from '../componentes/Avisos';
+import { CartaoProblemas } from '../componentes/Problemas';
 import { CartaoMercadoPago } from '../componentes/MercadoPago';
 import { baixarArquivo } from '../exportar/arquivo';
 import { identidadeDoPerfil, prepararLogo } from '../exportar/identidade';
@@ -49,6 +51,8 @@ export function Perfil() {
       </Cartao>
       <CartaoInstalar titulo="Instalar o app" />
       <CartaoBackup />
+      <CartaoProblemas />
+      <CartaoReportar versao={__VERSAO_APP__} paraQuem="quem cuida do Ápice" />
       <Botao variante="secundario" onClick={() => sair()}>
         Sair
       </Botao>

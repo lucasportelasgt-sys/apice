@@ -19,3 +19,4 @@ export * from './evolucao';
 export * from './treino-timer';
 export * from './pagamento';
 export * from './avisos';
+export * from './feedback';

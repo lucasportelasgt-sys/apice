@@ -16,3 +16,4 @@ export * from './aluno/TreinoAluno';
 export * from './aluno/TreinoEmAndamento';
 export * from './aluno/Instalar';
 export * from './aluno/TimerTreino';
+export * from './reportar';
