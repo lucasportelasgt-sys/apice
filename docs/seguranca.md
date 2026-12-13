@@ -35,6 +35,26 @@ O Supabase tem dois assistentes que olham o banco de verdade. Só você tem aces
 
 Qualquer outro item, me mande que eu explico e corrijo.
 
+## Resultado dos assistentes (13/12/2026)
+
+O Lucas rodou os dois assistentes depois das migrações da Fase 4. Nenhum erro (vermelho).
+
+**Security Advisor: 7 avisos, nenhum a corrigir.**
+
+- 6 avisos de funções `security definer` que o app chama: `aceitar_convite`, `entrar_pelo_link`, `marcar_comentario_lido`, `meu_perfil` e `ver_link_publico` (esta aparece 2 vezes). São de propósito.
+  - Cada uma confere quem está logado (`auth.uid()`).
+  - Só `ver_link_publico` funciona sem login, e só devolve o treino de um link ativo (risco aceito acima).
+- "Leaked Password Protection Disabled": a proteção contra senhas vazadas só existe no plano Pro do Supabase. Fica para quando houver mais alunos. Hoje vale o mínimo de 8 caracteres.
+
+**Performance Advisor: 18 avisos e 11 sugestões.**
+
+- 8 sugestões "Unindexed foreign keys": corrigidas com a migração `20261213000300_indices.sql`. Um teste (`supabase/testes/seguranca.sql`) avisa se aparecer outra chave sem índice.
+- 3 sugestões "Unused Index" (`feedback` e `lembretes_aparelhos`): as tabelas são novas e ainda estão vazias, por isso os índices ainda não foram usados. Ficam.
+- 18 avisos "Multiple Permissive Policies": a mesma tabela tem uma regra para o instrutor e outra para o aluno, e o banco testa as duas.
+  - Com poucos alunos, a diferença de velocidade não se nota.
+  - Juntar as regras numa só aumentaria o risco de abrir um furo.
+  - Fica assim, e só revemos se o app ficar lento com muitos alunos.
+
 ## Regras que valem sempre
 
 - Nunca coloque no repositório dados reais de alunos nem chaves secretas.

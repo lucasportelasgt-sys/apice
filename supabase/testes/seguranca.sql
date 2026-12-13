@@ -60,6 +60,16 @@ select pg_temp.oksg('o instrutor pode desligar a conta do aluno', (select user_i
 
 reset role;
 select set_config('request.jwt.claims', '', false);
+
+-- Performance Advisor: nenhuma chave estrangeira do app fica sem índice
+select pg_temp.oksg('toda chave estrangeira tem índice', not exists (
+  select 1 from pg_constraint c
+   where c.contype = 'f' and c.connamespace = 'public'::regnamespace
+     and not exists (
+       select 1 from pg_index i
+        where i.indrelid = c.conrelid
+          and (i.indkey::int2[])[0:array_length(c.conkey, 1) - 1] = c.conkey)));
+
 select e.i::int as n, e.v ->> 'teste' as teste, (e.v ->> 'ok')::boolean as ok, e.v ->> 'detalhe' as detalhe
   from jsonb_array_elements(current_setting('teste.sg')::jsonb) with ordinality as e(v, i)
  order by n;
