@@ -164,7 +164,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] avisos e lembretes no celular ativados em 12/12/2026 (migrações, relógio e função); teste chegou no celular do instrutor e no do aluno;
    - [x] migrações da Fase 4 `20261213000100_feedback.sql` e `20261213000200_seguranca.sql` aplicadas em 13/12/2026;
    - [x] Security Advisor e Performance Advisor rodados em 13/12/2026 (resultado em `docs/seguranca.md`);
-   - [ ] migração `20261213000300_indices.sql` (índices pedidos pelo Performance Advisor);
+   - [x] migração `20261213000300_indices.sql` (índices pedidos pelo Performance Advisor) aplicada em 13/12/2026;
    - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos.
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
@@ -198,7 +198,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 
 ## Próximos passos
 
-- Terminar a lista "Falta fazer" acima (migração dos índices e teste do cartão).
+- Terminar a lista "Falta fazer" acima (teste do cartão).
 - **Beta** com 3 a 5 alunos (`docs/beta.md`), por 2 a 4 semanas, e corrigir o que aparecer.
 - Levar `docs/legal/` a um advogado.
 - Depois do beta: e-mail próprio, Play Store e vários instrutores, cada um com o "ok" do Lucas (têm custo).
