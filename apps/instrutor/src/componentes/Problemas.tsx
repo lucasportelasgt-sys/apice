@@ -56,7 +56,7 @@ export function CartaoProblemas() {
           ) : !lista.length ? (
             <p className="ap-pequeno ap-suave">Nenhum problema reportado.</p>
           ) : (
-            <ul className="ap-lista-simples" aria-label="Problemas reportados">
+            <ul className="ap-lista-simples ap-lista-sem-marca" aria-label="Problemas reportados">
               {lista.map((f) => (
                 <li key={f.id}>
                   <p className="ap-pequeno ap-suave">

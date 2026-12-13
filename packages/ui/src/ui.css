@@ -808,6 +808,10 @@ a.ap-botao {
   margin: 0;
   padding-left: 1.2em;
 }
+.ap-lista-sem-marca {
+  list-style: none;
+  padding-left: 0;
+}
 .ap-lista-simples li {
   margin: var(--espaco-xs) 0;
 }

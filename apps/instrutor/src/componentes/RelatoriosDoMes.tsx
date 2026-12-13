@@ -44,7 +44,7 @@ export function RelatoriosDoMes({ hoje, alunos }: { hoje: string; alunos: Aluno[
       <p className="ap-pequeno ap-suave">
         Mande o resumo do mês para cada aluno: abra, confira e toque em Enviar pelo WhatsApp.
       </p>
-      <ul className="ap-lista-simples" aria-label="Relatórios do mês">
+      <ul className="ap-lista-simples ap-lista-sem-marca" aria-label="Relatórios do mês">
         {faltam.map((a) => (
           <li key={a.id} className="ap-linha-botoes">
             <Link

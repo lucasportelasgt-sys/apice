@@ -47,12 +47,36 @@ test('Testes internos do timer original passam', async ({ page }) => {
   await expect(page.locator('#resumo')).toContainText('testes passaram');
 });
 
-test('Página inicial leva aos três apps', async ({ page }) => {
+test('Página de apresentação: apps, fotos, termos e privacidade', async ({ page }) => {
   await page.goto('/');
-  for (const nome of ['Sou aluno', 'Sou instrutor', 'Timer']) {
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('musculação e corrida');
+  for (const nome of [
+    'Sou aluno',
+    'Sou instrutor',
+    'Timer grátis',
+    'Termos de uso',
+    'Política de privacidade',
+  ]) {
     await expect(page.getByRole('link', { name: nome })).toBeVisible();
   }
+  const fotos = page.getByRole('img', { name: /^Tela do Ápice/ });
+  await expect(fotos).toHaveCount(3);
+  for (const foto of await fotos.all()) {
+    await foto.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => foto.evaluate((i) => (i as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
   await conferirCelular(page);
+  await page.getByRole('link', { name: 'Termos de uso' }).click();
+  await expect(page.getByRole('heading', { name: 'Termos de uso do Ápice' })).toBeVisible();
+  await expect(page.getByText('advogado')).toHaveCount(0);
+  await page.goto('/privacidade/');
+  await expect(
+    page.getByRole('heading', { name: 'Política de privacidade do Ápice' }),
+  ).toBeVisible();
+  await expect(page.getByText('Entrar com Google').first()).toBeVisible();
+  await expect(page.getByText('advogado')).toHaveCount(0);
 });
 
 for (const app of ['instrutor', 'aluno']) {
