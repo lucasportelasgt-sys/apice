@@ -1,6 +1,6 @@
 # Estado do projeto Ápice
 
-_Atualizado em 12/12/2026: Fase 3 (lembretes, aviso de dor, relatórios do mês e velocidade) concluída; Strava adiado._
+_Atualizado em 13/12/2026: Fase 4 (beta, segurança, termos, página de apresentação e planos) pronta; falta o Lucas ativar e chamar os alunos do beta._
 
 ## Resumo
 
@@ -32,6 +32,20 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
 - [x] **Senha (12/12/2026)**: "Esqueci minha senha" na tela de entrar (link por e-mail que abre "Criar nova senha"), "Alterar senha" ou "Criar senha" (quem entra pelo Google) e "Sair dos outros aparelhos" no Perfil dos dois apps (`packages/ui/src/senha.tsx`). Trocar o e-mail ficou de fora, a pedido do Lucas.
 
 **Fase 2:** concluída.
+
+## Fase 4: beta e preparo para vender (13/12/2026)
+
+- [x] **Reportar problema** nos dois apps (Perfil). O instrutor vê e marca como resolvido em Perfil → Problemas reportados. Tabela `feedback` (migração `20261213000100_feedback.sql`), com limite de 20 relatos por dia por pessoa.
+- [x] **Roteiro do beta**: `docs/beta.md` (checklist do aluno e do instrutor e mensagem pronta para o WhatsApp).
+- [x] **Revisão de segurança**: `docs/seguranca.md`.
+  - A varredura com dois instrutores agora cobre todas as tabelas.
+  - Corrigido: a conta do aluno só se liga pelo convite (migração `20261213000200_seguranca.sql`).
+- [x] **Termos de uso e Política de privacidade** (rascunhos para advogado) em `docs/legal/`, publicados em `/termos/` e `/privacidade/`, com link na tela de entrar. As notas para o advogado não vão para o site.
+- [x] **Página de apresentação** na raiz do site, com fotos das telas usando dados fictícios (`FOTOS=1 npx playwright test e2e/apresentacao.spec.ts`). O botão do WhatsApp aparece quando o número é preenchido em `scripts/apresentacao/contato.json`.
+- [x] **Planos, sem nada implementado**:
+  - vários instrutores e cobrança: `docs/plano-multi-instrutor.md`;
+  - lojas: `docs/lojas.md`;
+  - e-mail próprio: `docs/email.md`.
 
 ## Fase 3: lembretes e avisos (12/12/2026)
 
@@ -148,6 +162,8 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] pagamento pelo Mercado Pago ativado com a chave de produção; Pix real de R$ 1 recebido em 12/12/2026;
    - [ ] testar a assinatura no cartão (quem paga precisa de conta no Mercado Pago com o mesmo e-mail);
    - [x] avisos e lembretes no celular ativados em 12/12/2026 (migrações, relógio e função); teste chegou no celular do instrutor e no do aluno;
+   - [ ] migrações da Fase 4: `20261213000100_feedback.sql` e `20261213000200_seguranca.sql`;
+   - [ ] Security Advisor e Performance Advisor do Supabase (`docs/seguranca.md`): mandar o resultado;
    - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos.
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
@@ -163,7 +179,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
   - revisar na Fase 1 se o motor deve converter também.
 - **Termo de consentimento**: a versão 0.1 está publicada desde 06/12/2026 (sem termo publicado, o aluno não conseguiria mandar a anamnese, pela regra de LGPD no banco). O texto provisório é o v0.1 (`docs/termo-v0.1.md`); a revisão com advogado fica para a Fase 4. Depois de publicado, não mudar o texto: publicar uma versão nova (os alunos aceitam de novo antes de mandar dados de saúde).
 - **`npm audit`**: 4 alertas moderados no `workbox-build`, que o gerador de PWA usa só durante o build. Não afetam o app publicado. A correção sugerida quebra o plugin, então esperar uma versão nova.
-- **E-mails do Supabase grátis**: o limite por hora é baixo. Serve para o beta; um SMTP próprio fica para a Fase 4.
+- **E-mails do Supabase grátis**: o limite por hora é baixo. Serve para o beta; o passo a passo do e-mail próprio está em `docs/email.md` (precisa de domínio, cerca de R$ 40 por ano).
 
 ## Decisões tomadas
 
@@ -181,6 +197,8 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 
 ## Próximos passos
 
-- Terminar a lista "Falta fazer" acima (avisos no celular e teste do cartão).
-- Fases 0 a 3 concluídas (Strava adiado). Próxima: **Fase 4** (`prompts/04-lancamento.md`).
-- Depois: **Fase 4** (`prompts/04-lancamento.md`): beta com 3 a 5 alunos, revisão de segurança, termos com advogado, e-mail próprio (SMTP), página de apresentação.
+- Terminar a lista "Falta fazer" acima (migrações da Fase 4, Advisors e teste do cartão).
+- Mandar o número do WhatsApp para a página de apresentação.
+- **Beta** com 3 a 5 alunos (`docs/beta.md`), por 2 a 4 semanas, e corrigir o que aparecer.
+- Levar `docs/legal/` a um advogado.
+- Depois do beta: e-mail próprio, Play Store e vários instrutores, cada um com o "ok" do Lucas (têm custo).
