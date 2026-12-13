@@ -314,7 +314,7 @@
   border-radius: var(--raio-pilula);
   background: var(--cor-perigo);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 18px;
   text-align: center;
 }
@@ -580,7 +580,7 @@ a.ap-botao {
   height: auto;
 }
 .ap-grafico__eixo {
-  font-size: 10px;
+  font-size: 12px;
   fill: var(--cor-texto-suave);
 }
 .ap-chip--sucesso {
@@ -1876,7 +1876,7 @@ a.ap-botao {
 }
 .ap-al-relogio {
   font-variant-numeric: tabular-nums;
-  font-size: 1.4rem;
+  font-size: var(--tamanho-grande);
   font-weight: 700;
   color: var(--cor-primaria);
 }
@@ -1915,22 +1915,35 @@ a.ap-botao {
 .ap-al-series {
   margin-top: var(--espaco-s);
 }
+/* Números grandes para ler de longe na academia; as colunas encolhem sem rolar para o lado. */
 .ap-al-serie {
   display: grid;
-  grid-template-columns: 2.5em 1fr 1fr 52px;
+  grid-template-columns: 2.25rem minmax(0, 1fr) minmax(0, 1fr) 52px;
   align-items: center;
   gap: var(--espaco-s);
   padding: var(--espaco-xs) 0;
 }
+.ap-al-serie > [role='cell']:first-child {
+  font-size: var(--tamanho-grande);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
 .ap-al-serie--cab {
   font-size: var(--tamanho-pequeno);
   color: var(--cor-texto-suave);
+  text-align: center;
 }
 .ap-al-serie input {
   width: 100%;
-  min-height: var(--toque-minimo);
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 var(--espaco-xs);
   text-align: center;
   font: inherit;
+  font-size: var(--tamanho-grande);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-s);
   background: var(--cor-fundo);
@@ -1978,7 +1991,8 @@ a.ap-botao {
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.3);
 }
 .ap-al-descanso b {
-  font-size: 1.3rem;
+  font-size: var(--tamanho-enorme);
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 .ap-al-descanso__barra {
@@ -2172,8 +2186,11 @@ button.ap-link-toque {
   color: var(--cor-texto-suave);
   min-height: 1.5em;
 }
+.ap-timer__info {
+  font-size: var(--tamanho-titulo);
+}
 .ap-timer__fase {
-  font-size: 1.6rem;
+  font-size: var(--tamanho-grande);
   min-height: 2.6em;
   display: flex;
   align-items: center;

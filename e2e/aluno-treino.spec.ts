@@ -177,6 +177,13 @@ test('Treino em andamento: séries, descanso, vídeo, aviso de dor e finalizar c
   await primeiro.getByLabel(`Repetições da série 1 de ${nome}`).fill('10');
   await primeiro.getByRole('button', { name: `Série 1 de ${nome} feita` }).click();
   await expect(page.getByRole('status')).toContainText('Descanso');
+  // Letras grandes para ler na academia: carga e reps com 28 px, descanso com 40 px
+  const tamanho = (l: ReturnType<typeof page.locator>) =>
+    l.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(await tamanho(primeiro.getByLabel(`Repetições da série 1 de ${nome}`))).toBe(28);
+  expect(await tamanho(primeiro.getByLabel(`Carga da série 1 de ${nome}`))).toBe(28);
+  expect(await tamanho(page.getByRole('status').locator('b'))).toBe(40);
+  await conferirCelular(page);
   await page.getByRole('button', { name: 'Pular' }).click();
   await expect(page.getByRole('status')).toHaveCount(0);
 
