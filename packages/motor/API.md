@@ -19,6 +19,7 @@ Os testes são `test_dores.js` (mais de 300 mil verificações), `test_corrida.j
   - Regiões de dor: lombar, joelho, ombro, quadril, punho, tornozelo, cervical.
 - **Gestação e pós-parto**: `estado` ('nenhum', 'gestante', 'posparto'), campos `gest*` e `pp*`.
 - **Testes**: `testes{}` e `rm{}`.
+- **Reavaliação**: `exerciciosAnteriores` (lista de ids da ficha atual do aluno). Na ficha nova, os principais (papel 'P') continuam os mesmos, para comparar a carga, e os acessórios (papel 'A') trocam por opções seguras que o aluno ainda não fez, quando existem. É só uma penalidade na pontuação (`pontuar`): a segurança continua em `permitido`. Sem a lista, a ficha sai igual à de sempre.
 
 ## Funções principais
 

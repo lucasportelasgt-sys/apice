@@ -252,6 +252,21 @@ test('Gerar ficha pela anamnese; gerar de novo no mesmo dia substitui', async ({
   expect(erros).toEqual([]);
 });
 
+test('Reavaliação: a ficha nova mantém os principais e conta os acessórios trocados', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  await page.goto(`/instrutor/#/alunos/${ID_A1}/anamnese`);
+  await expect(page.getByRole('heading', { name: 'Anamnese de Bruna Fictícia' })).toBeVisible();
+  await page.getByRole('button', { name: 'Gerar ficha' }).click();
+  await expect(page.getByText(/\d+ acessórios? trocados? nesta ficha\./)).toBeVisible();
+  await expect(page).toHaveURL(/#\/fichas\//);
+  const doA1 = banco.fichas.filter((f) => f.aluno_id === ID_A1);
+  expect(doA1).toHaveLength(2);
+  expect(doA1.find((f) => f.id === ID_FICHA_A1)!.ativa).toBe(false);
+  expect(erros).toEqual([]);
+});
+
 test('Hoje: treino do dia, navegar entre dias e registrar treino com sugestão de carga', async ({
   page,
 }) => {
@@ -421,6 +436,11 @@ test('Biblioteca: filtra, busca e salva o meu vídeo de um exercício', async ({
   const erros = vigiarErros(page);
   await page.goto('/instrutor/#/biblioteca');
   await expect(page.getByRole('heading', { name: 'Referências principais' })).toBeVisible();
+  // O documento completo abre no próprio site, conferido.
+  const doc = page.getByRole('link', { name: 'Abrir o documento' });
+  expect(new URL(await doc.evaluate((a) => (a as HTMLAnchorElement).href)).pathname).toBe(
+    '/base-cientifica/',
+  );
   const lista = page.getByRole('list', { name: 'Exercícios da biblioteca' });
   await expect(lista.getByRole('listitem').first()).toBeVisible();
   const total = await lista.getByRole('listitem').count();

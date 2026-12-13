@@ -19,18 +19,68 @@ async function contarRegistros(fichaId: string): Promise<number> {
   return l.length;
 }
 
+/** Ids de todos os exercícios de uma ficha. */
+export function idsDoPlano(plano: Plano): string[] {
+  return [
+    ...new Set(
+      (plano.sessoes || []).flatMap((s) => (s.blocos || []).flatMap((b) => b.itens.map((it) => it.id))),
+    ),
+  ];
+}
+
+/** Quantos acessórios (papel 'A') da ficha nova não estavam na lista anterior. */
+export function contarAcessoriosTrocados(plano: Plano, anteriores: string[]): number {
+  const ant = new Set(anteriores);
+  return (plano.sessoes || [])
+    .flatMap((s) => (s.blocos || []).flatMap((b) => b.itens))
+    .filter((it) => it.papel === 'A' && !ant.has(it.id)).length;
+}
+
 /**
  * Gera a ficha com o motor e salva como a ficha ativa do aluno.
  * Regra do app atual: gerar de novo no mesmo dia, sem treino registrado, substitui a anterior.
  * Senão, a ficha ativa vai para o histórico e a nova passa a ser a ativa.
- * Devolve a ficha salva e se substituiu a anterior.
+ * Se o aluno já tem ficha, o motor recebe os exercícios dela (exerciciosAnteriores): os principais
+ * ficam, para comparar a carga, e os acessórios trocam. Ao substituir a ficha de hoje, a referência
+ * é a ficha de antes dela, para gerar de novo não trocar os acessórios outra vez.
+ * Devolve a ficha salva, se substituiu a anterior e quantos acessórios trocou (null na 1ª ficha).
  */
 export async function gerarESalvarFicha(
   alunoId: string,
   anamnese: FormAnamnese,
   hoje = new Date(),
-): Promise<{ ficha: Ficha; substituiu: boolean }> {
-  const { plano } = gerar(structuredClone(anamnese));
+): Promise<{ ficha: Ficha; substituiu: boolean; acessoriosTrocados: number | null }> {
+  const ativas = checar(
+    await supabase().from('fichas').select('*').eq('aluno_id', alunoId).eq('ativa', true),
+    'carregar a ficha ativa',
+  ) as Ficha[];
+  const atual = ativas[0];
+  const substituir =
+    !!atual &&
+    dataISO(new Date(atual.criada_em)) === dataISO(hoje) &&
+    (await contarRegistros(atual.id)) === 0;
+
+  let referencia: Ficha | undefined = substituir ? undefined : atual;
+  if (substituir) {
+    const antigas = checar(
+      await supabase()
+        .from('fichas')
+        .select('*')
+        .eq('aluno_id', alunoId)
+        .eq('ativa', false)
+        .order('criada_em', { ascending: false })
+        .limit(1),
+      'carregar a ficha anterior',
+    ) as Ficha[];
+    referencia = antigas[0];
+  }
+  const anteriores = referencia?.plano ? idsDoPlano(referencia.plano as Plano) : [];
+
+  const { plano } = gerar({
+    ...structuredClone(anamnese),
+    ...(anteriores.length ? { exerciciosAnteriores: anteriores } : {}),
+  });
+  const acessoriosTrocados = anteriores.length ? contarAcessoriosTrocados(plano, anteriores) : null;
   const campos = {
     anamnese,
     plano,
@@ -38,22 +88,13 @@ export async function gerarESalvarFicha(
     semanas: plano.semanas,
     atualizado_em: new Date().toISOString(),
   };
-  const ativas = checar(
-    await supabase().from('fichas').select('*').eq('aluno_id', alunoId).eq('ativa', true),
-    'carregar a ficha ativa',
-  ) as Ficha[];
-  const atual = ativas[0];
 
-  if (
-    atual &&
-    dataISO(new Date(atual.criada_em)) === dataISO(hoje) &&
-    (await contarRegistros(atual.id)) === 0
-  ) {
+  if (atual && substituir) {
     const ficha = checar(
       await supabase().from('fichas').update(campos).eq('id', atual.id).select('*').single(),
       'substituir a ficha de hoje',
     ) as Ficha;
-    return { ficha, substituiu: true };
+    return { ficha, substituiu: true, acessoriosTrocados };
   }
 
   // Uma ficha ativa por aluno (regra do banco): primeiro a antiga vai para o histórico.
@@ -72,7 +113,7 @@ export async function gerarESalvarFicha(
         .single(),
       'salvar a ficha nova',
     ) as Ficha;
-    return { ficha, substituiu: false };
+    return { ficha, substituiu: false, acessoriosTrocados };
   } catch (e) {
     // Se a nova não salvou, a anterior volta a ser a ativa.
     if (atual) await supabase().from('fichas').update({ ativa: true }).eq('id', atual.id);

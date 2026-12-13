@@ -138,11 +138,20 @@ function EditorAnamnese({
     setSalvandoTudo(true);
     try {
       const { f } = await salvarTudo();
-      const { ficha, substituiu } = await gerarESalvarFicha(alunoRef.current.id, f);
+      const { ficha, substituiu, acessoriosTrocados } = await gerarESalvarFicha(
+        alunoRef.current.id,
+        f,
+      );
+      const trocas =
+        acessoriosTrocados == null
+          ? ''
+          : acessoriosTrocados === 1
+            ? ' 1 acessório trocado nesta ficha.'
+            : ` ${acessoriosTrocados} acessórios trocados nesta ficha.`;
       avisar(
-        substituiu
+        (substituiu
           ? 'Ficha gerada. Ela substituiu a gerada hoje, que não tinha treinos.'
-          : 'Ficha gerada e salva como a ficha atual.',
+          : 'Ficha gerada e salva como a ficha atual.') + trocas,
         'sucesso',
       );
       navegar(`/fichas/${ficha.id}`);

@@ -46,6 +46,12 @@ export interface Anamnese {
   duracao?: number | string;
   /** true = igual ao motor original, sem os exercícios a mais quando sobra tempo (usado nos testes). */
   semExerciciosExtras?: boolean;
+  /**
+   * Ids dos exercícios da ficha anterior (reavaliação). Os principais (papel 'P') saem iguais,
+   * para comparar a carga; os acessórios (papel 'A') dão preferência a opções seguras que o aluno ainda não fez.
+   * Sem a lista (ou com lista vazia), o plano sai igual ao de sempre.
+   */
+  exerciciosAnteriores?: string[];
   local?: 'academia' | 'casa' | 'peso_corporal' | 'ar_livre';
   equip?: string[];
   metodo?: string;
@@ -346,6 +352,8 @@ export interface Contexto {
   alertas: Alerta[];
   dores: Partial<Record<RegiaoDor, DorAnamnese & { max?: number }>>;
   local: string;
+  /** Ids de exerciciosAnteriores (vazio quando a anamnese não traz a lista). */
+  anteriores: Set<string>;
   [campo: string]: unknown;
 }
 

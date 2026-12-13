@@ -461,6 +461,7 @@ var module = void 0;
   function analisar2(a) {
     a = a || {};
     const ctx = { alertas: [], regras: [], excl: /* @__PURE__ */ new Set(), notas: [], perfis: [] };
+    ctx.anteriores = new Set(Array.isArray(a.exerciciosAnteriores) ? a.exerciciosAnteriores.filter((x) => typeof x === "string") : []);
     const push = (nivel, texto, ref) => ctx.alertas.push({ nivel, texto, ref });
     const regra = (texto, ref) => ctx.regras.push({ texto, ref });
     ctx.nome = (a.nome || "").trim() || "Aluno(a)";
@@ -834,11 +835,13 @@ var module = void 0;
     if (estrito.length) return estrito;
     return EX2.filter((e) => ps.includes(e.p) && permitido2(e, ctx, true));
   }
+  const PENA_ANTERIOR = 8;
   function pontuar(e, ctx, papel, usados) {
     let s = e.pr * 2;
     const alvoLv = ctx.nv === 0 ? 1 : ctx.nv === 1 ? 1.6 : 2.3;
     s -= Math.abs(e.lv - alvoLv) * 1.5;
     s -= (usados[e.id] || 0) * (ctx.nv === 0 ? 2.5 : 6);
+    if (papel === "A" && ctx.anteriores && ctx.anteriores.has(e.id)) s -= PENA_ANTERIOR;
     const fragil = ctx.idoso || ctx.riscoQueda || ctx.imc != null && ctx.imc >= 35 || ctx.estado !== "nenhum";
     if (e.reg) s += fragil ? 1.5 : -2.5;
     const eqs = e.eq.split(/[|+]/).filter(Boolean);
@@ -1141,6 +1144,19 @@ var module = void 0;
     };
   }
   function gerarSessoes(ctx, seq, seqFreq) {
+    let fixosP = null;
+    if (ctx.anteriores && ctx.anteriores.size) {
+      const ant = ctx.anteriores, trocas = ctx.trocasPadrao;
+      ctx.anteriores = /* @__PURE__ */ new Set();
+      if (trocas) ctx.trocasPadrao = Object.assign({}, trocas);
+      ctx.escolhasP = [];
+      gerarSessoes(ctx, seq, seqFreq);
+      fixosP = ctx.escolhasP;
+      delete ctx.escolhasP;
+      ctx.anteriores = ant;
+      if (trocas) ctx.trocasPadrao = trocas;
+      else delete ctx.trocasPadrao;
+    }
     const usados = {};
     const contMusc = {};
     (seqFreq || seq).forEach((tp) => {
@@ -1153,6 +1169,8 @@ var module = void 0;
     const sess = [];
     const cardioMod = escolherCardio(ctx, false);
     seq.forEach((tp, i) => {
+      const escolhasP = [];
+      if (ctx.escolhasP) ctx.escolhasP[i] = escolhasP;
       if (tp === "REC") {
         sess.push(sessaoRecuperacao(ctx));
         return;
@@ -1160,6 +1178,8 @@ var module = void 0;
       const T = TEMPLATES2[tp];
       vezesTpl[tp] = (vezesTpl[tp] || 0) + 1;
       const naSessao = /* @__PURE__ */ new Set();
+      const fixos = fixosP && fixosP[i] || [];
+      let kP = 0;
       let zona = null;
       if (!ctx.semZonas && ctx.nv >= 1 && ["hipertrofia", "forca"].includes(ctx.objetivo) && ctx.estado === "nenhum" && seq.length >= 2) {
         const n = seq.length;
@@ -1170,7 +1190,14 @@ var module = void 0;
       const itens = [];
       const nomes = [];
       T.slots.forEach(([p, papel]) => {
-        const e = escolherSeguro(p, ctx, papel, usados, naSessao);
+        let e = null;
+        if (papel === "P") {
+          const fixo = fixos[kP++] ? EXI2[fixos[kP - 1]] : null;
+          if (fixo && !naSessao.has(fixo.id)) e = fixo;
+        }
+        const evitar = fixos.length ? /* @__PURE__ */ new Set([...naSessao, ...fixos.slice(kP)]) : naSessao;
+        if (!e) e = escolherSeguro(p, ctx, papel, usados, papel === "P" ? naSessao : evitar);
+        if (papel === "P") escolhasP.push(e ? e.id : null);
         if (!e) return;
         naSessao.add(e.id);
         usados[e.id] = (usados[e.id] || 0) + 1;
