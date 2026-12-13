@@ -30,6 +30,17 @@ export function TelaLogin({ titulo, subtitulo }: { titulo: string; subtitulo?: s
       <Botao variante="secundario" onClick={google}>
         Entrar com Google
       </Botao>
+      <p className="ap-pequeno ap-suave">
+        Ao entrar, você concorda com os{' '}
+        <a className="ap-link-toque" href="../termos/">
+          Termos de uso
+        </a>{' '}
+        e a{' '}
+        <a className="ap-link-toque" href="../privacidade/">
+          Política de privacidade
+        </a>
+        .
+      </p>
     </Pagina>
   );
 }

@@ -51,12 +51,18 @@ fs.writeFileSync(
 </html>
 `,
 );
-// Política de privacidade (o Google pede o link dela para liberar o "Entrar com Google").
-fs.mkdirSync(path.join(site, 'privacidade'), { recursive: true });
-fs.writeFileSync(
-  path.join(site, 'privacidade', 'index.html'),
-  paginaDeTexto(fs.readFileSync(path.join(raiz, 'docs', 'privacidade.md'), 'utf8')),
-);
+// Páginas de texto: Política de privacidade (o Google pede o link dela para liberar o
+// "Entrar com Google") e Termos de uso. A fonte fica em docs/legal/.
+for (const [pasta, arquivo] of [
+  ['privacidade', 'politica-de-privacidade.md'],
+  ['termos', 'termos-de-uso.md'],
+]) {
+  fs.mkdirSync(path.join(site, pasta), { recursive: true });
+  fs.writeFileSync(
+    path.join(site, pasta, 'index.html'),
+    paginaDeTexto(fs.readFileSync(path.join(raiz, 'docs', 'legal', arquivo), 'utf8')),
+  );
+}
 
 /** Converte o Markdown simples da política (títulos ##, listas com -, negrito e links) em HTML. */
 export function paginaDeTexto(md) {
@@ -68,7 +74,9 @@ export function paginaDeTexto(md) {
   const html = [];
   let titulo = 'Ápice';
   let lista = false;
-  for (const bruta of md.split(/\r?\n/)) {
+  // O que vem depois deste marcador (notas para o advogado) não vai para o site.
+  const publico = md.split('<!-- fim da página pública -->')[0];
+  for (const bruta of publico.split(/\r?\n/)) {
     const l = bruta.trim();
     if (lista && !l.startsWith('- ')) {
       html.push('</ul>');
@@ -80,10 +88,10 @@ export function paginaDeTexto(md) {
         titulo = l.slice(3);
         html.push(`<h1>${linha(titulo)}</h1>`);
       } else html.push(`<h2>${linha(l.slice(3))}</h2>`);
-    } else if (l.startsWith('- ')) {
+    } else if (l.startsWith('- ') || /^\d+\. /.test(l)) {
       if (!lista) html.push('<ul>');
       lista = true;
-      html.push(`<li>${linha(l.slice(2))}</li>`);
+      html.push(`<li>${linha(l.replace(/^(- |\d+\. )/, ''))}</li>`);
     } else html.push(`<p>${linha(l)}</p>`);
   }
   if (lista) html.push('</ul>');
