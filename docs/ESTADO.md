@@ -33,6 +33,20 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
 
 **Fase 2:** concluída.
 
+## Fase 5: ajustes antes do beta (13/12/2026)
+
+- [x] **Base científica no site** (`/base-cientifica/`, gerada de `docs/base-cientifica.md`), aberta pela Biblioteca e pela ficha.
+  - Referências conferidas no PubMed (112 de 112, por título, autor e ano) e pelo DOI.
+  - Corrigidos: o primeiro autor de uma referência (Kneffel, e não Grgic), os autores que faltavam e o link de Liu (2014).
+  - Novas referências: Kassiano (2022) e Baz-Valle (2019), sobre variar os exercícios.
+  - O limite de dor de 3/10 é mais cauteloso que o do estudo (5/10), de propósito, e a ficha agora diz isso.
+- [x] **Reavaliação**: a ficha nova de quem já tinha ficha mantém os exercícios principais (para comparar a carga) e troca os acessórios por opções seguras ainda não feitas. Avisa quantos acessórios trocou. Motor: `exerciciosAnteriores`.
+- [x] **17 exercícios novos** (177 no total), entre eles cadeira adutora, encolhimento, rosca Scott, elevação de pernas, leg press horizontal, supino inclinado com barra, remada cavalinho e opções avançadas (pistol, terra sumô, paralelas, barra com peso). Cada um tem a carga por região de dor.
+- [x] **Treino do aluno com números maiores**: carga e repetições em 28 px, descanso em 40 px, e nenhum texto menor que 12 px no app.
+- [x] **Evolução do aluno**: escolhe qualquer exercício e vê o gráfico da carga, o recorde e a última vez.
+- [x] **Vídeos**: `docs/videos.md` com os 30 exercícios que o motor mais usa, para gravar aos poucos.
+- Ficam para depois: fotos de evolução (dado sensível, pede um cuidado de LGPD à parte), conversa dentro do app e lojas de aplicativos.
+
 ## Fase 4: beta e preparo para vender (13/12/2026)
 
 - [x] **Reportar problema** nos dois apps (Perfil). O instrutor vê e marca como resolvido em Perfil → Problemas reportados. Tabela `feedback` (migração `20261213000100_feedback.sql`), com limite de 20 relatos por dia por pessoa.
