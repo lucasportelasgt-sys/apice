@@ -43,7 +43,7 @@ Os testes são `test_dores.js` (mais de 300 mil verificações), `test_corrida.j
 | `calcIdade`, `rm1` | Utilidades. |
 
 ### Dados exportados
-- `EX` e `EXI`: biblioteca de 160 exercícios, com id, nome, padrão, músculos, equipamento, nível e dica.
+- `EX` e `EXI`: biblioteca de 177 exercícios, com id, nome, padrão, músculos, equipamento, nível e dica. Os 17 acrescentados pelo Ápice (etapa 5.3) têm `novo: true` e ficam de fora com `semExerciciosExtras: true`. Encolhimento e cadeira adutora têm padrões próprios (`trapezio` e `adutor`), que não entram nos modelos de treino: aparecem na Biblioteca e no "Trocar".
 - `OBJETIVOS`, `MUSCULOS`, `PADROES`, `LOCAIS`, `DOR_REGIOES`, `PARQ`, `CARGA` e `SEV`.
 
 ## Campos do plano que os apps mais usam

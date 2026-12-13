@@ -32,7 +32,7 @@ const module = undefined;
     agachar: 'Agachar', quadril: 'Dobrar o quadril', unilateral: 'Unilateral de pernas', gluteo: 'Glúteos', emp_h: 'Empurrar à frente', emp_v: 'Empurrar para cima',
     pux_h: 'Puxar à frente (remada)', pux_v: 'Puxar de cima', quad_iso: 'Quadríceps (isolado)', post_iso: 'Posteriores (isolado)', peito_iso: 'Peito (isolado)',
     ombro_iso: 'Ombro lateral', ombro_post: 'Ombro posterior e manguito', biceps: 'Bíceps', triceps: 'Tríceps', panturrilha: 'Panturrilha', core_ae: 'Core anti-extensão',
-    core_ar: 'Core anti-rotação', core_flex: 'Core flexão', carregar: 'Carregar', potencia: 'Potência', equilibrio: 'Equilíbrio', assoalho: 'Assoalho pélvico',
+    core_ar: 'Core anti-rotação', core_flex: 'Core flexão', carregar: 'Carregar', trapezio: 'Trapézio', adutor: 'Adutores', potencia: 'Potência', equilibrio: 'Equilíbrio', assoalho: 'Assoalho pélvico',
     respiracao: 'Respiração', core_prof: 'Core profundo', isometria: 'Isometria (pressão arterial)'
   };
 
@@ -41,7 +41,9 @@ const module = undefined;
   const EX = [];
   function X(id, n, p, m, s, eq, lv, f, d, o) {
     o = o || {};
-    EX.push({ id, n, p, m: m ? m.split(' ') : [], s: s ? s.split(' ') : [], eq: eq || '', lv, f: f ? f.split(' ') : [], d, u: o.u || 'r', pr: o.pr || 2, reg: !!o.reg });
+    const ex = { id, n, p, m: m ? m.split(' ') : [], s: s ? s.split(' ') : [], eq: eq || '', lv, f: f ? f.split(' ') : [], d, u: o.u || 'r', pr: o.pr || 2, reg: !!o.reg };
+    if (o.novo) ex.novo = true; // Ápice (etapa 5.3): fora do motor original (semExerciciosExtras)
+    EX.push(ex);
   }
   // Agachar
   X('agach_cadeira', 'Sentar e levantar da cadeira', 'agachar', 'qu gl', 'ab', '', 1, '', 'Pés na largura do quadril; incline o tronco à frente e levante sem impulso das mãos. Sente devagar.', { reg: true, pr: 2 });
@@ -229,6 +231,24 @@ const module = undefined;
   X('toe_tap', 'Toque do pé no chão (deitada, joelhos a 90°)', 'core_prof', 'ab', '', '', 1, 'supino solo', 'Pernas no ar com joelhos a 90°; solte o ar, ative o transverso e encoste um pé de cada vez no chão sem a lombar sair do chão nem a barriga abaular.', { pr: 2 });
   X('prancha_urso', 'Prancha em 4 apoios (joelhos suspensos)', 'core_ae', 'ab', '', '', 1, 'solo', 'Em 4 apoios, solte o ar, ative o transverso e tire os joelhos 2–3 cm do chão; segure sem abaular a barriga.', { u: 's', pr: 2 });
   X('dead_bug_ext', 'Dead bug com braço e perna estendidos', 'core_ae', 'ab', '', '', 2, 'supino solo', 'Lombar encostada no chão; estenda braço e perna opostos até perto do chão, sem abaular a barriga.', { pr: 2 });
+  // ---- Ápice (etapa 5.3): exercícios comuns em academia brasileira e opções avançadas ----
+  X('leg_press_horiz', 'Leg press horizontal', 'agachar', 'qu gl', '', 'maquina', 1, '', 'Lombar encostada no banco; empurre a plataforma sem travar os joelhos.', { novo: true, pr: 2 });
+  X('pistol', 'Agachamento pistol (uma perna, livre)', 'unilateral', 'qu gl', 'ab', '', 3, 'joelho equilibrio', 'Comece segurando num apoio e descendo até um banco; a outra perna fica à frente.', { novo: true, pr: 1 });
+  X('terra_sumo', 'Levantamento terra sumô com barra', 'quadril', 'po gl qu', 'co ab', 'barra', 3, 'axial valsalva lombar', 'Pés bem afastados e pontas para fora; mãos por dentro das pernas, peito alto.', { novo: true, pr: 1 });
+  X('hip_thrust_maq', 'Elevação pélvica na máquina', 'gluteo', 'gl', 'po', 'maquina', 1, '', 'Costas no apoio e queixo levemente para baixo; suba até alinhar o quadril e segure 1 s.', { novo: true, pr: 2 });
+  X('gluteo_maq', 'Glúteo na máquina (coice)', 'gluteo', 'gl', 'po', 'maquina', 1, '', 'Tronco firme no apoio; empurre a plataforma para trás sem arquear a lombar.', { novo: true, pr: 2 });
+  X('adutora', 'Cadeira adutora', 'adutor', 'qu', 'gl', 'maquina', 1, '', 'Feche as pernas devagar e controle a volta; use só a amplitude confortável.', { novo: true, pr: 1 });
+  X('supino_incl_barra', 'Supino inclinado com barra', 'emp_h', 'pe tr', 'om', 'barra+banco', 2, 'valsalva ombro', 'Banco a 30–45°; a barra desce até a parte de cima do peito.', { novo: true, pr: 2 });
+  X('paralelas', 'Mergulho nas paralelas', 'emp_h', 'pe tr', 'om', 'barra_fixa', 3, 'ombro punho', 'Tronco levemente à frente; desça até os cotovelos a 90°, sem dor no ombro.', { novo: true, pr: 1 });
+  X('remada_cavalinho', 'Remada cavalinho (barra T)', 'pux_h', 'co', 'bi om po', 'barra|maquina', 2, 'lombar', 'Coluna neutra e joelhos levemente dobrados; puxe até o abdômen.', { novo: true, pr: 2 });
+  X('puxada_uni', 'Puxada unilateral no cabo', 'pux_v', 'co', 'bi', 'cabo', 1, '', 'Um braço de cada vez; leve o cotovelo em direção ao quadril.', { novo: true, pr: 2 });
+  X('barra_lastro', 'Barra fixa com peso extra', 'pux_v', 'co', 'bi', 'barra_fixa', 3, 'ombro', 'Só para quem faz 8 ou mais barras limpas; prenda a anilha num cinto.', { novo: true, pr: 1 });
+  X('rosca_scott', 'Rosca Scott', 'biceps', 'bi', '', 'maquina|barra+banco', 1, '', 'Braços apoiados no banco Scott; desça até quase estender, sem travar o cotovelo.', { novo: true, pr: 2 });
+  X('rosca_concentrada', 'Rosca concentrada', 'biceps', 'bi', '', 'halter', 1, '', 'Sentado, cotovelo apoiado na coxa; suba e desça devagar.', { novo: true, pr: 2 });
+  X('encolhimento', 'Encolhimento com halteres', 'trapezio', 'co', '', 'halter', 1, '', 'Suba os ombros em direção às orelhas sem girar e segure 1 s.', { novo: true, pr: 2 });
+  X('encolhimento_barra', 'Encolhimento com barra', 'trapezio', 'co', '', 'barra', 1, '', 'Barra rente às coxas; suba os ombros sem dobrar os cotovelos.', { novo: true, pr: 1 });
+  X('elev_pernas', 'Elevação de pernas deitado', 'core_flex', 'ab', '', '', 2, 'supino solo pressaoAbd lombar', 'Mãos sob o quadril e lombar encostada no chão; desça as pernas só até onde ela não descolar.', { novo: true, pr: 1 });
+  X('elev_pernas_barra', 'Elevação de pernas na barra (suspenso)', 'core_flex', 'ab', 'co', 'barra_fixa', 3, 'pressaoAbd lombar ombro', 'Sem balançar; suba os joelhos (mais fácil) ou as pernas estendidas.', { novo: true, pr: 1 });
 
   const EXI = {}; EX.forEach((e) => { EXI[e.id] = e; });
 
@@ -302,39 +322,39 @@ const module = undefined;
   // forte (7/10 ou mais), recente (menos de 6 semanas) ou após pancada/queda aceita só 1.
   const CARGA_TXT = {
     joelho: {
-      3: 'agach_barra agach_smith hack agach_frontal afundo afundo_halter bulgaro bulgaro_halter step_up_halter passada agach_uni_caixa nordico step_rapido agach_salto salto_caixa salto_horiz saltitos_lat',
-      2: 'agach_livre agach_goblet agach_elastico leg_press agach_sumo afundo_apoio afundo_reverso step_up leg_press_uni cadeira_ext terra sts_rapido eq_estrela flex_joelhos',
-      1: 'agach_cadeira agach_caixa ext_joelho_el ext_joelho_iso cadeira_flexora mesa_flexora flexora_el ponte_deslize stiff_halter rdl_barra kb_terra good_morning_el stiff_uni stiff_uni_halter hip_thrust_sofa hip_thrust_halter hip_thrust_barra caminhada_lat iso_parede eq_unipodal eq_passos farmer suitcase carry_mochila pant_pe pant_uni bird_dog transverso prancha_urso ext_quadril_4ap prancha_lat_joelho kb_swing arremesso_bola'
+      3: 'pistol agach_barra agach_smith hack agach_frontal afundo afundo_halter bulgaro bulgaro_halter step_up_halter passada agach_uni_caixa nordico step_rapido agach_salto salto_caixa salto_horiz saltitos_lat',
+      2: 'leg_press_horiz terra_sumo agach_livre agach_goblet agach_elastico leg_press agach_sumo afundo_apoio afundo_reverso step_up leg_press_uni cadeira_ext terra sts_rapido eq_estrela flex_joelhos',
+      1: 'hip_thrust_maq adutora gluteo_maq agach_cadeira agach_caixa ext_joelho_el ext_joelho_iso cadeira_flexora mesa_flexora flexora_el ponte_deslize stiff_halter rdl_barra kb_terra good_morning_el stiff_uni stiff_uni_halter hip_thrust_sofa hip_thrust_halter hip_thrust_barra caminhada_lat iso_parede eq_unipodal eq_passos farmer suitcase carry_mochila pant_pe pant_uni bird_dog transverso prancha_urso ext_quadril_4ap prancha_lat_joelho kb_swing arremesso_bola'
     },
     ombro: {
-      3: 'desenv_halter desenv_halter_pe desenv_barra pike supino_barra flex_pes_elev crucifixo_incl barra_neg barra_fixa triceps_frances mergulho_banco arremesso_bola flex_explosiva rollout',
+      3: 'supino_incl_barra paralelas barra_lastro elev_pernas_barra desenv_halter desenv_halter_pe desenv_barra pike supino_barra flex_pes_elev crucifixo_incl barra_neg barra_fixa triceps_frances mergulho_banco arremesso_bola flex_explosiva rollout',
       2: 'desenv_maquina desenv_elastico desenv_improv landmine supino_halter supino_incl_halter supino_maquina flexao flex_joelhos flex_fechada voador crossover crucifixo_el elev_lateral elev_lateral_cabo elev_lateral_el ytw ytw_pe remada_curvada remada_austral puxada puxada_neutra puxada_el barra_assist pullover_cabo triceps_cadeira prancha_lateral',
-      1: 'supino_elastico supino_chao flex_inclinada flex_parede elev_lateral_garrafa face_pull crucifixo_inverso crucifixo_inv_maq rot_externa pull_apart remada_baixa remada_apoio remada_uni remada_elastico remada_mochila remada_incl puxada_toalha superman_puxada triceps_testa farmer suitcase carry_mochila prancha prancha_urso prancha_lat_joelho prancha_incl lenhador bird_dog kb_swing'
+      1: 'remada_cavalinho puxada_uni supino_elastico supino_chao flex_inclinada flex_parede elev_lateral_garrafa face_pull crucifixo_inverso crucifixo_inv_maq rot_externa pull_apart remada_baixa remada_apoio remada_uni remada_elastico remada_mochila remada_incl puxada_toalha superman_puxada triceps_testa farmer suitcase carry_mochila prancha prancha_urso prancha_lat_joelho prancha_incl lenhador bird_dog kb_swing'
     },
     lombar: {
-      3: 'agach_barra agach_frontal terra rdl_barra remada_curvada rollout kb_swing desenv_barra',
-      2: 'agach_smith leg_press hack stiff_halter stiff_uni stiff_uni_halter kb_terra good_morning_el hiperextensao afundo_halter bulgaro_halter step_up_halter passada hip_thrust_barra desenv_halter_pe crunch lenhador superman_puxada agach_salto salto_caixa salto_horiz arremesso_bola pant_maquina',
-      1: 'agach_livre agach_goblet agach_elastico agach_sumo agach_caixa afundo afundo_reverso bulgaro step_up remada_uni remada_mochila remada_baixa prancha ytw mesa_flexora nordico ponte_deslize saltitos_lat step_rapido sts_rapido farmer suitcase carry_mochila hip_thrust_halter flexao'
+      3: 'terra_sumo agach_barra agach_frontal terra rdl_barra remada_curvada rollout kb_swing desenv_barra',
+      2: 'remada_cavalinho leg_press_horiz elev_pernas agach_smith leg_press hack stiff_halter stiff_uni stiff_uni_halter kb_terra good_morning_el hiperextensao afundo_halter bulgaro_halter step_up_halter passada hip_thrust_barra desenv_halter_pe crunch lenhador superman_puxada agach_salto salto_caixa salto_horiz arremesso_bola pant_maquina',
+      1: 'hip_thrust_maq gluteo_maq pistol encolhimento_barra elev_pernas_barra agach_livre agach_goblet agach_elastico agach_sumo agach_caixa afundo afundo_reverso bulgaro step_up remada_uni remada_mochila remada_baixa prancha ytw mesa_flexora nordico ponte_deslize saltitos_lat step_rapido sts_rapido farmer suitcase carry_mochila hip_thrust_halter flexao'
     },
     quadril: {
-      3: 'agach_barra agach_frontal hack afundo_halter bulgaro bulgaro_halter passada agach_uni_caixa terra agach_salto salto_caixa salto_horiz saltitos_lat',
-      2: 'agach_livre agach_goblet agach_smith leg_press agach_sumo afundo afundo_reverso step_up step_up_halter leg_press_uni rdl_barra stiff_uni stiff_uni_halter kb_swing step_rapido eq_estrela',
-      1: 'agach_cadeira agach_caixa agach_elastico afundo_apoio stiff_halter kb_terra good_morning_el hiperextensao ponte_uni hip_thrust_sofa hip_thrust_halter hip_thrust_barra abdutora abducao_band ostra caminhada_lat coice_cabo abducao_lado nordico sts_rapido eq_unipodal pant_uni suitcase iso_parede'
+      3: 'terra_sumo pistol agach_barra agach_frontal hack afundo_halter bulgaro bulgaro_halter passada agach_uni_caixa terra agach_salto salto_caixa salto_horiz saltitos_lat',
+      2: 'leg_press_horiz agach_livre agach_goblet agach_smith leg_press agach_sumo afundo afundo_reverso step_up step_up_halter leg_press_uni rdl_barra stiff_uni stiff_uni_halter kb_swing step_rapido eq_estrela',
+      1: 'hip_thrust_maq gluteo_maq adutora agach_cadeira agach_caixa agach_elastico afundo_apoio stiff_halter kb_terra good_morning_el hiperextensao ponte_uni hip_thrust_sofa hip_thrust_halter hip_thrust_barra abdutora abducao_band ostra caminhada_lat coice_cabo abducao_lado nordico sts_rapido eq_unipodal pant_uni suitcase iso_parede'
     },
     punho: {
-      3: 'pike mergulho_banco flex_explosiva flex_pes_elev',
-      2: 'flexao flex_joelhos flex_fechada triceps_cadeira prancha_urso farmer suitcase terra rdl_barra barra_fixa barra_neg rosca_barra kb_swing iso_preensao supino_barra arremesso_bola triceps_frances triceps_testa',
-      1: 'flex_inclinada flex_parede prancha_incl transverso bird_dog ext_quadril_4ap remada_uni remada_austral rosca_halter rosca_martelo rosca_cabo rosca_el rosca_mochila triceps_polia triceps_el carry_mochila kb_terra stiff_halter supino_halter supino_incl_halter desenv_halter desenv_halter_pe barra_assist puxada puxada_neutra remada_mochila'
+      3: 'paralelas pike mergulho_banco flex_explosiva flex_pes_elev',
+      2: 'terra_sumo barra_lastro supino_incl_barra encolhimento_barra elev_pernas_barra flexao flex_joelhos flex_fechada triceps_cadeira prancha_urso farmer suitcase terra rdl_barra barra_fixa barra_neg rosca_barra kb_swing iso_preensao supino_barra arremesso_bola triceps_frances triceps_testa',
+      1: 'rosca_scott rosca_concentrada encolhimento remada_cavalinho flex_inclinada flex_parede prancha_incl transverso bird_dog ext_quadril_4ap remada_uni remada_austral rosca_halter rosca_martelo rosca_cabo rosca_el rosca_mochila triceps_polia triceps_el carry_mochila kb_terra stiff_halter supino_halter supino_incl_halter desenv_halter desenv_halter_pe barra_assist puxada puxada_neutra remada_mochila'
     },
     tornozelo: {
       3: 'agach_salto salto_caixa salto_horiz saltitos_lat pant_uni',
-      2: 'step_rapido pant_pe pant_maquina afundo afundo_halter passada bulgaro bulgaro_halter eq_unipodal eq_estrela agach_uni_caixa',
-      1: 'agach_livre agach_goblet agach_barra agach_frontal agach_sumo afundo_reverso afundo_apoio step_up step_up_halter pant_sentado farmer suitcase carry_mochila caminhada_lat eq_tandem eq_marcha eq_passos sts_rapido stiff_uni stiff_uni_halter'
+      2: 'pistol step_rapido pant_pe pant_maquina afundo afundo_halter passada bulgaro bulgaro_halter eq_unipodal eq_estrela agach_uni_caixa',
+      1: 'terra_sumo agach_livre agach_goblet agach_barra agach_frontal agach_sumo afundo_reverso afundo_apoio step_up step_up_halter pant_sentado farmer suitcase carry_mochila caminhada_lat eq_tandem eq_marcha eq_passos sts_rapido stiff_uni stiff_uni_halter'
     },
     cervical: {
       3: 'agach_barra desenv_barra pike agach_smith',
-      2: 'terra rdl_barra farmer crunch desenv_halter desenv_halter_pe desenv_maquina desenv_elastico desenv_improv arremesso_bola triceps_frances remada_curvada barra_fixa barra_neg agach_frontal',
-      1: 'suitcase carry_mochila curl_up ytw superman_puxada mesa_flexora hiperextensao prancha prancha_lateral pullover_cabo elev_lateral elev_lateral_cabo elev_lateral_el puxada puxada_el barra_assist'
+      2: 'terra_sumo barra_lastro encolhimento encolhimento_barra terra rdl_barra farmer crunch desenv_halter desenv_halter_pe desenv_maquina desenv_elastico desenv_improv arremesso_bola triceps_frances remada_curvada barra_fixa barra_neg agach_frontal',
+      1: 'elev_pernas_barra suitcase carry_mochila curl_up ytw superman_puxada mesa_flexora hiperextensao prancha prancha_lateral pullover_cabo elev_lateral elev_lateral_cabo elev_lateral_el puxada puxada_el barra_assist'
     }
   };
   const CARGA = {};
@@ -446,6 +466,7 @@ const module = undefined;
     a = a || {};
     const ctx = { alertas: [], regras: [], excl: new Set(), notas: [], perfis: [] };
     // Exercícios da ficha anterior: na reavaliação, os acessórios dão lugar a outros (os principais ficam, para comparar a carga)
+    ctx.semNovos = !!a.semExerciciosExtras;
     ctx.anteriores = new Set(Array.isArray(a.exerciciosAnteriores) ? a.exerciciosAnteriores.filter((x) => typeof x === 'string') : []);
     const push = (nivel, texto, ref) => ctx.alertas.push({ nivel, texto, ref });
     const regra = (texto, ref) => ctx.regras.push({ texto, ref });
@@ -782,6 +803,7 @@ const module = undefined;
     return e.eq.split('|').some((alt) => alt.split('+').every((tok) => eqSet.has(tok)));
   }
   function permitido(e, ctx, relax) {
+    if (e.novo && ctx.semNovos) return false;
     if (!temEq(e, ctx.eq)) return false;
     if (e.f.some((f) => ctx.excl.has(f))) return false;
     if (ctx.evitarIds.has(e.id)) return false;
@@ -1548,7 +1570,7 @@ const module = undefined;
       const d = ctx.dores[r];
       const flags = FLAGS_REGIAO[r] || [];
       const maxLv = Math.min(3, ctx.nv + 2);
-      const fora = EX.filter((e) => temEq(e, ctx.eq) && e.lv <= maxLv && (cargaEm(e, r) > d.max || e.f.some((f) => flags.includes(f))))
+      const fora = EX.filter((e) => !(e.novo && ctx.semNovos) && temEq(e, ctx.eq) && e.lv <= maxLv && (cargaEm(e, r) > d.max || e.f.some((f) => flags.includes(f))))
         .sort((x, y) => cargaEm(y, r) - cargaEm(x, r));
       const nomes = uniq(fora.map((e) => e.n.replace(/\s*\(.*?\)/g, '')));
       const prior = (PRIOR_REG[r] || []).map((id) => EXI[id]).filter((e) => e && permitido(e, ctx, true)).map((e) => e.n.replace(/\s*\(.*?\)/g, ''));

@@ -2,6 +2,10 @@
 
 O motor de prescrição do app atual, com **uma mudança**, pedida pelo Lucas em 11/12/2026: quando o tempo do aluno permite (em geral, a partir de 60 min), cada treino ganha 1 ou 2 exercícios. Ele tira séries antes de tirar exercícios e completa com o músculo menos treinado na semana, sem passar do tempo nem do volume máximo. Vale só para musculação tradicional de adultos sem condição especial (`podeMaisEx`). Com `semExerciciosExtras: true` na anamnese, o plano sai igual ao original, e os testes de igualdade usam isso.
 
+Mudanças da Fase 5 (13/12/2026):
+- **Reavaliação** (`exerciciosAnteriores`): os principais continuam e os acessórios trocam por opções seguras ainda não feitas.
+- **17 exercícios novos** (`novo: true`), como cadeira adutora, encolhimento, rosca Scott, elevação de pernas, leg press horizontal e opções avançadas, com a carga de cada região de dor. Com `semExerciciosExtras: true` eles ficam de fora.
+
 - `src/engine.js`: cópia de `referencia/motor/engine.js` com a mudança acima e mais duas coisas acrescentadas:
   - no começo, `const module = undefined;`, para o Vitest seguir o mesmo caminho do navegador;
   - no fim, as linhas `export`, para usar como módulo ESM (`import { gerar } from '@apice/motor'`).
