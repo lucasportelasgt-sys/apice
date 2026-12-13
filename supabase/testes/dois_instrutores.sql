@@ -44,6 +44,20 @@ begin
     values (p_a, 'aluno', 'pendente', '{"peso":70}');
   insert into public.comentarios (registro_id, autor_id, texto) values (p_r, p_i, 'Comentário de ' || p_nome);
   insert into storage.objects (bucket_id, name, owner) values ('logos', p_i::text || '/logo.png', p_i);
+  -- Fase 2 a 4: link público, preços, assinatura, Pix, avisos, lembrete e relato.
+  insert into public.links_publicos (instrutor_id, codigo) values (p_i, 'link-' || lower(p_nome));
+  insert into public.planos (instrutor_id, modalidade, valor) values (p_i, 'musculacao', 100);
+  insert into public.assinaturas (aluno_id, instrutor_id, plano, valor) values (p_a, p_i, 'musculacao', 100);
+  insert into public.cobrancas_pix (aluno_id, instrutor_id, plano, valor, referencia, expira_em)
+    values (p_a, p_i, 'musculacao', 100, to_char(current_date, 'YYYY-MM'), now() + interval '1 day');
+  insert into public.avisos_aparelhos (endereco, instrutor_id)
+    values ('https://fcm.googleapis.com/i-' || p_nome, p_i);
+  insert into public.lembretes_aparelhos (endereco, aluno_id, p256dh, auth)
+    values ('https://fcm.googleapis.com/a-' || p_nome, p_a, 'k', 'a');
+  -- O relato pega quem enviou do login: entra como o aluno só para gravar.
+  perform set_config('request.jwt.claims', format('{"sub":"%s","role":"authenticated"}', p_u), false);
+  insert into public.feedback (texto) values ('Relato de ' || p_nome);
+  perform set_config('request.jwt.claims', '', false);
 end;
 $$;
 
@@ -72,6 +86,10 @@ language sql immutable as $$
     when 'public.modelos' then format('instrutor_id = %L', p_i)
     when 'public.videos_exercicios' then format('instrutor_id = %L', p_i)
     when 'public.alertas' then format('instrutor_id = %L', p_i)
+    when 'public.links_publicos' then format('instrutor_id = %L', p_i)
+    when 'public.planos' then format('instrutor_id = %L', p_i)
+    when 'public.avisos_aparelhos' then format('instrutor_id = %L', p_i)
+    when 'public.feedback' then format('instrutor_id = %L', p_i)
     else format('aluno_id = %L', p_a)
   end;
 $$;
@@ -81,6 +99,8 @@ create function pg_temp.tabelas() returns text[] language sql immutable as $$
   select array['public.instrutores', 'public.alunos', 'public.convites', 'public.consentimentos',
     'public.anamneses', 'public.avaliacoes', 'public.fichas', 'public.registros', 'public.comentarios',
     'public.alertas', 'public.pagamentos', 'public.modelos', 'public.videos_exercicios',
+    'public.links_publicos', 'public.planos', 'public.assinaturas', 'public.cobrancas_pix',
+    'public.avisos_aparelhos', 'public.lembretes_aparelhos', 'public.feedback',
     'storage.objects'];
 $$;
 
@@ -157,7 +177,13 @@ declare
     format('insert into public.modelos (instrutor_id, nome, plano) values (%L, ''Intruso'', ''{}'')', p_i),
     format('insert into public.videos_exercicios (instrutor_id, exercicio_id, url) values (%L, ''x'', ''https://x.invalid'')', p_i),
     format('insert into public.alertas (instrutor_id, aluno_id, tipo) values (%L, %L, ''dor'')', p_i, p_a),
-    format('insert into storage.objects (bucket_id, name) values (''logos'', %L)', p_i::text || '/intruso.png')
+    format('insert into storage.objects (bucket_id, name) values (''logos'', %L)', p_i::text || '/intruso.png'),
+    format('insert into public.links_publicos (instrutor_id, codigo) values (%L, ''intruso-x'')', p_i),
+    format('insert into public.planos (instrutor_id, modalidade, valor) values (%L, ''corrida'', 1)', p_i),
+    format('insert into public.assinaturas (aluno_id, instrutor_id, plano, valor) values (%L, %L, ''x'', 1)', p_a, p_i),
+    format('insert into public.cobrancas_pix (aluno_id, instrutor_id, plano, valor, referencia, expira_em) values (%L, %L, ''x'', 1, ''2030-01'', now())', p_a, p_i),
+    format('insert into public.avisos_aparelhos (endereco, instrutor_id) values (''https://intruso.invalid/i'', %L)', p_i),
+    format('insert into public.lembretes_aparelhos (endereco, aluno_id, p256dh, auth) values (''https://intruso.invalid/a'', %L, ''k'', ''a'')', p_a)
   ];
 begin
   foreach s in array comandos loop
