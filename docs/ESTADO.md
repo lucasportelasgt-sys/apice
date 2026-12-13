@@ -147,7 +147,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] migração `20261211000100_link_publico.sql` (link público de cadastro) aplicada em 11/12/2026;
    - [x] pagamento pelo Mercado Pago ativado com a chave de produção; Pix real de R$ 1 recebido em 12/12/2026;
    - [ ] testar a assinatura no cartão (quem paga precisa de conta no Mercado Pago com o mesmo e-mail);
-   - [ ] avisos e lembretes no celular: `docs/avisos.md` (duas migrações, o relógio e a função);
+   - [x] avisos e lembretes no celular ativados em 12/12/2026 (migrações, relógio e função); teste chegou no celular do instrutor e no do aluno;
    - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos.
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
