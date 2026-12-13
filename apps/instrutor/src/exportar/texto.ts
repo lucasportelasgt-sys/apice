@@ -5,7 +5,14 @@
 import { formatarData } from '@apice/core';
 import type { Plano, PlanoCorrida, SemanaCorrida, Sessao } from '@apice/motor';
 import { linkVideo, type MapaVideos } from '../dados/videos';
-import { linhaItem, resumoDias, rotacaoTxt, totalSemana, totalTreino } from '../ficha/textos';
+import {
+  linhaItem,
+  resumoDias,
+  rotacaoTxt,
+  textoMacrociclo,
+  totalSemana,
+  totalTreino,
+} from '../ficha/textos';
 import type { ExtrasLigados } from '../ficha/textos';
 
 /** Nome do arquivo sem acentos e espaços: "Ana Lúcia" → "Ana_Lucia". */
@@ -160,6 +167,7 @@ export function textoFicha(
             )
             .join(' → '),
       );
+    if (textoMacrociclo(pl)) partes.push('_Macrociclo: ' + textoMacrociclo(pl) + '_');
     pl.sessoes.forEach((s) => partes.push(textoSessao(s, videos)));
     if (pl.mobilidade)
       partes.push(

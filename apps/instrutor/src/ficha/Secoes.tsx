@@ -9,6 +9,7 @@ import {
   COR_TREINO_CORRIDA,
   ORDEM_ALERTA,
   URL_BASE_CIENTIFICA,
+  textoMacrociclo,
   rotacaoTxt,
   textoSobre,
   totalSemana,
@@ -360,6 +361,11 @@ export function FasesForca({ plano }: { plano: Plano }) {
         pausas seguem a fase da semana (também no calendário).
       </p>
       <BarraFases fases={ff.map((f) => ({ ...f, cor: COR_FASE_FORCA[f.nome] ?? '#5B6683' }))} />
+      {textoMacrociclo(plano) ? (
+        <p className="ap-pequeno">
+          <b>Macrociclo:</b> {textoMacrociclo(plano)}
+        </p>
+      ) : null}
       <ul className="ap-lista-simples">
         {ff.map((f, i) => (
           <li

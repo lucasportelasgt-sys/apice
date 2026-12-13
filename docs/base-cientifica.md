@@ -163,6 +163,14 @@ Resumo feito a partir das ideias centrais dos livros, sem o texto em mãos. Os v
 
 Percentuais e faixas a conferir nas páginas de Bompa quando os PDFs chegarem.
 
+**Macrociclo entre fichas (dez/2026).** Bompa encadeia as fases ao longo da temporada: cada mesociclo começa onde o anterior parou. O app faz o mesmo entre uma ficha e a próxima. A anamnese tem o campo "Fase do macrociclo".
+
+- **No automático:** se a ficha anterior era por fases, a nova começa na fase seguinte à última feita (sem contar o deload). A ordem é adaptação anatômica → hipertrofia → força máxima → potência, para o objetivo força, ou → manutenção, para os outros.
+- **Fim do macrociclo:** a potência ou a manutenção fica curta (até 3 semanas) e o resto da ficha já começa o macrociclo seguinte, na hipertrofia. A adaptação anatômica não se repete, porque o aluno já está adaptado; o professor pode pedir "Começar do início" depois de uma pausa longa.
+- **Escolha do professor:** ele pode começar em qualquer fase. Continuar uma fase vale a partir de 4 semanas; uma ficha curta tem uma fase só, mais o deload no fim.
+- **Segurança:** gestantes, pós-parto, adolescentes e o objetivo autonomia nunca usam fases, e o modelo ondulatório também não.
+- **Na ficha:** o cartão "Fases da musculação" mostra os ciclos feitos e a próxima fase sugerida, e isso vai para o PDF e para o texto do WhatsApp.
+
 ## 5. HIIT e treino intervalado
 
 HIIT melhora o VO2máx um pouco mais que o contínuo moderado e dá perda de gordura parecida em cerca de 40% menos tempo; é opção, não obrigação, e exige triagem em cardiopatas, hipertensos não controlados e gestantes.

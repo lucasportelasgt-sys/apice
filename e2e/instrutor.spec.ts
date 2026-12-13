@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { gerar, proximaFase, type Anamnese } from '@apice/motor';
 import { expect, test } from '@playwright/test';
 import { conferirCelular, vigiarErros } from './ajuda';
 import { bancoDoInstrutor, ID_A1, ID_FICHA_A1, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
@@ -264,6 +265,47 @@ test('Reavaliação: a ficha nova mantém os principais e conta os acessórios t
   const doA1 = banco.fichas.filter((f) => f.aluno_id === ID_A1);
   expect(doA1).toHaveLength(2);
   expect(doA1.find((f) => f.id === ID_FICHA_A1)!.ativa).toBe(false);
+  expect(erros).toEqual([]);
+});
+
+test('Macrociclo: a ficha nova continua a fase da anterior, ou recomeça se o instrutor pedir', async ({
+  page,
+}) => {
+  const erros = vigiarErros(page);
+  // A ficha atual da Bruna passa a ser por fases (Bompa), de 8 semanas.
+  const atual = banco.fichas.find((f) => f.id === ID_FICHA_A1)!;
+  const anamnese = { ...(atual.anamnese as Anamnese), periodizacao: 'fases' as const };
+  const { plano } = gerar(anamnese);
+  const fasesAntes = plano.fasesForca!.filter((b) => b.fase !== 'del');
+  const ultima = fasesAntes[fasesAntes.length - 1].nome;
+  const prox = proximaFase(plano, anamnese)!;
+  Object.assign(atual, { anamnese, plano });
+
+  await page.goto(`/instrutor/#/alunos/${ID_A1}/anamnese`);
+  await expect(page.getByRole('heading', { name: 'Anamnese de Bruna Fictícia' })).toBeVisible();
+  await expect(page.getByLabel('Fase do macrociclo')).toHaveValue('auto');
+  await page.getByRole('button', { name: 'Gerar ficha' }).click();
+  await expect(
+    page.getByText(
+      `Ciclo 2 do macrociclo: começa em ${prox.nome} (o anterior terminou em ${ultima}).`,
+    ),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/#\/fichas\//);
+  await page.getByRole('tab', { name: 'Treinos' }).click();
+  await expect(page.getByText(`Ciclo 2 (atual): ${prox.nome}`, { exact: false })).toBeVisible();
+  const nova = banco.fichas.find((f) => f.aluno_id === ID_A1 && f.ativa)!;
+  expect((nova.plano as { fasesForca: { fase: string }[] }).fasesForca[0].fase).toBe(prox.fase);
+  await conferirCelular(page);
+
+  // O instrutor pede para recomeçar: volta à adaptação anatômica.
+  await page.goto(`/instrutor/#/alunos/${ID_A1}/anamnese`);
+  await page.getByRole('radio', { name: 'Por fases (Bompa)' }).check();
+  await page.getByLabel('Fase do macrociclo').selectOption('inicio');
+  await page.getByRole('button', { name: 'Gerar ficha' }).click();
+  await expect(page.getByText(/Ficha gerada/)).toBeVisible();
+  await expect(page.getByText(/Ciclo 2 do macrociclo/)).toHaveCount(0);
+  const refeita = banco.fichas.find((f) => f.aluno_id === ID_A1 && f.ativa)!;
+  expect((refeita.plano as { fasesForca: { fase: string }[] }).fasesForca[0].fase).toBe('aa');
   expect(erros).toEqual([]);
 });
 

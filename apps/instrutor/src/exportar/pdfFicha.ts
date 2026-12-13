@@ -14,6 +14,7 @@ import {
   fimDaFicha,
   fmtPausa,
   resumoDias,
+  textoMacrociclo,
   textoSobre,
   totalSemana,
   totalTreino,
@@ -444,6 +445,16 @@ export function montarPdfFicha(pl: Plano, op: OpcoesPdf): jsPDF {
         rowPageBreak: 'avoid',
       });
       y = fimTabela() + 6;
+      const macro = textoMacrociclo(pl);
+      if (macro) {
+        novaPagSe(12);
+        doc.setFontSize(8);
+        doc.setTextColor(60);
+        const linhas = doc.splitTextToSize(pdfTxt('Macrociclo: ' + macro), W - 2 * M);
+        doc.text(linhas, M, y);
+        doc.setTextColor(...INK);
+        y += linhas.length * 3.6 + 4;
+      }
     }
     const cond = (pl.condicionamento ?? []) as Condicionamento[];
     if (cond.length) {

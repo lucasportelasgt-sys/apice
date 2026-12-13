@@ -116,9 +116,13 @@ describe('motor ESM = motor original', () => {
   }
 
   it('exporta tudo o que o original exporta', () => {
-    expect(Object.keys(Motor).filter((k) => k !== 'default').sort()).toEqual(
-      Object.keys(Original).sort(),
-    );
+    // O Ápice só acrescenta o que está nesta lista; tudo o que o original exporta continua igual.
+    const SO_DO_APICE = ['proximaFase'];
+    expect(
+      Object.keys(Motor)
+        .filter((k) => k !== 'default' && !SO_DO_APICE.includes(k))
+        .sort(),
+    ).toEqual(Object.keys(Original).sort());
     expect(PTP.gerar).toBe(Motor.gerar);
   });
 });

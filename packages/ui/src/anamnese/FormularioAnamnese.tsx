@@ -577,6 +577,21 @@ export function FormularioAnamnese({
                   ]}
                   ajuda="Automático: por fases em ciclos de 12 semanas ou mais para hipertrofia ou força; nos outros casos, ondulatório. Gestantes, pós-parto e adolescentes ficam sempre no ondulatório."
                 />
+                <Mostrar se={f.periodizacao !== 'ondulatoria'}>
+                  <CSelecao
+                    k="macroFase"
+                    rotulo="Fase do macrociclo"
+                    opcoes={[
+                      ['auto', 'Automático (continua a ficha anterior)'],
+                      ['inicio', 'Começar do início (adaptação anatômica)'],
+                      ['hip', 'Hipertrofia'],
+                      ['fm', 'Força máxima'],
+                      ['pot', 'Potência'],
+                      ['man', 'Manutenção'],
+                    ]}
+                    ajuda="Vale para a periodização por fases. No automático, se a ficha anterior era por fases, a nova começa na fase seguinte (adaptação → hipertrofia → força máxima → potência ou manutenção; depois, hipertrofia de novo). Gestantes, pós-parto, adolescentes e o objetivo autonomia não usam fases."
+                  />
+                </Mostrar>
               </Mostrar>
             </div>
           </Mostrar>

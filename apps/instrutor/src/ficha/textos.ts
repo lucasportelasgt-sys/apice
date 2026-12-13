@@ -125,3 +125,18 @@ export function extrasLigados(extras: Record<string, unknown> | undefined): Extr
   const on = (extras?.extras_on ?? {}) as Partial<ExtrasLigados>;
   return { habitos: on.habitos ?? true, alerta: on.alerta ?? true, reav: on.reav ?? true };
 }
+
+/** Macrociclo: os ciclos feitos até esta ficha e a próxima fase sugerida (ou null). */
+export function textoMacrociclo(pl: {
+  macro?: { ciclos: { ciclo: number; fases: string[] }[]; proxima: { nome: string } };
+}): string | null {
+  const m = pl.macro;
+  if (!m?.ciclos.length) return null;
+  const n = m.ciclos.length;
+  const ciclos = m.ciclos
+    .map(
+      (c, i) => `Ciclo ${c.ciclo}${i === n - 1 && n > 1 ? ' (atual)' : ''}: ${c.fases.join(' → ')}`,
+    )
+    .join(' · ');
+  return `${ciclos}. Próxima ficha: ${m.proxima.nome}.`;
+}

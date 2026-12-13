@@ -489,6 +489,9 @@ const module = undefined;
     ctx.modalidade = ['corrida', 'ambos'].includes(a.modalidade) ? a.modalidade : 'musculacao';
     ctx.estrutura = ['repetir', 'variar'].includes(a.estrutura) ? a.estrutura : 'auto';
     ctx.periodizacao = ['ondulatoria', 'fases'].includes(a.periodizacao) ? a.periodizacao : 'auto';
+    // Ápice (macrociclo): fase em que este mesociclo começa e os ciclos já feitos
+    ctx.faseInicial = ['aa', 'hip', 'fm', 'pot', 'man'].includes(a.faseInicial) ? a.faseInicial : null;
+    ctx.macroAnterior = Array.isArray(a.macroAnterior) ? a.macroAnterior.filter((c) => c && Array.isArray(c.fases)).map((c, i) => ({ ciclo: i + 1, fases: c.fases.map(String) })) : [];
     ctx.mobilidade = !!a.mobilidade;
     ctx.local = LOCAIS[a.local] ? a.local : 'academia';
     const eq = new Set(LOCAIS[ctx.local].base);
@@ -1484,11 +1487,60 @@ const module = undefined;
   };
   function usarFasesForca(ctx) {
     if (ctx.periodizacao === 'ondulatoria') return false;
-    const pode = ctx.estado === 'nenhum' && !ctx.adolescente && !(ctx.pos) && ctx.semanas >= 8 && ctx.objetivo !== 'autonomia';
+    const seguro = ctx.estado === 'nenhum' && !ctx.adolescente && !(ctx.pos) && ctx.objetivo !== 'autonomia';
+    // Ápice (macrociclo): continuar uma fase vale a partir de 4 semanas, com as mesmas regras de segurança
+    if (ctx.faseInicial) return seguro && ctx.semanas >= 4;
+    const pode = seguro && ctx.semanas >= 8;
     if (ctx.periodizacao === 'fases') return pode;
     return pode && ctx.semanas >= 12 && ['hipertrofia', 'forca'].includes(ctx.objetivo) && ctx.nv >= 1 && !ctx.idoso;
   }
+  // Ápice (macrociclo): ordem das fases por objetivo; depois da última, um novo macrociclo começa na hipertrofia
+  const ORDEM_FASES = { forca: ['aa', 'hip', 'fm', 'pot'], outros: ['aa', 'hip', 'fm', 'man'] };
+  const ordemDasFases = (objetivo) => (objetivo === 'forca' ? ORDEM_FASES.forca : ORDEM_FASES.outros);
+  function faseSeguinte(ultima, objetivo) {
+    const ordem = ordemDasFases(objetivo);
+    const i = ordem.indexOf(ultima);
+    return i === -1 || i === ordem.length - 1 ? 'hip' : ordem[i + 1];
+  }
+  // Mesociclo que começa numa fase escolhida: as semanas se dividem pelas fases que faltam
+  function fasesDesde(ctx) {
+    const N = ctx.semanas;
+    const forca = ctx.objetivo === 'forca';
+    const ordem = ordemDasFases(ctx.objetivo);
+    const i = ordem.indexOf(ctx.faseInicial);
+    let resto = i === -1 ? [ctx.faseInicial] : ordem.slice(i);
+    // A última fase (potência ou manutenção) fecha o macrociclo: fica curta, e o resto da ficha já começa o próximo
+    if (resto.length === 1 && N >= 6) resto = [resto[0], 'hip', 'fm'];
+    const pesosBase = forca ? { aa: 0.15, hip: 0.27, fm: 0.4, pot: 0.18, man: 0.18 } : { aa: 0.18, hip: 0.45, fm: 0.2, pot: 0.17, man: 0.17 };
+    const minimo = (k) => (k === 'hip' ? 3 : 2);
+    let dls = N >= 10 && resto.length >= 2 ? 2 : 1;
+    let ef = N - dls;
+    // Cada fase precisa de semanas suficientes: corta as últimas se faltar tempo
+    while (resto.length > 1 && resto.reduce((s, k) => s + minimo(k), 0) > ef) resto = resto.slice(0, -1);
+    if (resto.length < 2 && dls === 2) { dls = 1; ef = N - 1; }
+    const soma = resto.reduce((s, k) => s + pesosBase[k], 0);
+    const sem = resto.map((k) => Math.max(1, Math.round((ef * pesosBase[k]) / soma)));
+    let dif = ef - sem.reduce((s, x) => s + x, 0);
+    while (dif !== 0) {
+      const j = dif > 0 ? sem.indexOf(Math.min(...sem)) : sem.indexOf(Math.max(...sem));
+      sem[j] += dif > 0 ? 1 : -1;
+      dif += dif > 0 ? -1 : 1;
+    }
+    const seq = [];
+    resto.forEach((k, j) => {
+      if (dls === 2 && j === Math.ceil(resto.length / 2)) seq.push('del');
+      for (let n = 0; n < sem[j]; n++) seq.push(k);
+    });
+    seq.push('del');
+    return seq;
+  }
   function fasesForca(ctx) {
+    if (ctx.faseInicial) {
+      const seq = fasesDesde(ctx);
+      const blocos = [];
+      seq.forEach((k, i) => { const u = blocos[blocos.length - 1]; if (u && u.fase === k) u.ate = i + 1; else blocos.push(Object.assign({ fase: k, de: i + 1, ate: i + 1 }, FASES_FORCA[k])); });
+      return { semanas: seq, blocos };
+    }
     const N = ctx.semanas;
     const forca = ctx.objetivo === 'forca';
     const ultima = forca ? 'pot' : 'man';
@@ -1507,6 +1559,26 @@ const module = undefined;
     const blocos = [];
     seq.forEach((k, i) => { const u = blocos[blocos.length - 1]; if (u && u.fase === k) u.ate = i + 1; else blocos.push(Object.assign({ fase: k, de: i + 1, ate: i + 1 }, FASES_FORCA[k])); });
     return { semanas: seq, blocos };
+  }
+  /**
+   * Ápice (macrociclo): a fase em que a próxima ficha deve começar, a partir da ficha anterior.
+   * Devolve null se a ficha anterior não usava a periodização por fases.
+   */
+  function proximaFase(planoAnterior, anamnese) {
+    const ff = planoAnterior && Array.isArray(planoAnterior.fasesForca) ? planoAnterior.fasesForca : null;
+    const feitas = ff ? ff.filter((b) => b && b.fase !== 'del' && FASES_FORCA[b.fase]) : [];
+    if (!feitas.length) return null;
+    const ultima = feitas[feitas.length - 1].fase;
+    const objetivo = (anamnese && anamnese.objetivo) || 'hipertrofia';
+    const fase = faseSeguinte(ultima, objetivo);
+    const ciclos = planoAnterior.macro && Array.isArray(planoAnterior.macro.ciclos) && planoAnterior.macro.ciclos.length
+      ? planoAnterior.macro.ciclos.map((c) => ({ ciclo: c.ciclo, fases: c.fases.slice() }))
+      : [{ ciclo: 1, fases: feitas.map((b) => b.nome) }];
+    const novo = fase === 'hip' && ultima !== 'aa';
+    const motivo = novo
+      ? `O macrociclo anterior terminou em ${FASES_FORCA[ultima].nome}; começa um novo, já na hipertrofia (a adaptação anatômica não se repete).`
+      : `A ficha anterior terminou em ${FASES_FORCA[ultima].nome}.`;
+    return { fase, nome: FASES_FORCA[fase].nome, ultima, ultimaNome: FASES_FORCA[ultima].nome, ciclo: ciclos.length + 1, novoMacro: novo, motivo, ciclos };
   }
   // Dia de mobilidade e alongamento
   function sessaoMobilidade(ctx) {
@@ -2188,6 +2260,14 @@ const module = undefined;
       plano.progressao = plano.progressao.map((r, i) => { const F = FASES_FORCA[ff.semanas[i]]; return Object.assign({}, r, { fase: F.nome, series: F.series, rir: F.rir, nota: ff.semanas[i] === 'del' ? F.foco : `Principais ${F.repsP} rep. · acessórios ${F.repsA} · pausa ${F.pausa}. ${F.foco}.` }); });
       sessoes.forEach((x) => { x.notaFases = 'As repetições, o RIR e as pausas mudam a cada fase: veja "Fases da musculação" e o calendário.'; });
       plano.regras.push({ texto: `Periodização por fases (Bompa) em ${ctx.semanas} semanas: ${ff.blocos.map((b) => `${b.nome} (${b.de === b.ate ? 'sem. ' + b.de : 'sem. ' + b.de + '–' + b.ate})`).join(' → ')}.`, ref: 'Seção 4' });
+      if (!ctx.semNovos) {
+        const feitas = ff.blocos.filter((b) => b.fase !== 'del');
+        const ciclos = ctx.faseInicial ? ctx.macroAnterior : [];
+        const atual = { ciclo: ciclos.length + 1, fases: feitas.map((b) => b.nome) };
+        const prox = faseSeguinte(feitas[feitas.length - 1].fase, ctx.objetivo);
+        plano.macro = { ciclos: ciclos.concat([atual]), proxima: { fase: prox, nome: FASES_FORCA[prox].nome } };
+        if (ciclos.length) plano.regras.push({ texto: `Macrociclo: ciclo ${atual.ciclo}, que continua o anterior (${ciclos[ciclos.length - 1].fases.join(' → ')}). Próxima fase sugerida: ${FASES_FORCA[prox].nome}.`, ref: 'Seção 4' });
+      }
     }
     if (ctx.mobilidade) {
       plano.mobilidade = sessaoMobilidade(ctx);
@@ -2217,7 +2297,7 @@ const module = undefined;
     return out;
   }
 
-  const API = { lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido };
+  const API = { lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, proximaFase, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.PTP = API;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2227,4 +2307,4 @@ const module = undefined;
 // O motor se registra em globalThis.PTP; daqui ele sai como módulo ESM.
 const PTP = globalThis.PTP;
 export default PTP;
-export const { lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido } = PTP;
+export const { lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, proximaFase, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido } = PTP;

@@ -45,6 +45,8 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
 - [x] **Treino do aluno com números maiores**: carga e repetições em 28 px, descanso em 40 px, e nenhum texto menor que 12 px no app.
 - [x] **Evolução do aluno**: escolhe qualquer exercício e vê o gráfico da carga, o recorde e a última vez.
 - [x] **Vídeos**: `docs/videos.md` com os 30 exercícios que o motor mais usa, para gravar aos poucos.
+- [x] **Macrociclo entre fichas**: na reavaliação, a ficha por fases (Bompa) continua da fase seguinte à última feita (por exemplo, hipertrofia → força máxima). O campo "Fase do macrociclo" na anamnese deixa escolher outra fase ou recomeçar. A ficha mostra os ciclos feitos e a próxima fase; o aviso ao gerar diz "Ciclo 2 do macrociclo: começa em…".
+  - Para testar: numa aluna com ficha "Por fases (Bompa)", gere a ficha de novo e veja o aviso e o cartão "Fases da musculação" na aba Treinos.
 - Ficam para depois: fotos de evolução (dado sensível, pede um cuidado de LGPD à parte), conversa dentro do app e lojas de aplicativos.
 
 ## Fase 4: beta e preparo para vender (13/12/2026)

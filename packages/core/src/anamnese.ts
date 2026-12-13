@@ -27,6 +27,11 @@ export type FormAnamnese = Anamnese & {
   diasPreferidos?: string[];
   horario?: string;
   tempoCorrida?: string;
+  /**
+   * Fase do macrociclo em que a ficha nova começa: 'auto' continua a ficha anterior,
+   * 'inicio' recomeça da adaptação anatômica; as outras escolhem a fase.
+   */
+  macroFase?: 'auto' | 'inicio' | 'hip' | 'fm' | 'pot' | 'man';
 };
 
 /** Anamnese em branco, igual a `formVazio()` do app atual. */
@@ -87,6 +92,7 @@ export function formVazio(hoje: string = hojeISO()): FormAnamnese {
     modalidade: 'musculacao',
     estrutura: 'auto',
     periodizacao: 'auto',
+    macroFase: 'auto',
     mobilidade: false,
     corridaDias: 3,
     corridaKm: '',

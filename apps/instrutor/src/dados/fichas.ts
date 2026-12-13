@@ -1,5 +1,5 @@
 import { dataISO, type FormAnamnese, type Ficha } from '@apice/core';
-import { gerar, type Plano } from '@apice/motor';
+import { gerar, proximaFase, type Anamnese, type Plano } from '@apice/motor';
 import { checar, meuId, supabase } from './base';
 
 export const EXTRAS_PADRAO = { extras_on: { habitos: true, alerta: true, reav: true } };
@@ -45,11 +45,41 @@ export function contarAcessoriosTrocados(plano: Plano, anteriores: string[]): nu
  * é a ficha de antes dela, para gerar de novo não trocar os acessórios outra vez.
  * Devolve a ficha salva, se substituiu a anterior e quantos acessórios trocou (null na 1ª ficha).
  */
+/**
+ * Macrociclo: o que passar ao motor para a ficha nova continuar a fase da anterior,
+ * conforme a escolha "Fase do macrociclo" da anamnese.
+ */
+export function argumentosDoMacro(
+  anamnese: FormAnamnese,
+  planoAnterior: unknown,
+): Pick<Anamnese, 'faseInicial' | 'macroAnterior'> {
+  const escolha = anamnese.macroFase ?? 'auto';
+  if (escolha === 'inicio' || anamnese.periodizacao === 'ondulatoria') return {};
+  const prox = proximaFase(planoAnterior, anamnese);
+  if (escolha === 'auto')
+    return prox ? { faseInicial: prox.fase, macroAnterior: prox.ciclos } : {};
+  return { faseInicial: escolha, macroAnterior: prox?.ciclos ?? [] };
+}
+
+/** Texto do aviso quando a ficha nova continua o macrociclo (ou null). */
+export function textoDoMacro(plano: Plano): string | null {
+  const ciclos = plano.macro?.ciclos ?? [];
+  if (ciclos.length < 2 || !plano.fasesForca?.length) return null;
+  const atual = ciclos[ciclos.length - 1];
+  const anterior = ciclos[ciclos.length - 2];
+  return `Ciclo ${atual.ciclo} do macrociclo: começa em ${plano.fasesForca[0].nome} (o anterior terminou em ${anterior.fases[anterior.fases.length - 1]}).`;
+}
+
 export async function gerarESalvarFicha(
   alunoId: string,
   anamnese: FormAnamnese,
   hoje = new Date(),
-): Promise<{ ficha: Ficha; substituiu: boolean; acessoriosTrocados: number | null }> {
+): Promise<{
+  ficha: Ficha;
+  substituiu: boolean;
+  acessoriosTrocados: number | null;
+  macro: string | null;
+}> {
   const ativas = checar(
     await supabase().from('fichas').select('*').eq('aluno_id', alunoId).eq('ativa', true),
     'carregar a ficha ativa',
@@ -79,7 +109,9 @@ export async function gerarESalvarFicha(
   const { plano } = gerar({
     ...structuredClone(anamnese),
     ...(anteriores.length ? { exerciciosAnteriores: anteriores } : {}),
+    ...argumentosDoMacro(anamnese, referencia?.plano),
   });
+  const macro = textoDoMacro(plano);
   const acessoriosTrocados = anteriores.length ? contarAcessoriosTrocados(plano, anteriores) : null;
   const campos = {
     anamnese,
@@ -94,7 +126,7 @@ export async function gerarESalvarFicha(
       await supabase().from('fichas').update(campos).eq('id', atual.id).select('*').single(),
       'substituir a ficha de hoje',
     ) as Ficha;
-    return { ficha, substituiu: true, acessoriosTrocados };
+    return { ficha, substituiu: true, acessoriosTrocados, macro };
   }
 
   // Uma ficha ativa por aluno (regra do banco): primeiro a antiga vai para o histórico.
@@ -113,7 +145,7 @@ export async function gerarESalvarFicha(
         .single(),
       'salvar a ficha nova',
     ) as Ficha;
-    return { ficha, substituiu: false, acessoriosTrocados };
+    return { ficha, substituiu: false, acessoriosTrocados, macro };
   } catch (e) {
     // Se a nova não salvou, a anterior volta a ser a ativa.
     if (atual) await supabase().from('fichas').update({ ativa: true }).eq('id', atual.id);

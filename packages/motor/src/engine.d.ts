@@ -52,6 +52,10 @@ export interface Anamnese {
    * Sem a lista (ou com lista vazia), o plano sai igual ao de sempre.
    */
   exerciciosAnteriores?: string[];
+  /** Ápice (macrociclo): fase em que este mesociclo começa. Sem ela, a ficha começa na adaptação anatômica. */
+  faseInicial?: 'aa' | 'hip' | 'fm' | 'pot' | 'man';
+  /** Ápice (macrociclo): ciclos já feitos, como `proximaFase(...).ciclos` devolve. */
+  macroAnterior?: CicloMacro[];
   local?: 'academia' | 'casa' | 'peso_corporal' | 'ar_livre';
   equip?: string[];
   metodo?: string;
@@ -188,6 +192,26 @@ export interface LinhaProgressao {
 }
 
 export type CodigoFaseForca = 'aa' | 'hip' | 'for' | 'pot' | 'del' | string;
+
+export interface CicloMacro {
+  ciclo: number;
+  /** Nomes das fases feitas no ciclo, sem o deload. */
+  fases: string[];
+}
+
+export interface ProximaFase {
+  fase: 'hip' | 'fm' | 'pot' | 'man';
+  nome: string;
+  ultima: string;
+  ultimaNome: string;
+  /** Número do ciclo que a próxima ficha vai ser. */
+  ciclo: number;
+  /** true quando o macrociclo anterior terminou e um novo começa na hipertrofia. */
+  novoMacro: boolean;
+  motivo: string;
+  /** Ciclos já feitos, para passar em macroAnterior. */
+  ciclos: CicloMacro[];
+}
 
 export interface FaseForca {
   nome: string;
@@ -333,6 +357,8 @@ export interface Plano {
   rotacao?: { treinos: number; porSemana: number; alterna: boolean };
   /** Só na periodização por fases. */
   fasesForca?: BlocoFaseForca[];
+  /** Ápice (macrociclo): ciclos feitos até esta ficha e a fase sugerida para a próxima. Só com fases e sem semExerciciosExtras. */
+  macro?: { ciclos: CicloMacro[]; proxima: { fase: string; nome: string } };
   mobilidade?: Mobilidade;
   volumeAlvo: number[];
   extras: Extras;
@@ -454,6 +480,11 @@ export function tempoPrevisto(vdot: number, metros: number): number;
 export function lerTempo(texto: string): number | null;
 export function fasesForca(ctx: Contexto): { blocos: BlocoFaseForca[]; semanas: CodigoFaseForca[] };
 export function usarFasesForca(ctx: Contexto): boolean;
+/** Ápice (macrociclo): a fase em que a próxima ficha começa, ou null se a anterior não usava fases. */
+export function proximaFase(
+  planoAnterior: unknown,
+  anamnese?: { objetivo?: string } | null,
+): ProximaFase | null;
 export function estruturaRepetida(seq: string[], ctx: Contexto): unknown;
 export function sessaoMobilidade(ctx: Contexto): Mobilidade;
 export function segurancaDores(ctx: Contexto): SegurancaRegiao[];
