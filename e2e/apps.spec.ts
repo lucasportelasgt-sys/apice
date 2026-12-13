@@ -67,6 +67,10 @@ test('Página de apresentação: apps, fotos, termos e privacidade', async ({ pa
       .poll(() => foto.evaluate((i) => (i as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(0);
   }
+  const email = page.getByRole('link', { name: 'Enviar e-mail' });
+  await expect(email).toHaveAttribute('href', /^mailto:apicefitnessapp@gmail\.com\?subject=/);
+  await expect(page.getByText('apicefitnessapp@gmail.com')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Contato' })).toBeVisible();
   await conferirCelular(page);
   await page.getByRole('link', { name: 'Termos de uso' }).click();
   await expect(page.getByRole('heading', { name: 'Termos de uso do Ápice' })).toBeVisible();

@@ -19,7 +19,7 @@ for (const app of ['instrutor', 'aluno', 'timer']) {
   fs.cpSync(dist, path.join(site, app), { recursive: true });
 }
 
-// Página de apresentação (raiz do site), com as fotos das telas e o WhatsApp de contato.
+// Página de apresentação (raiz do site), com as fotos das telas e o e-mail de contato.
 const pastaApresentacao = path.join(raiz, 'scripts', 'apresentacao');
 const contato = JSON.parse(fs.readFileSync(path.join(pastaApresentacao, 'contato.json'), 'utf8'));
 fs.writeFileSync(path.join(site, 'index.html'), paginaInicial(contato));

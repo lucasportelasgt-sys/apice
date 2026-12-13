@@ -41,7 +41,7 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
   - A varredura com dois instrutores agora cobre todas as tabelas.
   - Corrigido: a conta do aluno só se liga pelo convite (migração `20261213000200_seguranca.sql`).
 - [x] **Termos de uso e Política de privacidade** (rascunhos para advogado) em `docs/legal/`, publicados em `/termos/` e `/privacidade/`, com link na tela de entrar. As notas para o advogado não vão para o site.
-- [x] **Página de apresentação** na raiz do site, com fotos das telas usando dados fictícios (`FOTOS=1 npx playwright test e2e/apresentacao.spec.ts`). O botão do WhatsApp aparece quando o número é preenchido em `scripts/apresentacao/contato.json`.
+- [x] **Página de apresentação** na raiz do site, com fotos das telas usando dados fictícios (`FOTOS=1 npx playwright test e2e/apresentacao.spec.ts`). O contato é o e-mail apicefitnessapp@gmail.com (seção "Fale comigo" e link no rodapé), definido em `scripts/apresentacao/contato.json`.
 - [x] **Planos, sem nada implementado**:
   - vários instrutores e cobrança: `docs/plano-multi-instrutor.md`;
   - lojas: `docs/lojas.md`;
@@ -198,7 +198,6 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
 ## Próximos passos
 
 - Terminar a lista "Falta fazer" acima (migrações da Fase 4, Advisors e teste do cartão).
-- Mandar o número do WhatsApp para a página de apresentação.
 - **Beta** com 3 a 5 alunos (`docs/beta.md`), por 2 a 4 semanas, e corrigir o que aparecer.
 - Levar `docs/legal/` a um advogado.
 - Depois do beta: e-mail próprio, Play Store e vários instrutores, cada um com o "ok" do Lucas (têm custo).

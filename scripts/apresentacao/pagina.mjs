@@ -38,17 +38,17 @@ const BENEFICIOS = [
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/** Só números, com o 55 do Brasil. "" quando não há número. */
-export function linkWhatsapp(numero) {
-  const n = String(numero ?? '').replace(/\D/g, '');
-  if (n.length < 10) return '';
-  const completo = n.startsWith('55') && n.length >= 12 ? n : '55' + n;
-  const texto = encodeURIComponent('Olá! Vi o site do Ápice e quero saber mais.');
-  return `https://wa.me/${completo}?text=${texto}`;
+/** Link "mailto:" com assunto pronto. "" quando o e-mail não é válido. */
+export function linkEmail(email) {
+  const e = String(email ?? '').trim();
+  if (!/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(e)) return '';
+  const assunto = encodeURIComponent('Quero saber mais sobre o Ápice');
+  return `mailto:${e}?subject=${assunto}`;
 }
 
-export function paginaInicial({ whatsapp = '' } = {}) {
-  const zap = linkWhatsapp(whatsapp);
+export function paginaInicial({ email = '' } = {}) {
+  const contato = linkEmail(email);
+  const endereco = contato ? String(email).trim() : '';
   const c = cores.claro;
   const e = cores.escuro;
   return `<!doctype html>
@@ -98,8 +98,7 @@ export function paginaInicial({ whatsapp = '' } = {}) {
     <h1>Treino personalizado de musculação e corrida, do jeito do seu aluno.</h1>
     <p class="suave">O Ápice é o app do personal trainer: você monta, envia e acompanha o treino; o aluno treina pelo celular.</p>
     <div class="botoes">
-      ${zap ? `<a class="botao cheio" href="${esc(zap)}" rel="noopener">Fale comigo no WhatsApp</a>` : ''}
-      <a class="botao ${zap ? 'vazio' : 'cheio'}" href="./aluno/">Sou aluno</a>
+      <a class="botao cheio" href="./aluno/">Sou aluno</a>
       <a class="botao vazio" href="./instrutor/">Sou instrutor</a>
     </div>
 
@@ -119,11 +118,23 @@ export function paginaInicial({ whatsapp = '' } = {}) {
       ${FOTOS.map((f) => `<figure><img src="./apresentacao/${f.arquivo}" alt="Tela do Ápice: ${esc(f.legenda)}" width="390" height="844" loading="lazy"><figcaption>${esc(f.legenda)}</figcaption></figure>`).join('\n      ')}
     </div>
     <p class="suave" style="margin-top:12px">Telas com dados de exemplo.</p>
-
+${
+  endereco
+    ? `
+    <h2>Fale comigo</h2>
+    <div class="cartao">
+      <p>Quer usar o Ápice com os seus alunos ou tem alguma dúvida? Mande um e-mail:</p>
+      <p><strong>${esc(endereco)}</strong></p>
+      <div class="botoes" style="margin-top:12px"><a class="botao cheio" href="${esc(contato)}">Enviar e-mail</a></div>
+    </div>
+`
+    : ''
+}
     <footer>
       <a href="./timer/">Timer grátis</a>
       <a href="./termos/">Termos de uso</a>
       <a href="./privacidade/">Política de privacidade</a>
+      ${endereco ? `<a href="${esc(contato)}">Contato</a>` : ''}
     </footer>
   </main>
 </body>
