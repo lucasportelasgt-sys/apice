@@ -300,8 +300,10 @@ function TreinoDoDiaAluno({
                             ? ` · ${textoPausa(e.pausa)}`
                             : ''}
                       </span>
+                      {e.tecnica ? <span className="ap-al-ex__presc">{e.tecnica}</span> : null}
                     </summary>
                     <div className="ap-al-ex__mais">
+                      {e.tecnicaComo ? <p className="ap-pequeno">{e.tecnicaComo}</p> : null}
                       {e.item.esforco ? (
                         <p className="ap-pequeno">Esforço: {e.item.esforco}</p>
                       ) : null}

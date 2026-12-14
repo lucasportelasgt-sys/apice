@@ -525,6 +525,16 @@ export function FormularioAnamnese({
                   ]}
                   ajuda="No automático, o app escolhe pelo objetivo e pelo perfil (com 45 min ou menos, ou em casa, usa biset). Biset: dois exercícios seguidos, descanso só depois do par."
                 />
+                <COpcoes
+                  k="tecnicas"
+                  rotulo="Técnicas de intensidade"
+                  opcoes={[
+                    ['auto', 'Automático'],
+                    ['sim', 'Sim'],
+                    ['nao', 'Não'],
+                  ]}
+                  ajuda="Drop-set e rest-pause só na última série de um acessório em máquina ou cabo, nas semanas de progressão e pico. No automático, só em hipertrofia para intermediários e avançados. Nunca para iniciantes, idosos, adolescentes, gestantes, pós-parto, hipertensos ou com liberação pendente."
+                />
               </Mostrar>
               <div className="ap-grade">
                 <CSelecao k="dias" rotulo="Dias de musculação por semana" opcoes={diasOps} numero />

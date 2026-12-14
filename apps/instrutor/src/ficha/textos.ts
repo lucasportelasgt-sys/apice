@@ -131,10 +131,18 @@ export function nomeComPar(b: BlocoComPar, i: number): string {
   return (par ? par + ' · ' : '') + b.itens[i].nome;
 }
 
+/** Técnica de intensidade do item: "Última série: drop-set (−25% e continue), só nas semanas de progressão e pico". */
+export function textoTecnica(it: { tecnica?: unknown }): string {
+  const t = it.tecnica as { texto?: string; quando?: string } | undefined;
+  if (!t?.texto) return '';
+  return t.quando ? `${t.texto}, ${t.quando}` : t.texto;
+}
+
 /** Linha de um exercício no texto (WhatsApp, imagem). */
 export function linhaItem(it: Item, i: number, b: Bloco): string {
   const pausa = textoPausaItem(b, i);
-  return `${i + 1}. ${nomeComPar(b, i)} — ${it.series} × ${it.reps}${it.esforco ? ' · ' + it.esforco : ''}${pausa ? ' · ' + pausa : ''}${it.kg ? ' · ≈' + String(it.kg).replace('.', ',') + ' kg' : ''}${it.cuidado ? ' · ⚠️ ' + it.cuidado : ''}`;
+  const tecnica = textoTecnica(it);
+  return `${i + 1}. ${nomeComPar(b, i)} — ${it.series} × ${it.reps}${it.esforco ? ' · ' + it.esforco : ''}${pausa ? ' · ' + pausa : ''}${tecnica ? ' · 🔥 ' + tecnica : ''}${it.kg ? ' · ≈' + String(it.kg).replace('.', ',') + ' kg' : ''}${it.cuidado ? ' · ⚠️ ' + it.cuidado : ''}`;
 }
 
 /** Quais orientações extras entram na ficha (padrão: todas). */

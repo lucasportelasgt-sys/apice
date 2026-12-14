@@ -279,6 +279,12 @@ export function TreinoEmAndamento({
                   ? ` · descanso ${textoPausa(e.pausa)}`
                   : ''}
             </p>
+            {e.tecnica ? (
+              <p className="ap-pequeno">
+                <strong>{e.tecnica}</strong>
+                {e.tecnicaComo ? ` ${e.tecnicaComo}` : ''}
+              </p>
+            ) : null}
             {ultima ? (
               <p className="ap-pequeno">
                 Última vez: {ultima}

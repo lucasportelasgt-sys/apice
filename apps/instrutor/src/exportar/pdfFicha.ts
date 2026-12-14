@@ -16,6 +16,7 @@ import {
   resumoDias,
   textoMacrociclo,
   textoPausaItem,
+  textoTecnica,
   textoSobre,
   totalSemana,
   totalTreino,
@@ -313,7 +314,9 @@ export function montarPdfFicha(pl: Plano, op: OpcoesPdf): jsPDF {
             pdfTxt(nomeComPar(b, i)),
             pdfTxt(`${it.series} x ${it.reps}`),
             pdfTxt(
-              it.esforco + (it.kg ? ` | ~${it.pct}% (${String(it.kg).replace('.', ',')} kg)` : ''),
+              it.esforco +
+                (it.kg ? ` | ~${it.pct}% (${String(it.kg).replace('.', ',')} kg)` : '') +
+                (it.tecnica ? ` | ${textoTecnica(it)}` : ''),
             ),
             b.tipo === 'circuito' ? '20 s' : pdfTxt(textoPausaItem(b, i).replace(/^pausa /, '')),
           ];

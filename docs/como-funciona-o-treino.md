@@ -8,6 +8,15 @@ Cada resposta da anamnese muda a ficha. Esta página mostra o que muda, campo po
 
 O tempo de cada treino limita o tamanho dele. Com 30 a 45 minutos, cabem de 4 a 5 exercícios (6 com biset). Para ter mais, aumente a duração na anamnese e peça uma ficha nova ao professor.
 
+### O que é drop-set e rest-pause?
+
+São técnicas para deixar a **última série** de um exercício mais intensa. Aparecem no máximo uma vez por treino, num exercício de máquina ou cabo, e só nas semanas de progressão e pico.
+
+- **Drop-set:** ao chegar perto da falha, tire de 20% a 30% da carga e continue até perto da falha de novo, sem descansar.
+- **Rest-pause:** ao chegar perto da falha, descanse de 15 a 20 segundos e faça mais repetições. Repita 1 ou 2 vezes.
+
+Na primeira semana e no deload, faça a série normal: o app só mostra a técnica nas semanas certas.
+
 ### O que é A1 e A2 no meu treino?
 
 É o **biset** (ou supersérie). Faça todas as repetições do A1, troque de aparelho sem descansar, faça o A2 e só então descanse. Repita até terminar as séries dos dois. Os dois exercícios usam músculos diferentes, por isso um descansa enquanto o outro trabalha, e o treino rende mais no mesmo tempo.
@@ -113,6 +122,7 @@ Com **45 minutos ou menos** ou **treinando em casa**, essa mesma musculação us
 - **Método automático:** Condicionamento vira circuito, Funcional vira funcional, Autonomia vira "Força e equilíbrio" e os outros objetivos ficam no tradicional.
 - **Tradicional:** séries de cada exercício, com descanso entre elas.
 - **Biset (pares):** dois exercícios que não usam os mesmos músculos (empurrar com puxar, ou parte de cima com pernas) feitos um seguido do outro, marcados como A1 e A2. O descanso vem só depois do par. Os exercícios principais de quem treina para força ficam fora dos pares, com o descanso completo. No automático, entra com treinos de 45 minutos ou menos e em casa, só para adultos sem condição especial (nada para gestantes, pós-parto, idosos, adolescentes, risco de queda, liberação médica pendente ou pressão não controlada). Só as fichas novas usam o biset.
+- **Técnicas de intensidade (drop-set e rest-pause):** só na última série de um exercício acessório em máquina ou cabo, no máximo uma por treino, alternando as duas entre os treinos. Nunca em peso livre pesado (agachamento, terra, stiff e supino com barra) nem em core, equilíbrio, potência ou isometria. Valem só nas semanas de progressão e pico: nunca na 1ª semana, no deload, na adaptação anatômica nem na fase de potência. No automático, entram só em hipertrofia, para intermediários e avançados; com **Sim**, em qualquer objetivo. Ficam de fora iniciantes, idosos, adolescentes, gestantes, pós-parto, hipertensos, quem tem liberação médica pendente, os objetivos Saúde e Autonomia e o exercício que carrega uma região com dor. O biset e a técnica podem estar na mesma ficha, mas nunca no mesmo exercício.
 - **Circuito:** exercícios em sequência, com descanso no fim de cada volta.
 - **Funcional:** movimentos do dia a dia (agachar, puxar, uma perna só, carregar peso).
 - **HIIT automático:** entra em Emagrecimento, Condicionamento e Funcional. Marcado como **Sim**, entra em qualquer objetivo. Marcado como **Não**, nunca entra.

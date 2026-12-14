@@ -121,3 +121,33 @@ describe('biset no treino do aluno', () => {
     expect(ex[k].pausa).toBe(15);
   });
 });
+
+describe('técnicas de intensidade no treino do aluno', () => {
+  it('aparecem só nas semanas que valem (nunca na 1ª nem no deload)', () => {
+    const pl = gerar({
+      ...formDeExemplo('ex1', '2027-01-04'),
+      objetivo: 'hipertrofia',
+      experiencia: 'mais24',
+      tecnicas: 'sim',
+    }).plano;
+    const semanas = pl.tecnicas?.semanas ?? [];
+    expect(semanas.length).toBeGreaterThan(0);
+    expect(semanas).not.toContain(1);
+    let viu = false;
+    for (let w = 1; w <= pl.semanas; w++) {
+      const seg = new Date('2027-01-04T12:00:00');
+      seg.setDate(seg.getDate() + (w - 1) * 7);
+      for (const d of diasComTreino(pl, seg.toISOString().slice(0, 10))) {
+        const com = exerciciosDoDia(pl, d.t).filter((e) => e.tecnica);
+        if (!semanas.includes(w)) expect(com.length, `semana ${w}`).toBe(0);
+        expect(com.length).toBeLessThanOrEqual(1);
+        if (com.length) {
+          viu = true;
+          expect(com[0].tecnica).toMatch(/^Última série/);
+          expect(com[0].tecnicaComo).toBeTruthy();
+        }
+      }
+    }
+    expect(viu).toBe(true);
+  });
+});

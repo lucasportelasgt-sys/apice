@@ -3,7 +3,13 @@
  * com séries e repetições já ajustadas à semana do ciclo e os passos da corrida.
  * Tudo sai do motor (`treinoDoDia`); aqui só se organiza para a tela.
  */
-import { treinoDoDia, type Item, type Plano, type TreinoDoDia } from '@apice/motor';
+import {
+  tecnicaNaSemana,
+  treinoDoDia,
+  type Item,
+  type Plano,
+  type TreinoDoDia,
+} from '@apice/motor';
 import { fimDoCiclo } from './acompanhamento';
 import { somarDias } from './formato';
 
@@ -100,6 +106,10 @@ export interface ExercicioDoDia {
   circuito: boolean;
   /** Biset: "A1", "A2"… (null fora do par). */
   par: string | null;
+  /** Técnica da última série que vale nesta semana ("Última série: drop-set (−25% e continue)"), ou null. */
+  tecnica: string | null;
+  /** Como fazer a técnica, em uma frase. */
+  tecnicaComo: string | null;
 }
 
 const BLOCOS_DO_TREINO = ['forca', 'circuito', 'potencia', 'core', 'diastase'];
@@ -123,6 +133,8 @@ export function exerciciosDoDia(plano: Plano, t: TreinoDoDia | null): ExercicioD
         bloco: b.titulo,
         circuito,
         par: circuito ? null : parNoBloco(b.itens, k),
+        tecnica: item.tecnica && tecnicaNaSemana(t) ? item.tecnica.texto : null,
+        tecnicaComo: item.tecnica && tecnicaNaSemana(t) ? item.tecnica.como : null,
       }));
     });
 }

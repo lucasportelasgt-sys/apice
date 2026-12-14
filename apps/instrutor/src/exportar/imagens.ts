@@ -4,7 +4,14 @@
  */
 import { formatarData } from '@apice/core';
 import type { Cardio, Plano, PlanoCorrida, Sessao } from '@apice/motor';
-import { nomeComPar, textoPausaItem, textoSobre, totalSemana, totalTreino } from '../ficha/textos';
+import {
+  nomeComPar,
+  textoPausaItem,
+  textoSobre,
+  textoTecnica,
+  totalSemana,
+  totalTreino,
+} from '../ficha/textos';
 
 /** O que a imagem desenha: uma sessão de força ou uma semana de corrida no mesmo formato. */
 export interface FolhaImagem {
@@ -27,6 +34,7 @@ export interface FolhaImagem {
       pausa?: number;
       kg?: number | null;
       cuidado?: string;
+      tecnica?: unknown;
     }[];
   }[];
   cardio?: Cardio | null;
@@ -190,6 +198,7 @@ export async function desenharFolha(s: FolhaImagem, pl: Plano, marca: string): P
       const metaTxt = [
         it.esforco,
         textoPausaItem(b, i),
+        textoTecnica(it),
         it.kg ? '≈' + String(it.kg).replace('.', ',') + ' kg' : '',
       ]
         .filter(Boolean)

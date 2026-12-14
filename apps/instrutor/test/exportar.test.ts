@@ -81,6 +81,18 @@ describe('texto para WhatsApp', () => {
     expect(pdf).toBeTruthy();
   });
 
+  it('técnica de intensidade na linha do exercício', () => {
+    const tc = gerar({
+      ...formDeExemplo('ex1', '2027-01-04'),
+      objetivo: 'hipertrofia',
+      experiencia: 'mais24',
+      tecnicas: 'sim',
+    }).plano;
+    const t = textoFicha(tc, 'todas', { marca: 'M', extrasOn });
+    expect(t).toMatch(/Última série: (drop-set|rest-pause).+semanas de progressão e pico/);
+    expect(montarPdfFicha(tc, { marca: 'M', extrasOn })).toBeTruthy();
+  });
+
   it('opções, telefone e nome do arquivo', () => {
     expect(opcoesTexto(plano)[0]).toEqual({ valor: 'todas', nome: 'Ficha completa' });
     expect(opcoesTexto(plano).length).toBeGreaterThanOrEqual(1 + plano.sessoes.length);

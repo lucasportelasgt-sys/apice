@@ -117,7 +117,7 @@ describe('motor ESM = motor original', () => {
 
   it('exporta tudo o que o original exporta', () => {
     // O Ápice só acrescenta o que está nesta lista; tudo o que o original exporta continua igual.
-    const SO_DO_APICE = ['proximaFase'];
+    const SO_DO_APICE = ['proximaFase', 'tecnicaNaSemana', 'TECNICAS'];
     expect(
       Object.keys(Motor)
         .filter((k) => k !== 'default' && !SO_DO_APICE.includes(k))

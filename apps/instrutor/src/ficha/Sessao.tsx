@@ -12,7 +12,7 @@ import {
   type Sessao as TSessao,
 } from '@apice/motor';
 import { linkVideo, type MapaVideos } from '../dados';
-import { corBloco, fmtPausa, textoPausaItem, textoSobre } from './textos';
+import { corBloco, fmtPausa, textoPausaItem, textoSobre, textoTecnica } from './textos';
 
 export interface AcoesItem {
   mudar: (bi: number, ii: number, mudanca: Partial<Item>) => void;
@@ -79,6 +79,11 @@ function Exercicio({
           <span className="ap-chip">{textoPausaItem(b, ii)}</span>
         ) : it.pausa && b.tipo !== 'circuito' ? (
           <span className="ap-chip">Pausa {fmtPausa(it.pausa)}</span>
+        ) : null}
+        {it.tecnica ? (
+          <span className="ap-chip" title={it.tecnica.como}>
+            {textoTecnica(it)}
+          </span>
         ) : null}
         {it.kg ? (
           <span className="ap-chip">

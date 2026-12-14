@@ -82,6 +82,7 @@ export function formVazio(hoje: string = hojeISO()): FormAnamnese {
     evitar: '',
     objetivo: 'saude',
     metodo: 'auto',
+    tecnicas: 'auto',
     dias: 3,
     duracao: 60,
     local: 'academia',

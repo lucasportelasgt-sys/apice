@@ -1590,6 +1590,48 @@ var module = void 0;
     }
     s.minutos = minutosSessao(s, ctx);
   }
+  const TECNICAS2 = {
+    drop: { texto: "Última série: drop-set (−25% e continue)", como: "Ao chegar perto da falha, tire de 20% a 30% da carga e continue até perto da falha, sem descanso." },
+    restpause: { texto: "Última série: rest-pause (15–20 s e mais repetições)", como: "Ao chegar perto da falha, descanse 15 a 20 s e faça mais repetições; repita 1 ou 2 vezes." }
+  };
+  const QUANDO_TECNICA = "só nas semanas de progressão e pico";
+  function podeTecnicas(a, ctx) {
+    if (ctx.semNovos) return false;
+    const pref = a.tecnicas || "auto";
+    if (pref === "nao") return false;
+    if (pref === "auto" && ctx.objetivo !== "hipertrofia") return false;
+    if (["saude", "autonomia"].includes(ctx.objetivo)) return false;
+    return ctx.nv >= 1 && !ctx.idoso && !ctx.adolescente && ctx.estado === "nenhum" && !ctx.pos && !ctx.dra && !ctx.hipertenso && !ctx.pendente && !ctx.bloqueado;
+  }
+  function aceitaTecnica(it, ctx) {
+    const e = EXI2[it.id];
+    if (!e || it.papel !== "A" || it.par || e.u === "s") return false;
+    if (/^core|equilibrio|potencia|isometria|carregar|assoalho|respiracao/.test(e.p)) return false;
+    const ops = String(e.eq || "").split("|");
+    if (!e.eq || !ops.every((o) => o === "maquina" || o === "cabo") || !ops.some((o) => ctx.eq.has(o))) return false;
+    return !Object.keys(ctx.dores || {}).some((r) => cargaEm2(e, r) > 0);
+  }
+  function aplicarTecnicas(sessoes, ctx) {
+    let k = 0;
+    sessoes.forEach((s) => {
+      const fb = (s.blocos || []).find((b) => b.tipo === "forca");
+      const cand = fb ? fb.itens.filter((it2) => aceitaTecnica(it2, ctx)) : [];
+      const it = cand[cand.length - 1];
+      if (!it) return;
+      const tipo = k++ % 2 === 0 ? "drop" : "restpause";
+      it.tecnica = { tipo, texto: TECNICAS2[tipo].texto, como: TECNICAS2[tipo].como, quando: QUANDO_TECNICA };
+    });
+    return k;
+  }
+  function semanaComTecnica(semana, prog, ff) {
+    if (!semana || semana === 1) return false;
+    if (ff) return ["hip", "fm", "man"].includes(ff.fase);
+    const f = prog && prog.fase;
+    return f === "Progressão" || f === "Pico";
+  }
+  function tecnicaNaSemana2(t) {
+    return !!t && !t.deload && semanaComTecnica(t.semana, t.prog, t.faseForca);
+  }
   function planoAerobio(ctx, sessoes, nCond) {
     const P = PRESC[ctx.objetivo];
     let alvo = P.aerob;
@@ -2612,15 +2654,16 @@ var module = void 0;
     const aer = planoAerobio(ctx, sessoes, nCond);
     ctx.maisEx = podeMaisEx(a, ctx);
     ctx.biset = podeBiset(a, ctx);
-    if (ctx.bisetPedido && !ctx.biset && !ctx.semNovos) ctx.regras.push({ texto: "Biset pedido, mas a ficha ficou em séries normais: o biset só entra na musculação de adultos sem condição especial nem liberação pendente.", ref: "Seção 5" });
+    if (ctx.bisetPedido && !ctx.biset && !ctx.semNovos) ctx.regras.push({ texto: "Biset pedido, mas a ficha ficou em séries normais: o biset só entra na musculação de adultos sem condição especial nem liberação pendente.", ref: "Seção 17" });
     sessoes.forEach((s) => ajustarTempo(s, ctx));
     if (ctx.maisEx) {
       const vezes = repet ? sessoes.map((_, i) => repet.seqFreq.filter((t) => t === repet.base[i]).length) : null;
       sessoes.forEach((s) => completarSessao(s, ctx, sessoes, vezes));
     }
+    const nTecnicas = podeTecnicas(a, ctx) ? aplicarTecnicas(sessoes, ctx) : 0;
     const P = PRESC[ctx.objetivo];
     plano.metodo = ctx.biset ? "biset" : ctx.metodoFinal;
-    if (ctx.biset) ctx.regras.push({ texto: `Biset (supersérie): exercícios que não competem (empurrar com puxar, superior com inferior) saem em pares (A1/A2). Faça A1, troque em ~${TROCA_BISET} s, faça A2 e só então descanse.${ctx.objetivo === "forca" ? " Os principais de força ficam fora dos pares, com pausa completa." : ""}`, ref: "Seção 5" });
+    if (ctx.biset) ctx.regras.push({ texto: `Biset (supersérie): exercícios que não competem (empurrar com puxar, superior com inferior) saem em pares (A1/A2). Faça A1, troque em ~${TROCA_BISET} s, faça A2 e só então descanse.${ctx.objetivo === "forca" ? " Os principais de força ficam fora dos pares, com pausa completa." : ""}`, ref: "Seção 17" });
     plano.sessoes = sessoes;
     plano.condicionamento = aer.diasExtras;
     const entregue = sessoes.reduce((t, s) => t + (s.cardio && s.tipo !== "REC" ? minutosCardio(s.cardio) : 0), 0) + aer.diasExtras.reduce((t, d) => t + minutosCardio(d), 0);
@@ -2706,6 +2749,16 @@ var module = void 0;
         if (ciclos.length) plano.regras.push({ texto: `Macrociclo: ciclo ${atual.ciclo}, que continua o anterior (${ciclos[ciclos.length - 1].fases.join(" → ")}). Próxima fase sugerida: ${FASES_FORCA2[prox].nome}.`, ref: "Seção 4" });
       }
     }
+    if (nTecnicas) {
+      const semanas = [];
+      for (let w = 1; w <= ctx.semanas; w++) {
+        const prog = plano.progressao[w - 1];
+        const ff = (plano.fasesForca || []).find((b) => w >= b.de && w <= b.ate);
+        if (semanaComTecnica(w, prog, ff) && !(prog && /deload/i.test(prog.fase))) semanas.push(w);
+      }
+      plano.tecnicas = { semanas };
+      plano.regras.push({ texto: `Técnicas de intensidade: drop-set e rest-pause só na última série de um acessório em máquina ou cabo por treino, ${semanas.length ? "nas semanas " + semanas.join(", ") + " (progressão e pico)" : "em nenhuma semana deste ciclo"}. Nunca na 1ª semana, no deload, na adaptação anatômica nem na potência.`, ref: "Seção 17" });
+    }
     if (ctx.mobilidade) {
       plano.mobilidade = sessaoMobilidade2(ctx);
       const livres = plano.semana.map((d, i) => ({ d, i })).filter(({ d }) => !d.treino && !d.corrida);
@@ -2733,12 +2786,12 @@ var module = void 0;
     });
     return out;
   }
-  const API = { lerResumoAluno: lerResumoAluno2, sugestaoCarga: sugestaoCarga2, treinoDoDia: treinoDoDia2, feriados: feriados2, DIAS_SEM: DIAS_SEM2, FASES_FORCA: FASES_FORCA2, fasesForca: fasesForca2, usarFasesForca: usarFasesForca2, proximaFase: proximaFase2, estruturaRepetida: estruturaRepetida2, sessaoMobilidade: sessaoMobilidade2, detalharCorrida: detalharCorrida2, planoCorrida: planoCorrida2, vdotDe: vdotDe2, tempoPrevisto: tempoPrevisto2, lerTempo: lerTempo2, CARGA: CARGA2, SEV: SEV2, cargaEm: cargaEm2, segurancaDores: segurancaDores2, nomeExercicio: nomeExercicio2, DRA_ETAPAS: DRA_ETAPAS2, volumeSemanal: volumeSemanal2, EX: EX2, EXI: EXI2, CARDIO: CARDIO2, LOCAIS: LOCAIS2, EQ_NOMES: EQ_NOMES2, MUSCULOS: MUSCULOS2, PADROES: PADROES2, OBJETIVOS: OBJETIVOS2, GEST_ABSOLUTAS: GEST_ABSOLUTAS2, GEST_RELATIVAS: GEST_RELATIVAS2, PARQ: PARQ2, DOR_REGIOES: DOR_REGIOES2, NIVEL_NOME: NIVEL_NOME2, TEMPLATES: TEMPLATES2, analisar: analisar2, gerar: gerar2, substitutos: substitutos2, montarItem: montarItem2, permitidosPorPadrao: permitidosPorPadrao2, rm1: rm12, calcIdade: calcIdade2, temEq: temEq2, permitido: permitido2 };
+  const API = { tecnicaNaSemana: tecnicaNaSemana2, TECNICAS: TECNICAS2, lerResumoAluno: lerResumoAluno2, sugestaoCarga: sugestaoCarga2, treinoDoDia: treinoDoDia2, feriados: feriados2, DIAS_SEM: DIAS_SEM2, FASES_FORCA: FASES_FORCA2, fasesForca: fasesForca2, usarFasesForca: usarFasesForca2, proximaFase: proximaFase2, estruturaRepetida: estruturaRepetida2, sessaoMobilidade: sessaoMobilidade2, detalharCorrida: detalharCorrida2, planoCorrida: planoCorrida2, vdotDe: vdotDe2, tempoPrevisto: tempoPrevisto2, lerTempo: lerTempo2, CARGA: CARGA2, SEV: SEV2, cargaEm: cargaEm2, segurancaDores: segurancaDores2, nomeExercicio: nomeExercicio2, DRA_ETAPAS: DRA_ETAPAS2, volumeSemanal: volumeSemanal2, EX: EX2, EXI: EXI2, CARDIO: CARDIO2, LOCAIS: LOCAIS2, EQ_NOMES: EQ_NOMES2, MUSCULOS: MUSCULOS2, PADROES: PADROES2, OBJETIVOS: OBJETIVOS2, GEST_ABSOLUTAS: GEST_ABSOLUTAS2, GEST_RELATIVAS: GEST_RELATIVAS2, PARQ: PARQ2, DOR_REGIOES: DOR_REGIOES2, NIVEL_NOME: NIVEL_NOME2, TEMPLATES: TEMPLATES2, analisar: analisar2, gerar: gerar2, substitutos: substitutos2, montarItem: montarItem2, permitidosPorPadrao: permitidosPorPadrao2, rm1: rm12, calcIdade: calcIdade2, temEq: temEq2, permitido: permitido2 };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   root.PTP = API;
 })(typeof window !== "undefined" ? window : globalThis);
 var PTP = globalThis.PTP;
-var { lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, proximaFase, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido } = PTP;
+var { tecnicaNaSemana, TECNICAS, lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, proximaFase, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido } = PTP;
 
 // funcoes-fonte/cifra.ts
 var te = new TextEncoder();

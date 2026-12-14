@@ -64,6 +64,11 @@ export interface Anamnese {
    * com sessões de 45 min ou menos e no local 'casa'.
    */
   metodo?: 'auto' | 'tradicional' | 'biset' | 'circuito' | 'funcional' | string;
+  /**
+   * Ápice: técnicas de intensidade (drop-set e rest-pause) na última série de um acessório em máquina ou cabo.
+   * 'auto' (padrão): só hipertrofia, intermediário ou avançado. 'sim': qualquer objetivo, com as mesmas exclusões.
+   */
+  tecnicas?: 'auto' | 'sim' | 'nao';
   hiit?: unknown;
   semanas?: number | string;
   inicio?: DataISO;
@@ -104,6 +109,16 @@ export interface Regra {
   ref: string;
 }
 
+export interface Tecnica {
+  tipo: 'drop' | 'restpause';
+  /** "Última série: drop-set (−25% e continue)". */
+  texto: string;
+  /** Como fazer, em uma frase. */
+  como: string;
+  /** "só nas semanas de progressão e pico". */
+  quando: string;
+}
+
 export interface Item {
   id: string;
   nome: string;
@@ -131,6 +146,8 @@ export interface Item {
    * No 1, `pausa` é só a troca de aparelho (15 s); no 2, é o descanso depois do par.
    */
   par?: string;
+  /** Ápice: técnica de intensidade da última série (só nas semanas de progressão e pico; ver tecnicaNaSemana). */
+  tecnica?: Tecnica;
   [campo: string]: unknown;
 }
 
@@ -355,6 +372,8 @@ export interface Plano {
   rm: Record<string, unknown>;
   modalidade: string;
   metodo: string;
+  /** Ápice: semanas do ciclo em que as técnicas de intensidade valem (só quando a ficha tem alguma). */
+  tecnicas?: { semanas: number[] };
   sessoes: Sessao[];
   condicionamento: unknown[];
   aerobio: Record<string, unknown>;
@@ -465,6 +484,9 @@ export interface Exercicio {
 export function gerar(anamnese: Anamnese): { plano: Plano; ctx: Contexto };
 export function analisar(anamnese: Anamnese): Contexto;
 export function treinoDoDia(plano: Plano, data: DataISO): TreinoDoDia | null;
+/** Ápice: a técnica de intensidade vale neste dia? (semanas de progressão e pico; nunca na 1ª, no deload, na AA nem na potência) */
+export function tecnicaNaSemana(dia: TreinoDoDia | null): boolean;
+export const TECNICAS: Record<'drop' | 'restpause', { texto: string; como: string }>;
 export function sugestaoCarga(
   item: Pick<Item, 'reps'> & { nome?: string },
   ultimo: UltimoRegistro | null | undefined,
@@ -538,6 +560,8 @@ declare const PTP: {
   gerar: typeof gerar;
   analisar: typeof analisar;
   treinoDoDia: typeof treinoDoDia;
+  tecnicaNaSemana: typeof tecnicaNaSemana;
+  TECNICAS: typeof TECNICAS;
   sugestaoCarga: typeof sugestaoCarga;
   [nome: string]: unknown;
 };

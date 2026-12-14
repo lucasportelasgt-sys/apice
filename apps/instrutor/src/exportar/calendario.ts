@@ -18,6 +18,7 @@ import {
   resumoDias,
   textoPausaItem,
   textoSobre,
+  textoTecnica,
   totalTreino,
 } from '../ficha/textos';
 import { mesesDoCiclo, repsDoItem } from './agenda';
@@ -409,7 +410,7 @@ export function montarCalendarioPdf(pl: Plano, op: OpcoesCalendario): jsPDF {
             String(i + 1),
             nome,
             pdfTxt(`${it.series} x ${it.reps}`),
-            pdfTxt(it.esforco || ''),
+            pdfTxt((it.esforco || '') + (it.tecnica ? ` | ${textoTecnica(it)}` : '')),
             pdfTxt(textoPausaItem(b, i).replace(/^pausa /, '')),
             ...Array<string>(nSem).fill(''),
           ]);
