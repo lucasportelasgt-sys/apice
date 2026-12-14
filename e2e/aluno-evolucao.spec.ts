@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { gerar, treinoDoDia } from '@apice/motor';
 import { formDeExemplo } from '../packages/core/src/anamnese';
 import { timersDoDia } from '../packages/core/src/treino-timer';
-import { conferirCelular, vigiarErros } from './ajuda';
+import { conferirCelular, pngDeTeste, vigiarErros } from './ajuda';
 import { bancoDoInstrutor, ID_A1, ID_FICHA_A1 } from './dados-teste';
 import { entrarComo, ligarSupabaseFalso, URL_FALSA, type BancoFalso } from './supabase-falso';
 
@@ -84,6 +84,41 @@ test('Início: resumo da semana com treinos, km e recorde de carga', async ({ pa
     'Supino reto com barra: 40 kg (antes 35 kg)',
   );
   await conferirCelular(page);
+  expect(erros).toEqual([]);
+});
+
+const PNG_TESTE = pngDeTeste();
+
+test('Fotos de evolução: autoriza, envia, vê e apaga', async ({ page }) => {
+  const erros = vigiarErros(page);
+  const b = banco();
+  b.fotos = [];
+  await abrir(page, b, '/evolucao');
+  await page.getByRole('tab', { name: 'Fotos' }).click();
+  await expect(page.getByText('Nenhuma foto ainda.')).toBeVisible();
+  // Sem autorizar, não aparece o envio.
+  await expect(page.getByText('Tirar ou escolher foto')).toHaveCount(0);
+  await page.getByLabel('Autorizo guardar as minhas fotos de evolução no app.').check();
+  await page.getByLabel('Ângulo').selectOption('lado');
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'foto.png',
+    mimeType: 'image/png',
+    buffer: PNG_TESTE,
+  });
+  await expect(page.getByText('Foto guardada.')).toBeVisible();
+  expect(b.fotos).toHaveLength(1);
+  expect(b.fotos[0]).toMatchObject({ aluno_id: ID_A1, angulo: 'lado', data: '2026-12-03' });
+  const arquivos = (b['storage.objects'] ?? []).filter((o) => o.bucket_id === 'fotos');
+  expect(arquivos).toHaveLength(1);
+  expect(String(arquivos[0].name)).toMatch(new RegExp('^' + ID_A1 + '/2026-12-03-lado-'));
+  await expect(page.getByRole('img', { name: 'Foto: Lado, 03/12/2026' })).toBeVisible();
+  await conferirCelular(page);
+
+  await page.getByRole('button', { name: 'Apagar a foto Lado, 03/12/2026' }).click();
+  await page.getByRole('button', { name: 'Apagar a foto', exact: true }).click();
+  await expect(page.getByText('Foto apagada.')).toBeVisible();
+  expect(b.fotos).toHaveLength(0);
+  expect((b['storage.objects'] ?? []).filter((o) => o.bucket_id === 'fotos')).toHaveLength(0);
   expect(erros).toEqual([]);
 });
 

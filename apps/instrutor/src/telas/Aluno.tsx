@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { formatarData } from '@apice/core';
+import { formatarData, hojeISO } from '@apice/core';
 import {
   Botao,
   Cartao,
   Conteudo,
+  FotosEvolucao,
   JanelaConfirmar,
   mensagemDeErro,
   useAviso,
@@ -193,6 +194,10 @@ export function Aluno() {
             <Cartao titulo="Evolução">
               <Graficos avaliacoes={avaliacoes} fichas={fichas} registros={registros} />
               <TabelaEvolucao avaliacoes={avaliacoes} />
+            </Cartao>
+
+            <Cartao titulo="Fotos de evolução">
+              <FotosEvolucao alunoId={aluno.id} hoje={hojeISO()} quem="instrutor" />
             </Cartao>
 
             <Cartao titulo="Relatório mensal">

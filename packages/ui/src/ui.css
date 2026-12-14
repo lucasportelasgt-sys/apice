@@ -2234,3 +2234,64 @@ button.ap-link-toque {
   grid-template-columns: repeat(3, 1fr);
   gap: var(--espaco-s);
 }
+
+/* Fotos de evolução */
+.ap-fotos {
+  display: grid;
+  gap: var(--espaco-m);
+}
+.ap-fotos__envio {
+  display: grid;
+  gap: var(--espaco-s);
+}
+.ap-fotos__envio label.ap-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.ap-botao--ocupado {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.ap-fotos__dia h3,
+.ap-fotos__comparar h3 {
+  margin: 0 0 var(--espaco-s);
+}
+.ap-fotos__grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: var(--espaco-s);
+}
+.ap-foto {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.ap-foto img,
+.ap-foto__vazia {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+  background: var(--cor-superficie-alta);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+}
+.ap-fotos__escolha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--espaco-s);
+}
+.ap-fotos__lado-a-lado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-s);
+}

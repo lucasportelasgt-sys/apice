@@ -24,6 +24,7 @@ import {
   Botao,
   Carregando,
   Cartao,
+  FotosEvolucao,
   GraficoLinha,
   Mensagem,
   mensagemDeErro,
@@ -46,7 +47,7 @@ function tituloDoRegistro(r: Registro): string {
 /** Evolução do aluno: recados do professor, calendário do ciclo, gráficos e treinos feitos. */
 export function Evolucao() {
   const { dados, erro, semInternet } = useDadosAluno();
-  const [aba, setAba] = useState<'historico' | 'graficos'>('historico');
+  const [aba, setAba] = useState<'historico' | 'graficos' | 'fotos'>('historico');
   return (
     <Estrutura>
       <h1 className="ap-titulo">Evolução</h1>
@@ -61,12 +62,28 @@ export function Evolucao() {
             abas={[
               ['historico', 'Histórico'],
               ['graficos', 'Gráficos'],
+              ['fotos', 'Fotos'],
             ]}
             atual={aba}
             aoMudar={setAba}
           />
-          <div role="tabpanel" aria-label={aba === 'historico' ? 'Histórico' : 'Gráficos'}>
-            {aba === 'historico' ? <Historico dados={dados} /> : <Graficos dados={dados} />}
+          <div
+            role="tabpanel"
+            aria-label={
+              aba === 'historico' ? 'Histórico' : aba === 'graficos' ? 'Gráficos' : 'Fotos'
+            }
+          >
+            {aba === 'historico' ? <Historico dados={dados} /> : null}
+            {aba === 'graficos' ? <Graficos dados={dados} /> : null}
+            {aba === 'fotos' ? (
+              semInternet ? (
+                <Mensagem>As fotos precisam de internet.</Mensagem>
+              ) : (
+                <Cartao titulo="Fotos de evolução">
+                  <FotosEvolucao alunoId={dados.alunoId} hoje={hojeISO()} quem="aluno" />
+                </Cartao>
+              )
+            ) : null}
           </div>
         </>
       ) : null}

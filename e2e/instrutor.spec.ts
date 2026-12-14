@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { gerar, proximaFase, type Anamnese } from '@apice/motor';
 import { expect, test } from '@playwright/test';
-import { conferirCelular, vigiarErros } from './ajuda';
+import { conferirCelular, pngDeTeste, vigiarErros } from './ajuda';
 import { bancoDoInstrutor, ID_A1, ID_FICHA_A1, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
 import { entrarComo, ligarSupabaseFalso, type BancoFalso } from './supabase-falso';
 
@@ -324,6 +324,36 @@ test('Hoje: lembra das reavaliações da semana, com a próxima fase', async ({ 
   await expect(cartao).toContainText('Ficha termina em 06/12/2026 (em 4 dias).');
   await cartao.getByRole('link', { name: 'Reavaliar Bruna' }).click();
   await expect(page.getByRole('heading', { name: 'Anamnese de Bruna Fictícia' })).toBeVisible();
+  await conferirCelular(page);
+  expect(erros).toEqual([]);
+});
+
+test('Fotos de evolução: o professor compara antes e depois', async ({ page }) => {
+  const erros = vigiarErros(page);
+  const png = pngDeTeste().toString('base64');
+  const foto = (n: number, data: string) => ({
+    id: '00000000-0000-4000-8000-00000000f0' + n + '0',
+    aluno_id: ID_A1,
+    caminho: `${ID_A1}/${data}-frente-x${n}.jpg`,
+    data,
+    angulo: 'frente',
+    criado_por: null,
+    criado_em: data + 'T10:00:00Z',
+  });
+  banco.fotos = [foto(1, '2026-10-01'), foto(2, '2026-12-01')];
+  banco['storage.objects'] = banco.fotos.map((f) => ({
+    bucket_id: 'fotos',
+    name: f.caminho,
+    tipo: 'image/png',
+    corpo: png,
+  }));
+  await page.goto(`/instrutor/#/alunos/${ID_A1}`);
+  const cartao = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Fotos de evolução' }),
+  });
+  await expect(cartao.getByText('Antes e depois')).toBeVisible();
+  await expect(cartao.getByRole('img', { name: 'Antes: Frente, 01/10/2026' })).toBeVisible();
+  await expect(cartao.getByRole('img', { name: 'Depois: Frente, 01/12/2026' })).toBeVisible();
   await conferirCelular(page);
   expect(erros).toEqual([]);
 });

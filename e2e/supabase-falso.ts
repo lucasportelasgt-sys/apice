@@ -405,6 +405,19 @@ function storage(
       body: Buffer.from(String(o.corpo), 'base64'),
     });
   }
+  // Baixar com o login (buckets privados, como o das fotos).
+  const comLogin = caminho.match(/^\/storage\/v1\/object\/(?:authenticated\/)?([^/]+)\/(.+)$/);
+  if (comLogin && req.method() === 'GET') {
+    const nome = decodeURIComponent(comLogin[2]);
+    const o = objetos.find((x) => x.bucket_id === comLogin[1] && x.name === nome);
+    if (!o) return json({ message: 'Object not found' }, 404);
+    return route.fulfill({
+      status: 200,
+      contentType: String(o.tipo),
+      headers: { 'access-control-allow-origin': '*' },
+      body: Buffer.from(String(o.corpo), 'base64'),
+    });
+  }
   const arquivo = caminho.match(/^\/storage\/v1\/object\/([^/]+)\/(.+)$/);
   if (arquivo && (req.method() === 'POST' || req.method() === 'PUT')) {
     const [, bucket_id, name] = arquivo;

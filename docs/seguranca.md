@@ -17,6 +17,17 @@ O que foi conferido:
 
 **Conhecido e aceito por enquanto**: qualquer pessoa pode chamar a função `avisos` com `{"acao":"rodar"}`, e é assim que o relógio funciona. Isso não manda aviso a mais: cada lembrete sai uma vez por dia e cada alerta de dor, uma vez só. O único efeito seria gastar a cota grátis de chamadas do Supabase (500 mil por mês). Se um dia isso acontecer, dá para pôr uma senha no relógio.
 
+## Fotos de evolução (14/12/2026)
+
+Migração `20261214000100_fotos.sql`, conferida em `supabase/testes/fotos.sql` (21 verificações):
+
+- o bucket `fotos` é **privado**: não existe link público, e a foto só abre com login, baixada pelo app;
+- só o aluno e o professor dele veem, enviam e apagam; o professor de outro aluno e quem não entrou na conta não veem nada;
+- só entra foto de aluno que aceitou o termo mais recente;
+- o banco anota quem enviou; o app não escolhe isso;
+- antes de enviar, o app reduz a foto para 1280 px em JPEG, o que tira a localização (GPS) e outros dados escondidos;
+- ao excluir um aluno, o app apaga antes os arquivos das fotos dele.
+
 ## Passo a passo para você: os assistentes do Supabase
 
 O Supabase tem dois assistentes que olham o banco de verdade. Só você tem acesso a eles.

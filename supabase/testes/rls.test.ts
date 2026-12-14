@@ -29,6 +29,7 @@ const ARQUIVOS = {
   'lembretes.sql': { nome: 'lembrete de treino', minimo: 8 },
   'feedback.sql': { nome: 'reportar problema', minimo: 14 },
   'seguranca.sql': { nome: 'revisão de segurança (conta do aluno só pelo convite)', minimo: 6 },
+  'fotos.sql': { nome: 'fotos de evolução (privadas, só o aluno e o professor)', minimo: 21 },
   'painel.sql': { nome: 'painel do dia e comentários', minimo: 14 },
   'dois_instrutores.sql': {
     nome: 'varredura com dois instrutores (todas as tabelas e Storage)',
@@ -55,6 +56,7 @@ beforeAll(async () => {
   await db.exec(ler('migrations/20261213000100_feedback.sql'));
   await db.exec(ler('migrations/20261213000200_seguranca.sql'));
   await db.exec(ler('migrations/20261213000300_indices.sql'));
+  await db.exec(ler('migrations/20261214000100_fotos.sql'));
   await db.exec(ler('termos/publicar-termo-v0.1.sql'));
   await db.exec(ler('termos/publicar-termo-v0.1.sql'));
   const t = await db.query<{ texto: string }>(

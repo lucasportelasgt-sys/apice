@@ -20,6 +20,7 @@ O Ápice é um aplicativo que professores de musculação e corrida usam para mo
   - pressão arterial, frequência cardíaca, peso, altura e medidas.
 - **Treino**: fichas, cargas, repetições, esforço percebido, dores relatadas, corridas e comentários do professor.
 - **Pagamento**, se o professor recebe pelo app: plano, valor, datas e se foi pago. O número do cartão **não** passa pelo Ápice nem fica guardado nele.
+- **Fotos de evolução**, só se o aluno autorizar: as fotos e a data e o ângulo de cada uma. Ficam numa pasta privada que só o aluno e o professor dele abrem, e o aluno pode apagar qualquer uma quando quiser. Antes de guardar, o app diminui a foto e tira os dados escondidos do arquivo, como a localização.
 - **Avisos no celular**, se você ligar: o endereço de notificação do aparelho e o horário do lembrete.
 - **Relatos de problema** que você enviar: o texto, a tela do app, a versão e o modelo do navegador.
 
@@ -110,4 +111,5 @@ O Ápice não substitui a consulta médica. Se responder "sim" a alguma pergunta
 3. **Menores de idade.** O app não confere idade. Ver se basta a autorização dos pais em papel ou se precisa de algo no app (LGPD, art. 14).
 4. **Consentimento para dado de saúde.** O termo é aceito no app, com versão, data e hora guardados (tabela `consentimentos`). Conferir se o texto do termo (`docs/termo-v0.1.md`) atende o art. 11.
 5. **Prazos de guarda.** Conferir o prazo para registros de pagamento e se 1 ano está bom para os relatos.
-6. **Transferência internacional.** Os dados ficam no Brasil. Ver se o uso de Google, Apple e GitHub (empresas de fora) precisa de cláusula específica.
+6. **Fotos de evolução.** Hoje a autorização é uma caixa marcada no app (o aluno, ou o professor dizendo que o aluno autorizou por escrito), guardada só no aparelho. Ver se as fotos do corpo contam como dado sensível, se precisam entrar numa versão nova do termo (com aceite guardado no banco) e se o aluno menor de idade pode ter fotos.
+7. **Transferência internacional.** Os dados ficam no Brasil. Ver se o uso de Google, Apple e GitHub (empresas de fora) precisa de cláusula específica.

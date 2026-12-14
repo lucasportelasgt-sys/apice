@@ -1,4 +1,5 @@
 import type { Aluno, AnamneseRegistro, Avaliacao, Ficha } from '@apice/core';
+import { apagarArquivosDasFotos } from '@apice/core';
 import { checar, meuId, supabase } from './base';
 
 export async function listarAlunos(): Promise<Aluno[]> {
@@ -36,6 +37,8 @@ export async function atualizarAluno(id: string, mudanca: Partial<DadosAluno>): 
 
 /** Apaga o aluno e TUDO dele (fichas, registros, avaliações...). Não tem volta. */
 export async function excluirAluno(id: string): Promise<void> {
+  // Os arquivos das fotos não saem sozinhos com o aluno: apaga antes.
+  await apagarArquivosDasFotos(id).catch(() => {});
   checar(await supabase().from('alunos').delete().eq('id', id), 'excluir o aluno');
 }
 
