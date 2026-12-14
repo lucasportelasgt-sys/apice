@@ -49,7 +49,7 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
   - Para testar: numa aluna com ficha "Por fases (Bompa)", gere a ficha de novo e veja o aviso e o cartão "Fases da musculação" na aba Treinos.
 - [x] **Lembrete de reavaliação**: a aba Hoje mostra "Reavaliações chegando", com os alunos cuja ficha termina nos próximos 7 dias (ou já terminou), a próxima fase do macrociclo e o atalho para a anamnese.
 - [x] **Resumo da semana do aluno**: no Início, o cartão "Sua semana" mostra os treinos feitos e previstos, os quilômetros e os recordes de carga.
-- [x] **Fotos de evolução**: no app do aluno (Evolução → Fotos) e na página do aluno no app do instrutor. Precisa da autorização marcada, fica numa pasta privada (só o aluno e o professor), tem comparação antes e depois e o aluno pode apagar. Falta aplicar a migração `20261214000100_fotos.sql` e levar o ponto 6 das notas da política de privacidade ao advogado.
+- [x] **Fotos de evolução**: no app do aluno (Evolução → Fotos) e na página do aluno no app do instrutor. Precisa da autorização marcada, fica numa pasta privada (só o aluno e o professor), tem comparação antes e depois e o aluno pode apagar. Migração aplicada em 14/12/2026. Falta levar o ponto 6 das notas da política de privacidade ao advogado.
 - Ficam para depois: conversa dentro do app e lojas de aplicativos.
 
 ## Fase 4: beta e preparo para vender (13/12/2026)
@@ -184,7 +184,7 @@ Plano aprovado em 04/12/2026 (18 etapas, uma por commit). Decisões: telas simpl
    - [x] migrações da Fase 4 `20261213000100_feedback.sql` e `20261213000200_seguranca.sql` aplicadas em 13/12/2026;
    - [x] Security Advisor e Performance Advisor rodados em 13/12/2026 (resultado em `docs/seguranca.md`);
    - [x] migração `20261213000300_indices.sql` (índices pedidos pelo Performance Advisor) aplicada em 13/12/2026;
-   - [ ] migração `20261214000100_fotos.sql` (fotos de evolução): até rodar, a aba Fotos avisa que falta ativar;
+   - [x] migração `20261214000100_fotos.sql` (fotos de evolução) aplicada em 14/12/2026;
    - [ ] modelo de e-mail "Magic Link" mostrando o código de 6 números (passo 4b), para o "Entrar com código no e-mail" (Fase 2, L3).
 2. **Importação**: [x] feita em 04/12/2026 (6 alunos, 7 fichas, 5 ativas, 3 registros, 10 avaliações, nenhum alerta aberto). URLs de redirecionamento e usuário de instrutor também prontos.
    - No Windows, se o PowerShell bloquear o `npm`, use `npm.cmd`.
