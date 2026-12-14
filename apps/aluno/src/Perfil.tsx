@@ -67,6 +67,14 @@ export function Perfil() {
           Abrir pagamento
         </Link>
       </Cartao>
+      <Cartao titulo="Como funciona o treino">
+        <p className="ap-pequeno ap-suave">
+          Por que o treino é assim: séries, carga, semana leve, HIIT e as dúvidas mais comuns.
+        </p>
+        <a className="ap-botao ap-botao--secundario" href="../como-funciona/">
+          Ler o guia
+        </a>
+      </Cartao>
       {alunoId ? <CartaoLembrete alunoId={alunoId} /> : null}
       <CartaoSenha />
       <Cartao titulo="Aparência">

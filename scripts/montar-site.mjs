@@ -40,6 +40,13 @@ for (const [pasta, arquivo] of [
   );
 }
 
+// Como o app monta o treino: o efeito de cada campo da anamnese e as dúvidas dos alunos.
+fs.mkdirSync(path.join(site, 'como-funciona'), { recursive: true });
+fs.writeFileSync(
+  path.join(site, 'como-funciona', 'index.html'),
+  paginaDeTexto(fs.readFileSync(path.join(raiz, 'docs', 'como-funciona-o-treino.md'), 'utf8')),
+);
+
 // Base científica do app (versão pública e conferida).
 fs.mkdirSync(path.join(site, 'base-cientifica'), { recursive: true });
 fs.writeFileSync(

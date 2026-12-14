@@ -83,6 +83,17 @@ test('Página de apresentação: apps, fotos, termos e privacidade', async ({ pa
   await expect(page.getByText('advogado')).toHaveCount(0);
 });
 
+test('Guia "Como o Ápice monta o seu treino"', async ({ page }) => {
+  await page.goto('/como-funciona/');
+  await expect(
+    page.getByRole('heading', { name: 'Como o Ápice monta o seu treino' }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'O que é RIR?' })).toBeVisible();
+  await expect(page.getByText('Hipertrofia').first()).toBeVisible();
+  // A nota para quem mantém a página fica fora do site.
+  await expect(page.getByText('engine.js')).toHaveCount(0);
+});
+
 for (const app of ['instrutor', 'aluno']) {
   test(`${app}: mostra por que o login com Google não deu certo`, async ({ page }) => {
     const erro = 'error=server_error&error_description=Unable+to+exchange+external+code%3A+x';

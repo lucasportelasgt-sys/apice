@@ -45,6 +45,14 @@ export function Perfil() {
           </>
         )}
       </Conteudo>
+      <Cartao titulo="Como funciona o treino">
+        <p className="ap-pequeno ap-suave">
+          O que cada campo da anamnese muda na ficha. O aluno vê o mesmo guia no Perfil dele.
+        </p>
+        <a className="ap-botao ap-botao--secundario" href="../como-funciona/">
+          Ler o guia
+        </a>
+      </Cartao>
       <CartaoSenha />
       <Cartao titulo="Aparência">
         <SeletorTema />
