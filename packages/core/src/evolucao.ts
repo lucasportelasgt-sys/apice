@@ -3,8 +3,8 @@
  * semana, o ritmo da corrida e o esforço ao longo do tempo.
  */
 import type { Plano } from '@apice/motor';
-import { fimDoCiclo, treinosPrevistos } from './acompanhamento';
-import type { Registro } from './banco';
+import { fimDoCiclo, maiorCarga, treinosPrevistos } from './acompanhamento';
+import type { ItemFeito, Registro } from './banco';
 import { somarDias } from './formato';
 import { segundaDaSemana } from './treino-aluno';
 
@@ -82,4 +82,62 @@ export function esforcoPorDia(
   return [...dias]
     .map(([x, v]) => ({ x, y: v.reduce((a, b) => a + b, 0) / v.length }))
     .sort((a, b) => a.x.localeCompare(b.x));
+}
+
+export interface RecordeDaSemana {
+  nome: string;
+  kg: number;
+  /** Maior carga antes desta semana. */
+  antes: number;
+}
+
+export interface ResumoDaSemana {
+  /** Segunda e domingo da semana. */
+  de: string;
+  ate: string;
+  feitos: number;
+  previstos: number;
+  km: number;
+  /** Exercícios em que o aluno superou a maior carga de antes. */
+  recordes: RecordeDaSemana[];
+}
+
+/**
+ * Resumo da semana de `hoje` (segunda a domingo): treinos feitos e previstos, quilômetros
+ * corridos e recordes de carga, comparando com tudo o que foi anotado antes da semana.
+ */
+export function resumoDaSemana(
+  plano: Plano | null | undefined,
+  registros: Pick<Registro, 'data' | 'tipo' | 'itens' | 'km'>[],
+  hoje: string,
+  nomeDe: (item: ItemFeito) => string,
+): ResumoDaSemana {
+  const de = segundaDaSemana(hoje);
+  const ate = somarDias(de, 6);
+  const daSemana = registros.filter((r) => r.data >= de && r.data <= ate);
+  let previstos = 0;
+  if (plano?.inicio)
+    for (let d = de; d <= ate; d = somarDias(d, 1)) previstos += treinosPrevistos(plano, d);
+  const feitos = daSemana.filter((r) => r.tipo !== 'mob').length;
+  const km = Math.round(daSemana.reduce((s, r) => s + (Number(r.km) || 0), 0) * 10) / 10;
+
+  const antes = new Map<string, number>();
+  for (const r of registros)
+    if (r.data < de)
+      for (const it of r.itens ?? []) {
+        const kg = maiorCarga(it);
+        if (kg) antes.set(it.id, Math.max(antes.get(it.id) ?? 0, kg));
+      }
+  const melhor = new Map<string, RecordeDaSemana>();
+  for (const r of daSemana)
+    for (const it of r.itens ?? []) {
+      const kg = maiorCarga(it);
+      const velho = antes.get(it.id);
+      if (!kg || !velho || kg <= velho) continue;
+      const atual = melhor.get(it.id);
+      if (!atual || kg > atual.kg)
+        melhor.set(it.id, { nome: nomeDe(it).replace(/\s*\(.*?\)/g, ''), kg, antes: velho });
+    }
+  const recordes = [...melhor.values()].sort((a, b) => b.kg - b.antes - (a.kg - a.antes));
+  return { de, ate, feitos, previstos, km, recordes };
 }

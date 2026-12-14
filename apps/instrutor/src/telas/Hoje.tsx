@@ -34,6 +34,7 @@ import { JanelaRegistro } from '../componentes/JanelaRegistro';
 import { NovosAlunos } from '../componentes/LinkPublico';
 import { JanelaResumo } from '../componentes/JanelaResumo';
 import { RelatoriosDoMes } from '../componentes/RelatoriosDoMes';
+import { Reavaliacoes } from '../componentes/Reavaliacoes';
 import { DIAS_DE_REGISTROS, PainelDoDia } from '../componentes/PainelDoDia';
 import { COR_TREINO_CORRIDA, textoSobre, totalTreino } from '../ficha/textos';
 
@@ -328,6 +329,7 @@ function TelaHoje({ d, aoMudar }: { d: Dados; aoMudar: (m: Partial<Dados>) => vo
         aoMudarComentarios={(comentarios) => aoMudar({ comentarios })}
       />
       <RelatoriosDoMes hoje={hoje} alunos={com.filter((a) => a.status === 'ativo')} />
+      <Reavaliacoes hoje={hoje} alunos={com} fichas={d.fichas} />
       <div className="ap-hoje-cab">
         <div>
           <h2 className="ap-subtitulo">

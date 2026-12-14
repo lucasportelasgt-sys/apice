@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { gerar, treinoDoDia } from '@apice/motor';
 import { montarSequencia, tempoTotal } from '@apice/timer-core';
 import { EXEMPLOS_ANAMNESE, formVazio, type FormAnamnese } from '../src/anamnese';
-import { calendarioDoCiclo, esforcoPorDia, kmPorSemana, ritmosDeCorrida } from '../src/evolucao';
+import {
+  calendarioDoCiclo,
+  esforcoPorDia,
+  kmPorSemana,
+  resumoDaSemana,
+  ritmosDeCorrida,
+} from '../src/evolucao';
 import { timerDaCorrida, timersDoDia } from '../src/treino-timer';
 import { somarDias } from '../src/formato';
 
@@ -10,6 +16,48 @@ const plano = (extra: Partial<FormAnamnese> = {}, i = 0) =>
   gerar({ ...formVazio('2026-11-30'), ...EXEMPLOS_ANAMNESE[i].a, ...extra }).plano;
 
 describe('evolução', () => {
+  it('resumo da semana: feitos, previstos, km e recordes de carga', () => {
+    const p = plano();
+    const reg = (
+      data: string,
+      tipo: 'forca' | 'corrida' | 'mob',
+      itens: { id: string; kg: number }[] = [],
+      km: number | null = null,
+    ) => ({
+      data,
+      tipo,
+      km,
+      itens: itens.map((i) => ({ id: i.id, series: [{ kg: i.kg, reps: 10 }] })),
+    });
+    const r = resumoDaSemana(
+      p,
+      [
+        reg('2026-11-23', 'forca', [
+          { id: 'supino_barra', kg: 40 },
+          { id: 'remada_baixa', kg: 50 },
+        ]),
+        reg('2026-11-30', 'forca', [
+          { id: 'supino_barra', kg: 42 },
+          { id: 'remada_baixa', kg: 45 },
+          { id: 'puxada', kg: 30 },
+        ]),
+        reg('2026-12-01', 'forca', [{ id: 'supino_barra', kg: 44 }]),
+        reg('2026-12-02', 'corrida', [], 5.25),
+        reg('2026-12-02', 'mob'),
+        reg('2026-12-08', 'forca', [{ id: 'supino_barra', kg: 60 }]),
+      ],
+      '2026-12-03',
+      (i) => (i.id === 'supino_barra' ? 'Supino reto com barra (livre)' : i.id),
+    );
+    expect(r.de).toBe('2026-11-30');
+    expect(r.ate).toBe('2026-12-06');
+    expect(r.feitos).toBe(3);
+    expect(r.previstos).toBeGreaterThanOrEqual(3);
+    expect(r.km).toBe(5.3);
+    expect(r.recordes).toEqual([{ nome: 'Supino reto com barra', kg: 44, antes: 40 }]);
+    expect(resumoDaSemana(null, [], '2026-12-03', () => '').previstos).toBe(0);
+  });
+
   it('calendário: feito, faltou, hoje, previsto e livre', () => {
     const c = calendarioDoCiclo(plano(), [{ data: '2026-11-30' }], '2026-12-03');
     expect(c).toHaveLength(8);

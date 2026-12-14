@@ -9,6 +9,7 @@ import {
   TreinoAluno,
 } from '@apice/ui';
 import { AvisoSemInternet, Estrutura } from './Estrutura';
+import { ResumoSemana } from './ResumoSemana';
 import { AvisoPagamento } from './TelaPagamento';
 import { useDadosAluno } from './useDadosAluno';
 
@@ -56,6 +57,9 @@ export function Inicio({ boasVindas = false }: { boasVindas?: boolean }) {
           aoComecar={(data, tipo) => ir(`/treino/${data}/${tipo}`)}
           aoTimer={(data) => ir(`/timer?dia=${data}`)}
         />
+      ) : null}
+      {dados?.ficha ? (
+        <ResumoSemana plano={dados.ficha.plano} registros={dados.registros} hoje={hojeISO()} />
       ) : null}
     </Estrutura>
   );

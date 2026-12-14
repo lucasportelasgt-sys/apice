@@ -309,6 +309,25 @@ test('Macrociclo: a ficha nova continua a fase da anterior, ou recomeça se o in
   expect(erros).toEqual([]);
 });
 
+test('Hoje: lembra das reavaliações da semana, com a próxima fase', async ({ page }) => {
+  const erros = vigiarErros(page);
+  // A ficha da Bruna passa a ter começado em 12/10/2026: as 8 semanas terminam em 06/12/2026.
+  const ficha = banco.fichas.find((f) => f.id === ID_FICHA_A1)!;
+  ficha.plano = { ...(ficha.plano as object), inicio: '2026-10-12' };
+  await page.clock.setFixedTime(new Date('2026-12-02T10:00:00'));
+  await page.goto('/instrutor/');
+  const cartao = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Reavaliações chegando' }),
+  });
+  await expect(cartao).toBeVisible();
+  await expect(cartao).toContainText('Bruna Fictícia');
+  await expect(cartao).toContainText('Ficha termina em 06/12/2026 (em 4 dias).');
+  await cartao.getByRole('link', { name: 'Reavaliar Bruna' }).click();
+  await expect(page.getByRole('heading', { name: 'Anamnese de Bruna Fictícia' })).toBeVisible();
+  await conferirCelular(page);
+  expect(erros).toEqual([]);
+});
+
 test('Hoje: treino do dia, navegar entre dias e registrar treino com sugestão de carga', async ({
   page,
 }) => {

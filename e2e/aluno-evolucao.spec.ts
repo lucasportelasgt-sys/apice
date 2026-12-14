@@ -63,6 +63,30 @@ async function abrir(page: Page, b: BancoFalso, rota: string, relogioAndando = f
   await page.goto('/aluno/#' + rota);
 }
 
+test('Início: resumo da semana com treinos, km e recorde de carga', async ({ page }) => {
+  const erros = vigiarErros(page);
+  const b = banco();
+  // Um treino da semana anterior com carga menor: o supino desta semana vira recorde.
+  b.registros.push(
+    registro(4, '2026-11-23', {
+      itens: [{ id: 'supino_barra', nome: 'Supino reto com barra', kg: 35, reps: '8' }],
+    }),
+  );
+  await abrir(page, b, '/');
+  const cartao = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Sua semana' }),
+  });
+  await expect(cartao).toBeVisible();
+  await expect(cartao).toContainText('De 30/11/2026 a 06/12/2026');
+  await expect(cartao).toContainText(/3 de \d+ treinos feitos/);
+  await expect(cartao).toContainText('5 km corridos');
+  await expect(cartao.getByRole('list', { name: 'Recordes da semana' })).toContainText(
+    'Supino reto com barra: 40 kg (antes 35 kg)',
+  );
+  await conferirCelular(page);
+  expect(erros).toEqual([]);
+});
+
 test('Evolução: recado do professor, calendário, histórico e gráficos', async ({ page }) => {
   const erros = vigiarErros(page);
   const b = banco();
