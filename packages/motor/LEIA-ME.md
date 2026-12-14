@@ -4,6 +4,7 @@ O motor de prescrição do app atual, com **uma mudança**, pedida pelo Lucas em
 
 Mudanças da Fase 5 (13/12/2026):
 - **Reavaliação** (`exerciciosAnteriores`): os principais continuam e os acessórios trocam por opções seguras ainda não feitas.
+- **Biset / supersérie** (`metodo: 'biset'`, 14/12/2026): exercícios que não competem (empurrar com puxar, superior com inferior) saem em pares (`par: 'A1'`, `'A2'`…). No A1 a `pausa` é só a troca (15 s); no A2 é o descanso depois do par. Os principais de força ficam fora dos pares. No `metodo: 'auto'`, entra sozinho com sessões de 45 min ou menos e no local `casa`. Mesmas travas de `podeMaisEx` (nada para gestante, pós-parto, idoso, adolescente, risco de queda, liberação pendente ou pressão não controlada). O tempo economizado vira mais 1 exercício no alvo (`alvoEx`); em hipertrofia e força, o aeróbio do fim vai para os dias sem treino se for preciso. Com `semExerciciosExtras: true`, não há biset. Teste: `test/biset.test.ts`.
 - **17 exercícios novos** (`novo: true`), como cadeira adutora, encolhimento, rosca Scott, elevação de pernas, leg press horizontal e opções avançadas, com a carga de cada região de dor. Com `semExerciciosExtras: true` eles ficam de fora.
 
 - `src/engine.js`: cópia de `referencia/motor/engine.js` com a mudança acima e mais duas coisas acrescentadas:

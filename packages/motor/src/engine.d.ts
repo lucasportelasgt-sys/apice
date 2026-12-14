@@ -58,7 +58,12 @@ export interface Anamnese {
   macroAnterior?: CicloMacro[];
   local?: 'academia' | 'casa' | 'peso_corporal' | 'ar_livre';
   equip?: string[];
-  metodo?: string;
+  /**
+   * 'auto' (padrão), 'tradicional', 'biset', 'circuito' ou 'funcional'.
+   * Ápice: no 'auto', a musculação tradicional de adultos sem condição especial vira biset
+   * com sessões de 45 min ou menos e no local 'casa'.
+   */
+  metodo?: 'auto' | 'tradicional' | 'biset' | 'circuito' | 'funcional' | string;
   hiit?: unknown;
   semanas?: number | string;
   inicio?: DataISO;
@@ -121,6 +126,11 @@ export interface Item {
   s: CodigoMusculo[];
   /** Cuidado por região de dor, quando houver. */
   cuidado?: string;
+  /**
+   * Ápice (biset): posição no par, "A1", "A2", "B1"… O 1 vem logo antes do 2 no bloco.
+   * No 1, `pausa` é só a troca de aparelho (15 s); no 2, é o descanso depois do par.
+   */
+  par?: string;
   [campo: string]: unknown;
 }
 

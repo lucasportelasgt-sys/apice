@@ -1,6 +1,6 @@
 # Estado do projeto Ápice
 
-_Atualizado em 13/12/2026: Fase 4 (beta, segurança, termos, página de apresentação e planos) pronta; falta o Lucas ativar e chamar os alunos do beta._
+_Atualizado em 14/12/2026 (biset na Fase 5). Em 13/12/2026: Fase 4 (beta, segurança, termos, página de apresentação e planos) pronta; falta o Lucas ativar e chamar os alunos do beta._
 
 ## Resumo
 
@@ -50,6 +50,9 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
 - [x] **Lembrete de reavaliação**: a aba Hoje mostra "Reavaliações chegando", com os alunos cuja ficha termina nos próximos 7 dias (ou já terminou), a próxima fase do macrociclo e o atalho para a anamnese.
 - [x] **Resumo da semana do aluno**: no Início, o cartão "Sua semana" mostra os treinos feitos e previstos, os quilômetros e os recordes de carga.
 - [x] **Fotos de evolução**: no app do aluno (Evolução → Fotos) e na página do aluno no app do instrutor. Precisa da autorização marcada, fica numa pasta privada (só o aluno e o professor), tem comparação antes e depois e o aluno pode apagar. Migração aplicada em 14/12/2026. Falta levar o ponto 6 das notas da política de privacidade ao advogado.
+- [x] **Biset / supersérie (14/12/2026)**: novo método "Biset (pares)" na anamnese. No automático, entra sozinho com treinos de 45 min ou menos e em casa (só musculação tradicional de adultos sem condição especial). Os exercícios que não competem (empurrar com puxar, superior com inferior) saem em pares A1/A2, com descanso só depois do par; os principais de força ficam fora. O tempo economizado vira mais exercício. A ficha do instrutor, o treino do aluno, o treino em andamento, o PDF, o calendário, a imagem e o texto do WhatsApp mostram A1/A2 e o descanso do par. Só as fichas novas usam o biset.
+  - Para testar: gere uma ficha de 45 min (ou escolha "Biset (pares)") e veja os pares na aba Treinos e no app do aluno.
+  - Ficam para depois: drop-set, rest-pause e cadência.
 - Ficam para depois: conversa dentro do app e lojas de aplicativos.
 
 ## Fase 4: beta e preparo para vender (13/12/2026)

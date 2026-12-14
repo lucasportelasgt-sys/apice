@@ -5,6 +5,7 @@
  */
 import { useState } from 'react';
 import {
+  descansoDoPar,
   adesao,
   dataNoCiclo,
   diasComTreino,
@@ -274,6 +275,12 @@ function TreinoDoDiaAluno({
           <p className="ap-suave ap-pequeno">
             {ex.length} exercícios · cerca de {plano.duracao} min
           </p>
+          {ex.some((e) => e.par) ? (
+            <p className="ap-pequeno">
+              Biset: faça os exercícios do par (A1 e A2) um seguido do outro e descanse só depois do
+              par.
+            </p>
+          ) : null}
           <ul className="ap-al-exs">
             {ex.map((e, i) => {
               const v = linkVideo(videos, e.item.id, e.item.nome);
@@ -281,10 +288,17 @@ function TreinoDoDiaAluno({
                 <li key={e.item.id + i}>
                   <details className="ap-al-ex">
                     <summary>
-                      <span className="ap-al-ex__nome">{e.item.nome}</span>
+                      <span className="ap-al-ex__nome">
+                        {e.par ? <strong className="ap-al-par">{e.par} · </strong> : null}
+                        {e.item.nome}
+                      </span>
                       <span className="ap-al-ex__presc">
                         {e.circuito ? `${e.series} voltas × ${e.reps}` : `${e.series} × ${e.reps}`}
-                        {e.pausa ? ` · ${textoPausa(e.pausa)}` : ''}
+                        {e.par
+                          ? ` · ${descansoDoPar(e.par, textoPausa(e.pausa))}`
+                          : e.pausa
+                            ? ` · ${textoPausa(e.pausa)}`
+                            : ''}
                       </span>
                     </summary>
                     <div className="ap-al-ex__mais">

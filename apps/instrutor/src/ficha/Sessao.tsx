@@ -1,6 +1,6 @@
 /** Uma sessão da ficha (A, B, C…) com aquecimento, blocos, exercícios e volta à calma. */
 import { useState } from 'react';
-import { formatarData, ultimaVez, type Registro } from '@apice/core';
+import { formatarData, parNoBloco, ultimaVez, type Registro } from '@apice/core';
 import {
   EXI,
   nomeExercicio,
@@ -12,7 +12,7 @@ import {
   type Sessao as TSessao,
 } from '@apice/motor';
 import { linkVideo, type MapaVideos } from '../dados';
-import { corBloco, fmtPausa, textoSobre } from './textos';
+import { corBloco, fmtPausa, textoPausaItem, textoSobre } from './textos';
 
 export interface AcoesItem {
   mudar: (bi: number, ii: number, mudanca: Partial<Item>) => void;
@@ -60,18 +60,24 @@ function Exercicio({
   const ult = ultimaVez(registros, it.id);
   const sg = ult ? sugestaoCarga(it, ult) : null;
   const opcoes = trocando && ctx ? substitutos(it.id, ctx, 6) : [];
+  const par = b.tipo === 'circuito' ? null : parNoBloco(b.itens, ii);
   return (
     <div className="ap-ex" style={{ borderLeftColor: corBloco(b, s) }}>
       <p className="ap-ex__top">
         <span className="ap-ex__n">{ii + 1}</span>
-        <span className="ap-ex__nome">{it.nome}</span>
+        <span className="ap-ex__nome">
+          {par ? <strong>{par} · </strong> : null}
+          {it.nome}
+        </span>
       </p>
       <p className="ap-chips">
         <span className="ap-ex__presc ap-num">
           {it.series} × {it.reps}
         </span>
         {it.esforco ? <span className="ap-chip">{it.esforco}</span> : null}
-        {it.pausa && b.tipo !== 'circuito' ? (
+        {par ? (
+          <span className="ap-chip">{textoPausaItem(b, ii)}</span>
+        ) : it.pausa && b.tipo !== 'circuito' ? (
           <span className="ap-chip">Pausa {fmtPausa(it.pausa)}</span>
         ) : null}
         {it.kg ? (

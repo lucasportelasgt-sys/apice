@@ -22,6 +22,8 @@ export interface ExercicioAndamento {
   alvo: string;
   /** Descanso em segundos depois de cada série. */
   pausa: number;
+  /** Biset: "A1", "A2"… (no A1, a pausa é só a troca de aparelho). */
+  par?: string | null;
   series: SerieAndamento[];
   ultima: UltimaVez | null;
   sugestao: SugestaoCarga | null;
@@ -47,6 +49,7 @@ export function montarAndamento(
       nome: e.item.nome,
       alvo: e.reps,
       pausa: e.pausa,
+      par: e.par,
       series: Array.from({ length: e.series }, () => ({ kg, reps: '', feita: false })),
       ultima,
       sugestao,

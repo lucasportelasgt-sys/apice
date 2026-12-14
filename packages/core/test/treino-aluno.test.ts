@@ -3,6 +3,8 @@ import { gerar, type Item, type TreinoDoDia } from '@apice/motor';
 import { formDeExemplo } from '../src/anamnese';
 import {
   dataNoCiclo,
+  descansoDoPar,
+  parNoBloco,
   diasComTreino,
   exerciciosDoDia,
   passosDaCorrida,
@@ -96,5 +98,26 @@ describe('textos', () => {
       { titulo: 'Principal', texto: '6 km em ritmo E (6:44/km)' },
     ]);
     expect(passosDaCorrida([])).toEqual([]);
+  });
+});
+
+describe('biset no treino do aluno', () => {
+  it('par só vale com o parceiro ao lado', () => {
+    const it = (par?: string) => ({ par }) as unknown as Item;
+    expect(parNoBloco([it('A1'), it('A2')], 0)).toBe('A1');
+    expect(parNoBloco([it('A1'), it('A2')], 1)).toBe('A2');
+    expect(parNoBloco([it('A1'), it()], 0)).toBeNull();
+    expect(parNoBloco([it(), it('A2')], 1)).toBeNull();
+    expect(descansoDoPar('B1', '15 s')).toBe('sem descanso: vá direto para B2');
+    expect(descansoDoPar('B2', '1 min 30 s')).toBe('descanso 1 min 30 s depois do par');
+  });
+  it('exerciciosDoDia leva o par', () => {
+    const bi = gerar({ ...formDeExemplo('ex1', '2027-01-04'), metodo: 'biset' }).plano;
+    const seg = diasComTreino(bi, '2027-01-04')[0];
+    const ex = exerciciosDoDia(bi, seg.t);
+    const k = ex.findIndex((e) => e.par === 'A1');
+    expect(k).toBeGreaterThanOrEqual(0);
+    expect(ex[k + 1].par).toBe('A2');
+    expect(ex[k].pausa).toBe(15);
   });
 });

@@ -2,7 +2,7 @@
  * Textos e cores da ficha, iguais aos do app atual (referencia/app-atual/app.js).
  * Usados na tela da ficha, no PDF, nas imagens e no texto do WhatsApp.
  */
-import { somarDias } from '@apice/core';
+import { descansoDoPar, parNoBloco, somarDias } from '@apice/core';
 import {
   treinoDoDia,
   type Bloco,
@@ -110,9 +110,31 @@ export function rotacaoTxt(pl: Plano): string {
     : `AB repetido: ${sem(1)} toda semana.`;
 }
 
+/** O que os textos do biset precisam de um bloco (a imagem usa uma versão simplificada do Bloco). */
+type BlocoComPar = {
+  tipo: string;
+  itens: { nome: string; pausa?: number | string; par?: unknown }[];
+};
+
+/** Pausa de um exercício no texto: "pausa 90 s" ou, no biset, o descanso do par. Vazio no circuito. */
+export function textoPausaItem(b: BlocoComPar, i: number): string {
+  const it = b.itens[i];
+  if (b.tipo === 'circuito') return '';
+  const par = parNoBloco(b.itens, i);
+  if (par) return descansoDoPar(par, fmtPausa(it.pausa));
+  return it.pausa ? 'pausa ' + fmtPausa(it.pausa) : '';
+}
+
+/** Nome com o par do biset na frente: "A1 · Supino reto". */
+export function nomeComPar(b: BlocoComPar, i: number): string {
+  const par = b.tipo === 'circuito' ? null : parNoBloco(b.itens, i);
+  return (par ? par + ' · ' : '') + b.itens[i].nome;
+}
+
 /** Linha de um exercício no texto (WhatsApp, imagem). */
 export function linhaItem(it: Item, i: number, b: Bloco): string {
-  return `${i + 1}. ${it.nome} — ${it.series} × ${it.reps}${it.esforco ? ' · ' + it.esforco : ''}${it.pausa && b.tipo !== 'circuito' ? ' · pausa ' + fmtPausa(it.pausa) : ''}${it.kg ? ' · ≈' + String(it.kg).replace('.', ',') + ' kg' : ''}${it.cuidado ? ' · ⚠️ ' + it.cuidado : ''}`;
+  const pausa = textoPausaItem(b, i);
+  return `${i + 1}. ${nomeComPar(b, i)} — ${it.series} × ${it.reps}${it.esforco ? ' · ' + it.esforco : ''}${pausa ? ' · ' + pausa : ''}${it.kg ? ' · ≈' + String(it.kg).replace('.', ',') + ' kg' : ''}${it.cuidado ? ' · ⚠️ ' + it.cuidado : ''}`;
 }
 
 /** Quais orientações extras entram na ficha (padrão: todas). */

@@ -6,7 +6,11 @@ Cada resposta da anamnese muda a ficha. Esta página mostra o que muda, campo po
 
 ### Por que o meu treino tem poucos exercícios?
 
-O tempo de cada treino limita o tamanho dele. Com 30 a 45 minutos, cabem de 4 a 5 exercícios. Para ter mais, aumente a duração na anamnese e peça uma ficha nova ao professor.
+O tempo de cada treino limita o tamanho dele. Com 30 a 45 minutos, cabem de 4 a 5 exercícios (6 com biset). Para ter mais, aumente a duração na anamnese e peça uma ficha nova ao professor.
+
+### O que é A1 e A2 no meu treino?
+
+É o **biset** (ou supersérie). Faça todas as repetições do A1, troque de aparelho sem descansar, faça o A2 e só então descanse. Repita até terminar as séries dos dois. Os dois exercícios usam músculos diferentes, por isso um descansa enquanto o outro trabalha, e o treino rende mais no mesmo tempo.
 
 ### Marquei 5 dias, mas só tenho 3 treinos de musculação. Por quê?
 
@@ -90,10 +94,12 @@ Os dias que passam do máximo do objetivo viram **dias de aeróbio**. Exemplo: S
 
 Se o treino não cabe no tempo, o app corta nesta ordem: séries dos acessórios, minutos de aeróbio no fim do treino, voltas do circuito e, por último, exercícios. Com tempo sobrando, a musculação tradicional de adultos sem condição especial ganha até 2 exercícios para o músculo menos treinado na semana.
 
+Com **45 minutos ou menos** ou **treinando em casa**, essa mesma musculação usa o **biset** (veja a seção 5): o descanso economizado vale mais 1 exercício por treino. Em hipertrofia e força, se for preciso, o aeróbio do fim do treino vai para os dias sem treino.
+
 | Duração   | Exercícios por treino, contando o core |
 | --------- | -------------------------------------- |
-| 30 min    | 4                                      |
-| 45–50 min | 5 (força: 4)                           |
+| 30 min    | 4 (biset: 5)                           |
+| 45–50 min | 5 (força: 4; biset: mais 1)            |
 | 60 min    | 7 (força: 6)                           |
 | 75 min    | 8 (força: 7)                           |
 | 90 min    | 9                                      |
@@ -106,6 +112,7 @@ Se o treino não cabe no tempo, o app corta nesta ordem: séries dos acessórios
 
 - **Método automático:** Condicionamento vira circuito, Funcional vira funcional, Autonomia vira "Força e equilíbrio" e os outros objetivos ficam no tradicional.
 - **Tradicional:** séries de cada exercício, com descanso entre elas.
+- **Biset (pares):** dois exercícios que não usam os mesmos músculos (empurrar com puxar, ou parte de cima com pernas) feitos um seguido do outro, marcados como A1 e A2. O descanso vem só depois do par. Os exercícios principais de quem treina para força ficam fora dos pares, com o descanso completo. No automático, entra com treinos de 45 minutos ou menos e em casa, só para adultos sem condição especial (nada para gestantes, pós-parto, idosos, adolescentes, risco de queda, liberação médica pendente ou pressão não controlada). Só as fichas novas usam o biset.
 - **Circuito:** exercícios em sequência, com descanso no fim de cada volta.
 - **Funcional:** movimentos do dia a dia (agachar, puxar, uma perna só, carregar peso).
 - **HIIT automático:** entra em Emagrecimento, Condicionamento e Funcional. Marcado como **Sim**, entra em qualquer objetivo. Marcado como **Não**, nunca entra.

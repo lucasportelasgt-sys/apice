@@ -519,10 +519,11 @@ export function FormularioAnamnese({
                   opcoes={[
                     ['auto', 'Automático'],
                     ['tradicional', 'Tradicional (séries)'],
+                    ['biset', 'Biset (pares)'],
                     ['circuito', 'Circuito'],
                     ['funcional', 'Funcional'],
                   ]}
-                  ajuda="No automático, o app escolhe pelo objetivo e pelo perfil."
+                  ajuda="No automático, o app escolhe pelo objetivo e pelo perfil (com 45 min ou menos, ou em casa, usa biset). Biset: dois exercícios seguidos, descanso só depois do par."
                 />
               </Mostrar>
               <div className="ap-grade">

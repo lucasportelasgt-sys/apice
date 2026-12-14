@@ -906,6 +906,8 @@ const module = undefined;
     const n = Math.min(ctx.dias, maxForca);
     let metodo = ctx.metodo;
     if (metodo === 'auto') metodo = o === 'condicionamento' ? 'circuito' : o === 'funcional' ? 'funcional' : 'tradicional';
+    // Ápice: o biset usa a mesma divisão da musculação tradicional; os pares saem em formarBisets()
+    if (metodo === 'biset') { metodo = 'tradicional'; ctx.bisetPedido = true; }
     if (o === 'autonomia') metodo = 'autonomia';
     ctx.metodoFinal = metodo;
     let seq;
@@ -1237,12 +1239,24 @@ const module = undefined;
     return (it.series * (segTrabalho(it) * lados + (it.pausa || 60))) / 60 + 0.8;
   }
   function minutosCardio(c) { if (!c) return 0; const m = String(c.min).match(/(\d+)/); return m ? +m[1] : 0; }
+  // Biset: as séries do par se alternam (A1 → troca → A2 → descanso). Série que sobra num dos dois leva o descanso do par.
+  function minutosPar(a, b) {
+    const lados = (it) => (/cada lado/.test(it.reps) || it.p === 'unilateral' ? 1.6 : 1);
+    const ta = segTrabalho(a) * lados(a), tb = segTrabalho(b) * lados(b);
+    const juntas = Math.min(a.series, b.series);
+    const sobraA = a.series - juntas, sobraB = b.series - juntas;
+    return (juntas * (ta + a.pausa + tb + b.pausa) + sobraA * (ta + b.pausa) + sobraB * (tb + b.pausa)) / 60 + 1.6;
+  }
   function minutosSessao(s, ctx) {
     const aq = ctx.duracao <= 35 ? 5 : 8, vc = ctx.duracao <= 35 ? 3 : 5;
     let t = aq + vc + minutosCardio(s.cardio);
     (s.blocos || []).forEach((b) => {
       if (b.tipo === 'circuito') t += b.voltas * b.itens.length * (b.estacaoSeg + b.transSeg) / 60 + (b.voltas - 1) * (b.pausaVoltaSeg / 60);
-      else b.itens.forEach((it) => { t += minutosItem(it); });
+      else b.itens.forEach((it, k) => {
+        if (it.par && /2$/.test(it.par) && k > 0 && b.itens[k - 1].par === it.par.slice(0, -1) + '1') return; // já contado com o A1
+        if (it.par && /1$/.test(it.par) && b.itens[k + 1] && b.itens[k + 1].par === it.par.slice(0, -1) + '2') { t += minutosPar(it, b.itens[k + 1]); return; }
+        t += minutosItem(it);
+      });
     });
     return Math.round(t);
   }
@@ -1253,7 +1267,8 @@ const module = undefined;
     const manterPot = ctx.idoso || ctx.adolescente || ctx.objetivo === 'autonomia';
     const minEq = ctx.riscoQueda || ctx.objetivo === 'autonomia' ? 2 : 1;
     let guard = 0;
-    while (minutosSessao(s, ctx) > ctx.duracao + 2 && guard++ < 60) {
+    // Biset: refaz os pares a cada corte, para o tempo economizado entrar na conta
+    while ((formarBisets(s, ctx), minutosSessao(s, ctx)) > ctx.duracao + 2 && guard++ < 60) {
       const fb = s.blocos.find((b) => b.tipo === 'forca');
       const circ = s.blocos.find((b) => b.tipo === 'circuito');
       const iso = s.blocos.find((b) => b.tipo === 'isometria');
@@ -1308,7 +1323,47 @@ const module = undefined;
   function alvoEx(ctx) {
     const d = ctx.duracao;
     const n = d <= 35 ? 4 : d <= 50 ? 5 : d <= 65 ? 7 : d <= 80 ? 8 : 9;
-    return d > 35 && d <= 80 && ctx.objetivo === 'forca' ? n - 1 : n; // força: descansos longos, menos exercícios
+    const extraBiset = ctx.biset ? 1 : 0; // biset: o descanso economizado abre espaço para mais 1 exercício
+    return (d > 35 && d <= 80 && ctx.objetivo === 'forca' ? n - 1 : n) + extraBiset; // força: descansos longos, menos exercícios
+  }
+
+  // ---------------- Ápice: biset / supersérie (pedido do Lucas, 14/12/2026) ----------------
+  // Dois exercícios que não competem (empurrar com puxar, superior com inferior) em sequência,
+  // com descanso só depois do par. Os principais de força ficam em séries normais, com pausa completa.
+  const GRUPO_BISET = {
+    emp_h: 'emp', emp_v: 'emp', peito_iso: 'emp', ombro_iso: 'emp', triceps: 'emp',
+    pux_h: 'pux', pux_v: 'pux', ombro_post: 'pux', biceps: 'pux', trapezio: 'pux',
+    agachar: 'inf', quadril: 'inf', unilateral: 'inf', gluteo: 'inf', quad_iso: 'inf', post_iso: 'inf', panturrilha: 'inf', adutor: 'inf'
+  };
+  const TROCA_BISET = 15; // segundos para trocar de aparelho dentro do par
+  const PAUSA_ORIGINAL = new WeakMap();
+  function podeBiset(a, ctx) {
+    if (!ctx.maisEx) return false;
+    if (ctx.bisetPedido) return true;
+    return ctx.metodo === 'auto' && (ctx.duracao <= 45 || ctx.local === 'casa');
+  }
+  function formarBisets(s, ctx) {
+    if (!ctx.biset || !s.blocos) return;
+    const fb = s.blocos.find((b) => b.tipo === 'forca');
+    if (!fb) return;
+    fb.itens.forEach((it) => { if (PAUSA_ORIGINAL.has(it)) it.pausa = PAUSA_ORIGINAL.get(it); delete it.par; });
+    const sozinho = (it) => !GRUPO_BISET[it.p] || (it.papel === 'P' && ctx.objetivo === 'forca');
+    const resto = fb.itens.slice();
+    const nova = [];
+    let k = 0;
+    while (resto.length) {
+      const a = resto.shift();
+      const j = sozinho(a) ? -1 : resto.findIndex((b) => !sozinho(b) && GRUPO_BISET[b.p] !== GRUPO_BISET[a.p]);
+      if (j < 0) { nova.push(a); continue; }
+      const b = resto.splice(j, 1)[0];
+      const L = String.fromCharCode(65 + k++);
+      [a, b].forEach((it) => { if (!PAUSA_ORIGINAL.has(it)) PAUSA_ORIGINAL.set(it, it.pausa); });
+      const descanso = Math.max(a.pausa, b.pausa);
+      a.par = L + '1'; b.par = L + '2';
+      a.pausa = TROCA_BISET; b.pausa = descanso;
+      nova.push(a, b);
+    }
+    fb.itens.splice(0, fb.itens.length, ...nova);
   }
   function contarEx(s) { return (s.blocos || []).filter((b) => b.tipo === 'forca' || b.tipo === 'core').reduce((t, b) => t + b.itens.length, 0); }
   const EXTRAS_SESSAO = {
@@ -1347,10 +1402,19 @@ const module = undefined;
         const novoBloco = !bloco;
         if (novoBloco) { bloco = { tipo: 'core', titulo: 'Core', itens: [] }; s.blocos.splice(s.blocos.indexOf(fb) + 1, 0, bloco); }
         bloco.itens.push(it);
+        formarBisets(s, ctx);
         if (minutosSessao(s, ctx) > ctx.duracao + 2) it.series = 2;
         if (minutosSessao(s, ctx) <= ctx.duracao + 2) { entrou = true; break; }
-        bloco.itens.pop();
+        // Biset em hipertrofia e força: o aeróbio vai para os dias sem treino (complementoTxt) para caber o exercício
+        if (ctx.biset && ['hipertrofia', 'forca'].includes(ctx.objetivo) && s.cardio && s.cardio.tipo === 'mod') {
+          const cardio = s.cardio;
+          s.cardio = null;
+          if (minutosSessao(s, ctx) <= ctx.duracao + 2) { entrou = true; break; }
+          s.cardio = cardio;
+        }
+        bloco.itens.splice(bloco.itens.indexOf(it), 1);
         if (novoBloco) s.blocos.splice(s.blocos.indexOf(bloco), 1);
+        formarBisets(s, ctx);
       }
       if (!entrou) break;
     }
@@ -2204,13 +2268,16 @@ const module = undefined;
     const sessoes = gerarSessoes(ctx, seq, repet ? repet.seqFreq : null);
     const aer = planoAerobio(ctx, sessoes, nCond);
     ctx.maisEx = podeMaisEx(a, ctx);
+    ctx.biset = podeBiset(a, ctx);
+    if (ctx.bisetPedido && !ctx.biset && !ctx.semNovos) ctx.regras.push({ texto: 'Biset pedido, mas a ficha ficou em séries normais: o biset só entra na musculação de adultos sem condição especial nem liberação pendente.', ref: 'Seção 5' });
     sessoes.forEach((s) => ajustarTempo(s, ctx));
     if (ctx.maisEx) {
       const vezes = repet ? sessoes.map((_, i) => repet.seqFreq.filter((t) => t === repet.base[i]).length) : null;
       sessoes.forEach((s) => completarSessao(s, ctx, sessoes, vezes));
     }
     const P = PRESC[ctx.objetivo];
-    plano.metodo = ctx.metodoFinal;
+    plano.metodo = ctx.biset ? 'biset' : ctx.metodoFinal;
+    if (ctx.biset) ctx.regras.push({ texto: `Biset (supersérie): exercícios que não competem (empurrar com puxar, superior com inferior) saem em pares (A1/A2). Faça A1, troque em ~${TROCA_BISET} s, faça A2 e só então descanse.${ctx.objetivo === 'forca' ? ' Os principais de força ficam fora dos pares, com pausa completa.' : ''}`, ref: 'Seção 5' });
     plano.sessoes = sessoes;
     plano.condicionamento = aer.diasExtras;
     const entregue = sessoes.reduce((t, s) => t + (s.cardio && s.tipo !== 'REC' ? minutosCardio(s.cardio) : 0), 0) + aer.diasExtras.reduce((t, d) => t + minutosCardio(d), 0);
@@ -2221,7 +2288,7 @@ const module = undefined;
       volume: ctx.pos && ctx.pos.fase === 1 ? 'Sem volume de força (fase de recuperação)' : `${P.vol[ctx.nv][0]}–${P.vol[ctx.nv][1]} séries por grupo muscular por semana`,
       reps: ctx.pos && ctx.pos.fase === 1 ? '—' : (() => { const s = sessoes.find((x) => x.blocos && x.blocos[0]); const it = s && s.blocos.flatMap((b) => b.itens).find((x) => x.papel === 'P'); return it ? `${it.reps} nos principais` : '—'; })(),
       esforco: `RIR ${Math.max(P.rir[ctx.nv], ctx.rirMin || 0)} na base${ctx.usaPct ? ' · %1RM nos principais' : ''}`,
-      pausa: `${Math.round(P.pausaP / 15) * 15} s nos principais, ${P.pausaA} s nos demais`,
+      pausa: `${Math.round(P.pausaP / 15) * 15} s nos principais, ${P.pausaA} s nos demais${ctx.biset ? ' · no biset, descanso só depois do par' : ''}`,
       aerobio: `${aer.inicial} → ${aer.alvo} min por semana`
     };
     plano.semana = (() => {

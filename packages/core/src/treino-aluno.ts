@@ -7,6 +7,24 @@ import { treinoDoDia, type Item, type Plano, type TreinoDoDia } from '@apice/mot
 import { fimDoCiclo } from './acompanhamento';
 import { somarDias } from './formato';
 
+/**
+ * Ápice (biset): a posição do exercício no par ("A1", "A2"…), só quando o parceiro está logo
+ * ao lado no bloco (se o instrutor tirou um dos dois, o outro volta a ser exercício normal).
+ */
+export function parNoBloco(itens: { par?: unknown }[], k: number): string | null {
+  const par = itens[k]?.par;
+  if (typeof par !== 'string' || !/^[A-Z][12]$/.test(par)) return null;
+  const outro = par.endsWith('1') ? itens[k + 1] : itens[k - 1];
+  return outro?.par === par[0] + (par.endsWith('1') ? '2' : '1') ? par : null;
+}
+
+/** Ápice (biset): "sem descanso: vá direto para A2" ou "descanso 90 s depois do par". */
+export function descansoDoPar(par: string, pausa: string): string {
+  return par.endsWith('1')
+    ? `sem descanso: vá direto para ${par[0]}2`
+    : `descanso ${pausa} depois do par`;
+}
+
 export const DIAS_CURTOS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'] as const;
 
 /** Segunda-feira da semana da data (as semanas do app começam na segunda). */
@@ -80,6 +98,8 @@ export interface ExercicioDoDia {
   pausa: number;
   bloco: string;
   circuito: boolean;
+  /** Biset: "A1", "A2"… (null fora do par). */
+  par: string | null;
 }
 
 const BLOCOS_DO_TREINO = ['forca', 'circuito', 'potencia', 'core', 'diastase'];
@@ -93,7 +113,7 @@ export function exerciciosDoDia(plano: Plano, t: TreinoDoDia | null): ExercicioD
     .filter((b) => BLOCOS_DO_TREINO.includes(b.tipo))
     .flatMap((b) => {
       const circuito = b.tipo === 'circuito';
-      return b.itens.map((item) => ({
+      return b.itens.map((item, k) => ({
         item,
         series: circuito ? seriesDaSemana(item, t, true) : seriesDaSemana(item, t),
         reps: repsDoItem(item, t),
@@ -102,6 +122,7 @@ export function exerciciosDoDia(plano: Plano, t: TreinoDoDia | null): ExercicioD
           : Number(item.pausa) || 0,
         bloco: b.titulo,
         circuito,
+        par: circuito ? null : parNoBloco(b.itens, k),
       }));
     });
 }

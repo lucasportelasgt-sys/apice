@@ -12,9 +12,10 @@ import { linkVideo, type MapaVideos } from '../dados/videos';
 import { tamanhoLogo, type LogoPdf } from './identidade';
 import {
   fimDaFicha,
-  fmtPausa,
+  nomeComPar,
   resumoDias,
   textoMacrociclo,
+  textoPausaItem,
   textoSobre,
   totalSemana,
   totalTreino,
@@ -309,12 +310,12 @@ export function montarPdfFicha(pl: Plano, op: OpcoesPdf): jsPDF {
         b.itens.forEach((it, i) => {
           const lin: CellInput[] = [
             String(i + 1),
-            pdfTxt(it.nome),
+            pdfTxt(nomeComPar(b, i)),
             pdfTxt(`${it.series} x ${it.reps}`),
             pdfTxt(
               it.esforco + (it.kg ? ` | ~${it.pct}% (${String(it.kg).replace('.', ',')} kg)` : ''),
             ),
-            b.tipo === 'circuito' ? '20 s' : pdfTxt(fmtPausa(it.pausa)),
+            b.tipo === 'circuito' ? '20 s' : pdfTxt(textoPausaItem(b, i).replace(/^pausa /, '')),
           ];
           if (op.video) {
             const v = linkVideo(op.videos, it.id, it.nome);

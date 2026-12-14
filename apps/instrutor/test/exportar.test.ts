@@ -72,6 +72,15 @@ describe('texto para WhatsApp', () => {
     if (plano.sessoes[1]) expect(t).not.toContain(`*${plano.sessoes[1].titulo}*`);
   });
 
+  it('biset: mostra A1/A2 e o descanso depois do par', () => {
+    const bi = gerar({ ...formDeExemplo('ex1', '2027-01-04'), metodo: 'biset' }).plano;
+    const t = textoFicha(bi, 'todas', { marca: 'M', extrasOn });
+    expect(t).toMatch(/\d+\. A1 · .+ · sem descanso: vá direto para A2/);
+    expect(t).toMatch(/\d+\. A2 · .+ · descanso .+ depois do par/);
+    const pdf = montarPdfFicha(bi, { marca: 'M', extrasOn });
+    expect(pdf).toBeTruthy();
+  });
+
   it('opções, telefone e nome do arquivo', () => {
     expect(opcoesTexto(plano)[0]).toEqual({ valor: 'todas', nome: 'Ficha completa' });
     expect(opcoesTexto(plano).length).toBeGreaterThanOrEqual(1 + plano.sessoes.length);

@@ -14,8 +14,9 @@ import { linkVideo, type MapaVideos } from '../dados/videos';
 import {
   COR_FASE_FORCA,
   fimDaFicha,
-  fmtPausa,
+  nomeComPar,
   resumoDias,
+  textoPausaItem,
   textoSobre,
   totalTreino,
 } from '../ficha/textos';
@@ -401,7 +402,7 @@ export function montarCalendarioPdf(pl: Plano, op: OpcoesCalendario): jsPDF {
         b.itens.forEach((it, i) => {
           const v = linkVideo(op.videos, it.id, it.nome);
           const nome: CelulaComLink = {
-            content: pdfTxt(it.nome) + '\n' + pdfTxt(v.meu ? 'Meu vídeo' : 'Ver vídeo'),
+            content: pdfTxt(nomeComPar(b, i)) + '\n' + pdfTxt(v.meu ? 'Meu vídeo' : 'Ver vídeo'),
             url: v.url,
           };
           body.push([
@@ -409,7 +410,7 @@ export function montarCalendarioPdf(pl: Plano, op: OpcoesCalendario): jsPDF {
             nome,
             pdfTxt(`${it.series} x ${it.reps}`),
             pdfTxt(it.esforco || ''),
-            it.pausa && b.tipo !== 'circuito' ? pdfTxt(fmtPausa(it.pausa)) : '',
+            pdfTxt(textoPausaItem(b, i).replace(/^pausa /, '')),
             ...Array<string>(nSem).fill(''),
           ]);
         });

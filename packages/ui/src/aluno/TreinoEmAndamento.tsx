@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import {
+  descansoDoPar,
   AVISOS_PRONTOS,
   ESCALA_PSE,
   TEXTO_ESTADO,
@@ -257,7 +258,10 @@ export function TreinoEmAndamento({
         return (
           <section key={e.id + i} className="ap-al-treino ap-al-exa" aria-label={e.nome}>
             <div className="ap-al-exa__cab">
-              <h2 className="ap-al-exa__nome">{e.nome}</h2>
+              <h2 className="ap-al-exa__nome">
+                {e.par ? `${e.par} · ` : ''}
+                {e.nome}
+              </h2>
               <button
                 type="button"
                 className="ap-botao-icone"
@@ -269,7 +273,11 @@ export function TreinoEmAndamento({
             </div>
             <p className="ap-pequeno ap-suave">
               Meta: {e.series.length} × {e.alvo}
-              {e.pausa ? ` · descanso ${textoPausa(e.pausa)}` : ''}
+              {e.par
+                ? ` · ${descansoDoPar(e.par, textoPausa(e.pausa))}`
+                : e.pausa
+                  ? ` · descanso ${textoPausa(e.pausa)}`
+                  : ''}
             </p>
             {ultima ? (
               <p className="ap-pequeno">
