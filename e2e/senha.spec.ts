@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { conferirCelular, vigiarErros } from './ajuda';
-import { bancoDoInstrutor, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
-import { entrarComo, ligarSupabaseFalso, type BancoFalso } from './supabase-falso';
+import { bancoDoInstrutor, ID_A1, INSTRUTOR, RPCS_INSTRUTOR } from './dados-teste';
+import { entrarComo, ligarSupabaseFalso, sessaoFalsa, type BancoFalso } from './supabase-falso';
 
 test('Esqueci minha senha: manda o link que volta para o app', async ({ page }) => {
   const erros = vigiarErros(page);
@@ -99,5 +99,43 @@ test('Perfil: criar senha, alterar com a senha atual e sair dos outros aparelhos
     { scope: 'others' },
   ]);
   await expect(page.getByRole('heading', { name: 'Perfil' })).toBeVisible();
+  expect(erros).toEqual([]);
+});
+
+test('Login salvo: cada app guarda o seu, e sair de um não derruba o outro', async ({ page }) => {
+  const erros = vigiarErros(page);
+  const banco = bancoDoInstrutor();
+  const bruna = { id: '00000000-0000-4000-8000-0000000000b1', email: 'bruna@teste.invalid' };
+  banco.alunos.find((a) => a.id === ID_A1)!.user_id = bruna.id;
+  await ligarSupabaseFalso(page, banco, {
+    meu_perfil: () => (page.url().includes('/aluno/') ? 'aluno' : 'instrutor'),
+  });
+  const guardar = (chave: string, usuario: { id: string; email: string }) =>
+    page.evaluate(
+      ([k, s]) => localStorage.setItem(k, s),
+      [chave, JSON.stringify(sessaoFalsa(usuario))],
+    );
+  const entrar = page.getByRole('button', { name: 'Entrar', exact: true });
+
+  // Quem já estava conectado (no lugar antigo) continua conectado depois da atualização.
+  await page.goto('/instrutor/');
+  await expect(entrar).toBeVisible();
+  await guardar('sb-teste-e2e-auth-token', INSTRUTOR);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Olá, Paulo' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('sb-teste-e2e-auth-token'))).toBeNull();
+
+  // O app do aluno não pega o login do instrutor.
+  await page.goto('/aluno/#/perfil');
+  await expect(entrar).toBeVisible();
+  await guardar('apice-login-aluno', bruna);
+  await page.reload();
+  await page.getByRole('button', { name: /^Sair( da conta)?$/ }).click();
+  await expect(entrar).toBeVisible();
+  expect(banco['auth.logout']).toEqual([{ scope: 'local' }]);
+
+  // Saiu do aluno, e o instrutor continua conectado.
+  await page.goto('/instrutor/');
+  await expect(page.getByRole('heading', { name: 'Olá, Paulo' })).toBeVisible();
   expect(erros).toEqual([]);
 });

@@ -11,6 +11,7 @@ import { App } from './App';
 configurarSupabase({
   url: import.meta.env.VITE_SUPABASE_URL,
   chave: import.meta.env.VITE_SUPABASE_ANON_KEY,
+  app: 'aluno',
 });
 
 // Voltou do Mercado Pago: abre a tela de pagamento.

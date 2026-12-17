@@ -12,17 +12,41 @@ let cliente: SupabaseClient | null = null;
 export interface ConfigSupabase {
   url?: string;
   chave?: string;
+  /** Cada app guarda o próprio login: os dois ficam no mesmo endereço (github.io). */
+  app: 'aluno' | 'instrutor';
+}
+
+/**
+ * Antes os dois apps dividiam o mesmo lugar, e entrar em um derrubava o outro. Quem já estava
+ * conectado continua: o login antigo passa para o primeiro app que abrir. É mudado de lugar, e não
+ * copiado, porque dois apps renovando o mesmo acesso fariam o Supabase encerrar os dois.
+ */
+function trazerLoginAntigo(url: string, nova: string) {
+  try {
+    const antiga = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`;
+    for (const fim of ['', '-code-verifier']) {
+      const valor = localStorage.getItem(antiga + fim);
+      if (valor === null || localStorage.getItem(nova + fim) !== null) continue;
+      localStorage.setItem(nova + fim, valor);
+      localStorage.removeItem(antiga + fim);
+    }
+  } catch {
+    /* navegador sem armazenamento */
+  }
 }
 
 /** Cria o cliente. Devolve null se o .env não estiver preenchido (o app mostra um aviso). */
-export function configurarSupabase({ url, chave }: ConfigSupabase): SupabaseClient | null {
+export function configurarSupabase({ url, chave, app }: ConfigSupabase): SupabaseClient | null {
   if (!url || !chave || url.includes('SEU-PROJETO')) {
     cliente = null;
     return null;
   }
   capturarVoltaLogin();
+  const storageKey = `apice-login-${app}`;
+  trazerLoginAntigo(url, storageKey);
   cliente = createClient(url, chave, {
     auth: {
+      storageKey,
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
@@ -205,6 +229,7 @@ export async function sairDosOutrosAparelhos() {
   if (error) throw traduzirErroLogin(error.message);
 }
 
+/** Sai só deste app, neste aparelho. Os outros continuam conectados. */
 export async function sair() {
   // Não deixar dados de saúde no aparelho de quem saiu.
   try {
@@ -214,7 +239,7 @@ export async function sair() {
   } catch {
     /* navegador sem armazenamento */
   }
-  const { error } = await supabase().auth.signOut();
+  const { error } = await supabase().auth.signOut({ scope: 'local' });
   if (error && sessaoGuardada()) {
     // Sem internet o Supabase não sai: apaga a sessão daqui e abre o app de novo.
     localStorage.removeItem(chaveDaSessao());
