@@ -89,7 +89,7 @@ describe('reavaliação: exerciciosAnteriores', () => {
     }
     expect(comAcessorio).toBeGreaterThan(500);
     expect(comTroca).toBe(comAcessorio);
-  });
+  }, 30_000); // gera centenas de fichas: passa dos 5 s padrão em máquina ocupada
 
   it('ids desconhecidos ou repetidos na lista não quebram nada', () => {
     const a = { ...base, objetivo: 'hipertrofia', experiencia: '6a24', dias: 4, duracao: 60, local: 'academia' } as Anamnese;

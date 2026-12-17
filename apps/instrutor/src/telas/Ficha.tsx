@@ -13,7 +13,16 @@ import {
   type Ficha as TFicha,
   type Registro,
 } from '@apice/core';
-import { EXI, analisar, montarItem, treinoDoDia, type Item, type Plano } from '@apice/motor';
+import {
+  EXI,
+  analisar,
+  herdarExtras,
+  montarItem,
+  soltarPares,
+  treinoDoDia,
+  type Item,
+  type Plano,
+} from '@apice/motor';
 import {
   Abas,
   Botao,
@@ -277,14 +286,18 @@ function TelaFicha({
           novo.pausa = it.pausa;
           novo.esforco = it.esforco;
         }
-        b.itens[ii] = novo;
+        b.itens[ii] = herdarExtras(novo, it, plano, ctx);
+        soltarPares(b.itens);
       }),
     remover: (bi, ii) => {
       if (plano.sessoes[si].blocos[bi].itens.length <= 1) {
         avisar('Cada bloco precisa de pelo menos um exercício.', 'erro');
         return;
       }
-      mudarSessao(si, (s) => s.blocos[bi].itens.splice(ii, 1));
+      mudarSessao(si, (s) => {
+        s.blocos[bi].itens.splice(ii, 1);
+        soltarPares(s.blocos[bi].itens);
+      });
     },
   });
 

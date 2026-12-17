@@ -535,6 +535,16 @@ export function FormularioAnamnese({
                   ]}
                   ajuda="Drop-set e rest-pause só na última série de um acessório em máquina ou cabo, nas semanas de progressão e pico. No automático, só em hipertrofia para intermediários e avançados. Nunca para iniciantes, idosos, adolescentes, gestantes, pós-parto, hipertensos ou com liberação pendente."
                 />
+                <COpcoes
+                  k="cadencia"
+                  rotulo="Cadência controlada"
+                  opcoes={[
+                    ['auto', 'Automático'],
+                    ['sim', 'Sim'],
+                    ['nao', 'Não'],
+                  ]}
+                  ajuda='Mostra "desça em 3 s" junto de séries × repetições, sem mudar o treino. No automático: iniciantes nas primeiras semanas, dor leve ou moderada na região do exercício e a adaptação anatômica. Com "Sim", em todos os exercícios de força aptos.'
+                />
               </Mostrar>
               <div className="ap-grade">
                 <CSelecao k="dias" rotulo="Dias de musculação por semana" opcoes={diasOps} numero />

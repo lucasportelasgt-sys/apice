@@ -151,3 +151,14 @@ describe('técnicas de intensidade no treino do aluno', () => {
     expect(viu).toBe(true);
   });
 });
+
+describe('cadência no treino do aluno', () => {
+  it('iniciante: "Desça em 3 s" na 1ª semana, junto da prescrição', () => {
+    const pl = gerar({ ...formDeExemplo('ex1', '2027-01-04'), experiencia: 'nunca' }).plano;
+    const seg = diasComTreino(pl, '2027-01-04')[0];
+    const ex = exerciciosDoDia(pl, seg.t);
+    expect(ex.some((e) => e.cadencia === 'Desça em 3 s')).toBe(true);
+    const longe = diasComTreino(pl, '2027-02-15')[0];
+    expect(exerciciosDoDia(pl, longe.t).every((e) => !e.cadencia)).toBe(true);
+  });
+});

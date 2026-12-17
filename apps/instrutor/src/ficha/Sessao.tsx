@@ -12,7 +12,14 @@ import {
   type Sessao as TSessao,
 } from '@apice/motor';
 import { linkVideo, type MapaVideos } from '../dados';
-import { corBloco, fmtPausa, textoPausaItem, textoSobre, textoTecnica } from './textos';
+import {
+  corBloco,
+  fmtPausa,
+  textoCadencia,
+  textoPausaItem,
+  textoSobre,
+  textoTecnica,
+} from './textos';
 
 export interface AcoesItem {
   mudar: (bi: number, ii: number, mudanca: Partial<Item>) => void;
@@ -74,6 +81,7 @@ function Exercicio({
         <span className="ap-ex__presc ap-num">
           {it.series} × {it.reps}
         </span>
+        {it.cadencia ? <span className="ap-chip">{textoCadencia(it)}</span> : null}
         {it.esforco ? <span className="ap-chip">{it.esforco}</span> : null}
         {par ? (
           <span className="ap-chip">{textoPausaItem(b, ii)}</span>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EXEMPLOS_ANAMNESE, formDeExemplo } from '@apice/core';
 import { gerar } from '@apice/motor';
 import { csvAgenda, eventosCiclo, mesesDoCiclo } from '../src/exportar/agenda';
+import { pausaCurta } from '../src/ficha/textos';
 import { montarCalendarioPdf } from '../src/exportar/calendario';
 import { montarPdfFicha, pdfTxt } from '../src/exportar/pdfFicha';
 import { opcoesTexto, slug, telWhats, textoFicha } from '../src/exportar/texto';
@@ -91,6 +92,21 @@ describe('texto para WhatsApp', () => {
     const t = textoFicha(tc, 'todas', { marca: 'M', extrasOn });
     expect(t).toMatch(/Última série: (drop-set|rest-pause).+semanas de progressão e pico/);
     expect(montarPdfFicha(tc, { marca: 'M', extrasOn })).toBeTruthy();
+  });
+
+  it('cadência junto de séries × repetições', () => {
+    const cd = gerar({ ...formDeExemplo('ex1', '2027-01-04'), cadencia: 'sim' }).plano;
+    const t = textoFicha(cd, 'todas', { marca: 'M', extrasOn });
+    expect(t).toMatch(/\d+ × [^·\n]+ · Desça (em 3 s|controlado)/);
+    expect(montarPdfFicha(cd, { marca: 'M', extrasOn })).toBeTruthy();
+  });
+
+  it('pausa do biset cabe na coluna estreita do PDF', () => {
+    const bi = gerar({ ...formDeExemplo('ex1', '2027-01-04'), metodo: 'biset' }).plano;
+    const b = bi.sessoes[0].blocos.find((x) => x.itens.some((it) => it.par === 'A1'))!;
+    const k = b.itens.findIndex((it) => it.par === 'A1');
+    expect(pausaCurta(b, k)).toBe('vá ao A2');
+    expect(pausaCurta(b, k + 1)).toMatch(/ após o par$/);
   });
 
   it('opções, telefone e nome do arquivo', () => {

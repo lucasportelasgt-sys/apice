@@ -117,7 +117,7 @@ describe('motor ESM = motor original', () => {
 
   it('exporta tudo o que o original exporta', () => {
     // O Ápice só acrescenta o que está nesta lista; tudo o que o original exporta continua igual.
-    const SO_DO_APICE = ['proximaFase', 'tecnicaNaSemana', 'TECNICAS'];
+    const SO_DO_APICE = ['proximaFase', 'tecnicaNaSemana', 'TECNICAS', 'cadenciaNoDia', 'ajustarParaAluno', 'herdarExtras', 'soltarPares'];
     expect(
       Object.keys(Motor)
         .filter((k) => k !== 'default' && !SO_DO_APICE.includes(k))
@@ -185,8 +185,9 @@ describe('mais exercícios quando o tempo permite (Ápice)', () => {
       { ...comum, nascimento: '2011-01-01', dias: 3, duracao: 60 },
       { ...comum, parq: [true, false, false, false, false, false, false], dias: 3, duracao: 75 },
     ];
+    // A cadência ("Desça em 3 s") é só um texto e vale também para eles; aqui se confere o resto.
     for (const a of especiais)
-      expect(semHora(Motor.gerar(structuredClone(a)).plano)).toEqual(
+      expect(semHora(Motor.gerar({ ...structuredClone(a), cadencia: 'nao' }).plano)).toEqual(
         semHora(Motor.gerar({ ...structuredClone(a), semExerciciosExtras: true }).plano),
       );
   });

@@ -502,6 +502,8 @@ const module = undefined;
     ctx.semanas = clamp(parseInt(a.semanas, 10) || 8, 2, 24);
     ctx.inicio = a.inicio || new Date().toISOString().slice(0, 10);
     ctx.metodo = a.metodo || 'auto';
+    ctx.prefTecnicas = a.tecnicas || 'auto';
+    ctx.prefCadencia = a.cadencia || 'auto';
     ctx.hiitPref = a.hiit || 'auto';
     ctx.evitar = (a.evitar || '').toLowerCase();
 
@@ -1316,9 +1318,12 @@ const module = undefined;
 
   // ---------------- Ápice: mais exercícios quando o tempo permite (pedido do Lucas, 11/12/2026) ----------------
   // Só na musculação tradicional de adultos sem condição especial; quem tem liberação pendente fica de fora.
-  function podeMaisEx(a, ctx) {
-    return !a.semExerciciosExtras && ctx.metodoFinal === 'tradicional' && ctx.estado === 'nenhum' && !ctx.pos && !ctx.dra &&
+  function adultoSemCondicao(ctx) {
+    return ctx.estado === 'nenhum' && !ctx.pos && !ctx.dra &&
       !ctx.idoso && !ctx.adolescente && !ctx.riscoQueda && !ctx.pendente && !ctx.paNaoControlada;
+  }
+  function podeMaisEx(a, ctx) {
+    return !a.semExerciciosExtras && ctx.metodoFinal === 'tradicional' && adultoSemCondicao(ctx);
   }
   function alvoEx(ctx) {
     const d = ctx.duracao;
@@ -1346,7 +1351,7 @@ const module = undefined;
     if (!ctx.biset || !s.blocos) return;
     const fb = s.blocos.find((b) => b.tipo === 'forca');
     if (!fb) return;
-    fb.itens.forEach((it) => { if (PAUSA_ORIGINAL.has(it)) it.pausa = PAUSA_ORIGINAL.get(it); delete it.par; });
+    fb.itens.forEach((it) => { if (PAUSA_ORIGINAL.has(it)) it.pausa = PAUSA_ORIGINAL.get(it); if (it.par) { delete it.par; delete it.pausaSolo; } });
     const sozinho = (it) => !GRUPO_BISET[it.p] || (it.papel === 'P' && ctx.objetivo === 'forca');
     const resto = fb.itens.slice();
     const nova = [];
@@ -1360,10 +1365,25 @@ const module = undefined;
       [a, b].forEach((it) => { if (!PAUSA_ORIGINAL.has(it)) PAUSA_ORIGINAL.set(it, it.pausa); });
       const descanso = Math.max(a.pausa, b.pausa);
       a.par = L + '1'; b.par = L + '2';
+      a.pausaSolo = a.pausa; b.pausaSolo = b.pausa; // volta a valer se o par for desfeito
       a.pausa = TROCA_BISET; b.pausa = descanso;
       nova.push(a, b);
     }
     fb.itens.splice(0, fb.itens.length, ...nova);
+  }
+  /** Desfaz o par de quem ficou sem o parceiro ao lado (ou todos, com `todos`) e devolve a pausa normal. */
+  function soltarPares(itens, todos) {
+    const solto = itens.map((it, k) => {
+      if (!it.par) return false;
+      const um = it.par.endsWith('1'), outro = itens[um ? k + 1 : k - 1];
+      return !!todos || !outro || outro.par !== it.par.slice(0, -1) + (um ? '2' : '1');
+    });
+    itens.forEach((it, k) => {
+      if (!solto[k]) return;
+      if (it.pausaSolo) it.pausa = it.pausaSolo;
+      else if (it.par.endsWith('1')) it.pausa = it.papel === 'P' ? 120 : 90; // fichas de antes do campo pausaSolo
+      delete it.par; delete it.pausaSolo;
+    });
   }
   function contarEx(s) { return (s.blocos || []).filter((b) => b.tipo === 'forca' || b.tipo === 'core').reduce((t, b) => t + b.itens.length, 0); }
   const EXTRAS_SESSAO = {
@@ -1429,9 +1449,9 @@ const module = undefined;
     restpause: { texto: 'Última série: rest-pause (15–20 s e mais repetições)', como: 'Ao chegar perto da falha, descanse 15 a 20 s e faça mais repetições; repita 1 ou 2 vezes.' }
   };
   const QUANDO_TECNICA = 'só nas semanas de progressão e pico';
-  function podeTecnicas(a, ctx) {
+  function podeTecnicas(ctx) {
     if (ctx.semNovos) return false;
-    const pref = a.tecnicas || 'auto';
+    const pref = ctx.prefTecnicas;
     if (pref === 'nao') return false;
     if (pref === 'auto' && ctx.objetivo !== 'hipertrofia') return false;
     if (['saude', 'autonomia'].includes(ctx.objetivo)) return false;
@@ -1467,6 +1487,96 @@ const module = undefined;
   /** A técnica vale no dia? `t` vem de treinoDoDia(). */
   function tecnicaNaSemana(t) {
     return !!t && !t.deload && semanaComTecnica(t.semana, t.prog, t.faseForca);
+  }
+
+  // ---------------- Ápice: cadência controlada (pedido do Lucas, 14/12/2026) ----------------
+  // Só um texto curto no item ("Desça em 3 s"): não muda séries, repetições nem a estrutura do treino.
+  // Quem recebe: iniciantes no 1º bloco (até o primeiro pico ou deload), dor de 1 a 6/10 na região que o
+  // exercício carrega (o ciclo todo) e a fase de adaptação anatômica (Bompa). Com 'sim', todos os aptos.
+  const CADENCIA = 'Desça em 3 s';
+  const CADENCIA_DOR = 'Desça em 3 s, sem dor';
+  const CADENCIA_FM = 'Desça controlado';
+  function aptoCadencia(it) {
+    const e = EXI[it.id];
+    if (!e || e.u === 's') return false;
+    return !/^(potencia|equilibrio|isometria|carregar|assoalho|respiracao|core_prof)$/.test(e.p);
+  }
+  function semanasDaFase(plano, k) {
+    const out = [];
+    (plano.fasesForca || []).forEach((b) => { if (b.fase === k) for (let w = b.de; w <= b.ate; w++) out.push(w); });
+    return out;
+  }
+  // Marca (ou tira) a cadência de um item, conforme a anamnese e as semanas do plano
+  function marcarCadencia(it, plano, ctx) {
+    if (it.cadencia) delete it.cadencia;
+    if (ctx.semNovos || ctx.prefCadencia === 'nao' || !aptoCadencia(it)) return false;
+    const e = EXI[it.id];
+    const dor = Object.keys(ctx.dores || {}).some((r) => { const d = ctx.dores[r]; return cargaEm(e, r) > 0 && !d.aguda && d.int >= 1 && d.int <= 6; });
+    let semanas = null; // null = o ciclo todo
+    if (ctx.prefCadencia !== 'sim' && !dor) {
+      semanas = semanasDaFase(plano, 'aa');
+      if (ctx.nv === 0) for (const r of plano.progressao || []) { if (/deload|pico/i.test(r.fase)) break; if (!semanas.includes(r.semana)) semanas.push(r.semana); }
+      semanas.sort((x, y) => x - y);
+    }
+    // Fora: semanas com a técnica da última série neste exercício e, nos principais, a fase de potência (máxima velocidade)
+    const fora = (it.tecnica && plano.tecnicas ? plano.tecnicas.semanas : []).concat(it.papel === 'P' ? semanasDaFase(plano, 'pot') : []);
+    if (fora.length) semanas = (semanas || Array.from({ length: ctx.semanas }, (_, k) => k + 1)).filter((w) => !fora.includes(w));
+    if (semanas && !semanas.length) return false;
+    it.cadencia = { texto: dor ? CADENCIA_DOR : CADENCIA, motivo: dor ? 'dor' : ctx.prefCadencia === 'sim' ? 'escolha' : ctx.nv === 0 ? 'iniciante' : 'adaptacao' };
+    if (semanas) it.cadencia.semanas = semanas;
+    const fm = semanasDaFase(plano, 'fm').filter((w) => !semanas || semanas.includes(w));
+    if (fm.length) it.cadencia.fm = fm;
+    return true;
+  }
+  /** O texto da cadência do item no dia (`t` de treinoDoDia()), ou null quando ela não vale. */
+  function cadenciaNoDia(it, t) {
+    const c = it && it.cadencia;
+    if (!c || !t || (c.semanas && !c.semanas.includes(t.semana))) return null;
+    return t.faseForca && t.faseForca.fase === 'fm' ? CADENCIA_FM : c.texto;
+  }
+
+  const REGRA_TECNICAS = 'Técnicas de intensidade: ', REGRA_CADENCIA = 'Cadência controlada: ';
+  /**
+   * Recalcula as técnicas e a cadência do plano para ESTE aluno e desfaz o biset de quem não pode.
+   * Usado ao gerar a ficha e ao aplicar um modelo (que pode ter vindo de um aluno sem restrições).
+   */
+  function ajustarParaAluno(plano, ctx) {
+    const sessoes = plano.sessoes || [];
+    const itensDe = (tipos) => sessoes.filter((s) => s.tipo !== 'REC').flatMap((s) => (s.blocos || []).filter((b) => tipos.includes(b.tipo)).flatMap((b) => b.itens));
+    sessoes.forEach((s) => (s.blocos || []).forEach((b) => {
+      b.itens.forEach((it) => { if (it.tecnica) delete it.tecnica; if (it.cadencia) delete it.cadencia; });
+      soltarPares(b.itens, !adultoSemCondicao(ctx));
+    }));
+    delete plano.tecnicas;
+    for (let k = plano.regras.length - 1; k >= 0; k--) if (plano.regras[k].texto.startsWith(REGRA_TECNICAS) || plano.regras[k].texto.startsWith(REGRA_CADENCIA)) plano.regras.splice(k, 1);
+    if (podeTecnicas(ctx)) {
+      const semanas = (plano.progressao || []).filter((r) => semanaComTecnica(r.semana, r, (plano.fasesForca || []).find((b) => r.semana >= b.de && r.semana <= b.ate))).map((r) => r.semana);
+      if (semanas.length && aplicarTecnicas(sessoes, ctx)) {
+        plano.tecnicas = { semanas };
+        plano.regras.push({ texto: `${REGRA_TECNICAS}drop-set e rest-pause só na última série de um acessório em máquina ou cabo por treino, nas semanas ${semanas.join(', ')}. Nunca na 1ª semana, no deload, na adaptação anatômica nem na potência.`, ref: 'Seção 17' });
+      }
+    }
+    const marcados = itensDe(['forca', 'core']).filter((it) => marcarCadencia(it, plano, ctx)).length;
+    const NOTA_FM = ' Na força máxima, troque o "desça em 3 s" por "desça controlado".';
+    sessoes.forEach((s) => {
+      if (!s.notaFases) return;
+      s.notaFases = s.notaFases.replace(NOTA_FM, '');
+      if ((s.blocos || []).some((b) => b.itens.some((it) => it.cadencia && it.cadencia.fm))) s.notaFases += NOTA_FM;
+    });
+    if (marcados) plano.regras.push({ texto: `${REGRA_CADENCIA}descida em cerca de 3 s, sem mudar séries nem repetições, para aprender a técnica, para dor leve ou moderada na região do exercício e na adaptação anatômica. Na força máxima, só "desça controlado".`, ref: 'Seção 17' });
+  }
+  /**
+   * Troca feita pelo instrutor: o exercício novo fica com o par do antigo (se o grupo muscular for o mesmo),
+   * com a técnica (se ele aceitar) e com a cadência certa para a dor do aluno.
+   */
+  function herdarExtras(novo, antigo, plano, ctx) {
+    if (antigo.par && GRUPO_BISET[novo.p] && GRUPO_BISET[novo.p] === GRUPO_BISET[antigo.p]) {
+      novo.par = antigo.par; novo.pausaSolo = novo.pausa; novo.pausa = antigo.pausa;
+    }
+    if (antigo.tecnica && podeTecnicas(ctx) && aceitaTecnica(novo, ctx)) novo.tecnica = Object.assign({}, antigo.tecnica);
+    // Ficha de antes da cadência continua sem ela
+    if ((plano.regras || []).some((r) => r.texto.startsWith(REGRA_CADENCIA))) marcarCadencia(novo, plano, ctx);
+    return novo;
   }
 
   // ---------------- Aeróbio e condicionamento ----------------
@@ -2323,7 +2433,6 @@ const module = undefined;
       const vezes = repet ? sessoes.map((_, i) => repet.seqFreq.filter((t) => t === repet.base[i]).length) : null;
       sessoes.forEach((s) => completarSessao(s, ctx, sessoes, vezes));
     }
-    const nTecnicas = podeTecnicas(a, ctx) ? aplicarTecnicas(sessoes, ctx) : 0;
     const P = PRESC[ctx.objetivo];
     plano.metodo = ctx.biset ? 'biset' : ctx.metodoFinal;
     if (ctx.biset) ctx.regras.push({ texto: `Biset (supersérie): exercícios que não competem (empurrar com puxar, superior com inferior) saem em pares (A1/A2). Faça A1, troque em ~${TROCA_BISET} s, faça A2 e só então descanse.${ctx.objetivo === 'forca' ? ' Os principais de força ficam fora dos pares, com pausa completa.' : ''}`, ref: 'Seção 17' });
@@ -2385,16 +2494,7 @@ const module = undefined;
         if (ciclos.length) plano.regras.push({ texto: `Macrociclo: ciclo ${atual.ciclo}, que continua o anterior (${ciclos[ciclos.length - 1].fases.join(' → ')}). Próxima fase sugerida: ${FASES_FORCA[prox].nome}.`, ref: 'Seção 4' });
       }
     }
-    if (nTecnicas) {
-      const semanas = [];
-      for (let w = 1; w <= ctx.semanas; w++) {
-        const prog = plano.progressao[w - 1];
-        const ff = (plano.fasesForca || []).find((b) => w >= b.de && w <= b.ate);
-        if (semanaComTecnica(w, prog, ff) && !(prog && /deload/i.test(prog.fase))) semanas.push(w);
-      }
-      plano.tecnicas = { semanas };
-      plano.regras.push({ texto: `Técnicas de intensidade: drop-set e rest-pause só na última série de um acessório em máquina ou cabo por treino, ${semanas.length ? 'nas semanas ' + semanas.join(', ') + ' (progressão e pico)' : 'em nenhuma semana deste ciclo'}. Nunca na 1ª semana, no deload, na adaptação anatômica nem na potência.`, ref: 'Seção 17' });
-    }
+    if (!ctx.semNovos) ajustarParaAluno(plano, ctx);
     if (ctx.mobilidade) {
       plano.mobilidade = sessaoMobilidade(ctx);
       const livres = plano.semana.map((d, i) => ({ d, i })).filter(({ d }) => !d.treino && !d.corrida);
@@ -2423,7 +2523,7 @@ const module = undefined;
     return out;
   }
 
-  const API = { tecnicaNaSemana, TECNICAS, lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, proximaFase, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido };
+  const API = { ajustarParaAluno, herdarExtras, soltarPares, cadenciaNoDia, tecnicaNaSemana, TECNICAS, lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, proximaFase, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   root.PTP = API;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -2433,4 +2533,4 @@ const module = undefined;
 // O motor se registra em globalThis.PTP; daqui ele sai como módulo ESM.
 const PTP = globalThis.PTP;
 export default PTP;
-export const { tecnicaNaSemana, TECNICAS, lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, proximaFase, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido } = PTP;
+export const { ajustarParaAluno, herdarExtras, soltarPares, cadenciaNoDia, tecnicaNaSemana, TECNICAS, lerResumoAluno, sugestaoCarga, treinoDoDia, feriados, DIAS_SEM, FASES_FORCA, fasesForca, usarFasesForca, proximaFase, estruturaRepetida, sessaoMobilidade, detalharCorrida, planoCorrida, vdotDe, tempoPrevisto, lerTempo, CARGA, SEV, cargaEm, segurancaDores, nomeExercicio, DRA_ETAPAS, volumeSemanal, EX, EXI, CARDIO, LOCAIS, EQ_NOMES, MUSCULOS, PADROES, OBJETIVOS, GEST_ABSOLUTAS, GEST_RELATIVAS, PARQ, DOR_REGIOES, NIVEL_NOME, TEMPLATES, analisar, gerar, substitutos, montarItem, permitidosPorPadrao, rm1, calcIdade, temEq, permitido } = PTP;

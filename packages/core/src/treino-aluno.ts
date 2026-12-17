@@ -4,6 +4,7 @@
  * Tudo sai do motor (`treinoDoDia`); aqui só se organiza para a tela.
  */
 import {
+  cadenciaNoDia,
   tecnicaNaSemana,
   treinoDoDia,
   type Item,
@@ -110,6 +111,8 @@ export interface ExercicioDoDia {
   tecnica: string | null;
   /** Como fazer a técnica, em uma frase. */
   tecnicaComo: string | null;
+  /** Cadência que vale nesta semana ("Desça em 3 s"), ou null. */
+  cadencia: string | null;
 }
 
 const BLOCOS_DO_TREINO = ['forca', 'circuito', 'potencia', 'core', 'diastase'];
@@ -135,6 +138,7 @@ export function exerciciosDoDia(plano: Plano, t: TreinoDoDia | null): ExercicioD
         par: circuito ? null : parNoBloco(b.itens, k),
         tecnica: item.tecnica && tecnicaNaSemana(t) ? item.tecnica.texto : null,
         tecnicaComo: item.tecnica && tecnicaNaSemana(t) ? item.tecnica.como : null,
+        cadencia: circuito ? null : cadenciaNoDia(item, t),
       }));
     });
 }

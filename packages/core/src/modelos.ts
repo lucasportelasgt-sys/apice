@@ -8,6 +8,8 @@
  */
 import {
   EXI,
+  ajustarParaAluno,
+  herdarExtras,
   montarItem,
   permitido,
   substitutos,
@@ -81,7 +83,7 @@ export function aplicarModelo(
             novo.esforco = it.esforco;
           }
           trocas.push(`${it.nome} → ${novo.nome}`);
-          return novo;
+          return herdarExtras(novo, it, pl, ctx);
         })
         .filter((x): x is Item => x !== null);
     }),
@@ -105,6 +107,8 @@ export function aplicarModelo(
       )
     : null;
   novo.volume = volumeSemanal(sessoes, pesos);
+  // O modelo pode ter vindo de outro perfil: biset, técnicas e cadência seguem a anamnese deste aluno
+  ajustarParaAluno(novo, ctx);
   novo.regras = [
     ...(novo.regras ?? []),
     {

@@ -9,6 +9,7 @@ import {
   textoPausaItem,
   textoSobre,
   textoTecnica,
+  textoCadencia,
   totalSemana,
   totalTreino,
 } from '../ficha/textos';
@@ -35,6 +36,7 @@ export interface FolhaImagem {
       kg?: number | null;
       cuidado?: string;
       tecnica?: unknown;
+      cadencia?: unknown;
     }[];
   }[];
   cardio?: Cardio | null;
@@ -197,6 +199,7 @@ export async function desenharFolha(s: FolhaImagem, pl: Plano, marca: string): P
       const pw = Math.min(LW - 130, g.measureText(presc).width + 32);
       const metaTxt = [
         it.esforco,
+        textoCadencia(it),
         textoPausaItem(b, i),
         textoTecnica(it),
         it.kg ? '≈' + String(it.kg).replace('.', ',') + ' kg' : '',

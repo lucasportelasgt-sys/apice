@@ -15,8 +15,9 @@ import {
   nomeComPar,
   resumoDias,
   textoMacrociclo,
-  textoPausaItem,
+  pausaCurta,
   textoTecnica,
+  textoCadencia,
   textoSobre,
   totalSemana,
   totalTreino,
@@ -312,13 +313,13 @@ export function montarPdfFicha(pl: Plano, op: OpcoesPdf): jsPDF {
           const lin: CellInput[] = [
             String(i + 1),
             pdfTxt(nomeComPar(b, i)),
-            pdfTxt(`${it.series} x ${it.reps}`),
+            pdfTxt(`${it.series} x ${it.reps}` + (it.cadencia ? `\n${textoCadencia(it)}` : '')),
             pdfTxt(
               it.esforco +
                 (it.kg ? ` | ~${it.pct}% (${String(it.kg).replace('.', ',')} kg)` : '') +
                 (it.tecnica ? ` | ${textoTecnica(it)}` : ''),
             ),
-            b.tipo === 'circuito' ? '20 s' : pdfTxt(textoPausaItem(b, i).replace(/^pausa /, '')),
+            b.tipo === 'circuito' ? '20 s' : pdfTxt(pausaCurta(b, i)),
           ];
           if (op.video) {
             const v = linkVideo(op.videos, it.id, it.nome);

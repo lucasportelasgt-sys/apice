@@ -27,6 +27,8 @@ export interface ExercicioAndamento {
   /** Técnica da última série nesta semana, ou null. */
   tecnica?: string | null;
   tecnicaComo?: string | null;
+  /** Cadência da semana ("Desça em 3 s"), ou null. */
+  cadencia?: string | null;
   series: SerieAndamento[];
   ultima: UltimaVez | null;
   sugestao: SugestaoCarga | null;
@@ -55,6 +57,7 @@ export function montarAndamento(
       par: e.par,
       tecnica: e.tecnica,
       tecnicaComo: e.tecnicaComo,
+      cadencia: e.cadencia,
       series: Array.from({ length: e.series }, () => ({ kg, reps: '', feita: false })),
       ultima,
       sugestao,

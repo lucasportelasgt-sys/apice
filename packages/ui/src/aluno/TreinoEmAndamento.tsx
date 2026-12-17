@@ -273,6 +273,7 @@ export function TreinoEmAndamento({
             </div>
             <p className="ap-pequeno ap-suave">
               Meta: {e.series.length} × {e.alvo}
+              {e.cadencia ? ` · ${e.cadencia}` : ''}
               {e.par
                 ? ` · ${descansoDoPar(e.par, textoPausa(e.pausa))}`
                 : e.pausa

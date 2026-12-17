@@ -1,16 +1,22 @@
 # Como o Ápice monta o seu treino
 
-Cada resposta da anamnese muda a ficha. Esta página mostra o que muda, campo por campo, e responde as dúvidas mais comuns. Algumas escolhas (método, HIIT, estrutura e periodização) são feitas pelo professor.
+Cada resposta da anamnese muda a ficha. Esta página mostra o que muda, campo por campo, e responde as dúvidas mais comuns. Algumas escolhas (método, técnicas de intensidade, cadência, HIIT, estrutura e periodização) são feitas pelo professor.
 
 ## Dúvidas comuns
 
 ### Por que o meu treino tem poucos exercícios?
 
-O tempo de cada treino limita o tamanho dele. Com 30 a 45 minutos, cabem de 4 a 5 exercícios (6 com biset). Para ter mais, aumente a duração na anamnese e peça uma ficha nova ao professor.
+O tempo de cada treino limita o tamanho dele. Com 30 a 45 minutos, cabem de 4 a 5 exercícios (até 6 com biset). Para ter mais, aumente a duração na anamnese e peça uma ficha nova ao professor.
+
+### O que quer dizer "desça em 3 s"?
+
+É a **cadência**: a velocidade do movimento. Na parte em que o peso desce (ou volta), conte devagar "um, dois, três". Depois, faça a força na velocidade normal, sem tranco. Exemplos: no agachamento, desça contando até 3 e suba normal; na remada, puxe normal e conte até 3 na volta.
+
+As séries e as repetições não mudam. Se precisar, diminua um pouco o peso para manter o controle. Se aparecer **"sem dor"**, vá só até onde o movimento não incomoda. Se aparecer **"desça controlado"**, não precisa contar: só não deixe o peso cair.
 
 ### O que é drop-set e rest-pause?
 
-São técnicas para deixar a **última série** de um exercício mais intensa. Aparecem no máximo uma vez por treino, num exercício de máquina ou cabo, e só nas semanas de progressão e pico.
+São técnicas para deixar a **última série** de um exercício mais intensa. Aparecem no máximo uma vez por treino, num exercício de máquina ou cabo, e só em algumas semanas do ciclo.
 
 - **Drop-set:** ao chegar perto da falha, tire de 20% a 30% da carga e continue até perto da falha de novo, sem descansar.
 - **Rest-pause:** ao chegar perto da falha, descanse de 15 a 20 segundos e faça mais repetições. Repita 1 ou 2 vezes.
@@ -19,7 +25,7 @@ Na primeira semana e no deload, faça a série normal: o app só mostra a técni
 
 ### O que é A1 e A2 no meu treino?
 
-É o **biset** (ou supersérie). Faça todas as repetições do A1, troque de aparelho sem descansar, faça o A2 e só então descanse. Repita até terminar as séries dos dois. Os dois exercícios usam músculos diferentes, por isso um descansa enquanto o outro trabalha, e o treino rende mais no mesmo tempo.
+É o **biset** (ou supersérie). Faça todas as repetições do A1, troque de aparelho sem descansar, faça o A2 e só então descanse. Repita até terminar as séries dos dois. Os dois exercícios trabalham músculos principais diferentes: enquanto um trabalha, o outro descansa, e o treino rende mais no mesmo tempo.
 
 ### Marquei 5 dias, mas só tenho 3 treinos de musculação. Por quê?
 
@@ -80,8 +86,8 @@ O nível decide quantas séries cabem, quão perto do limite (RIR) o treino vai 
 | --------------- | ---------------------- | ---------------------- | ----- | -------------------------------- | ---------------------------- | ----------------- | ---------------------------- |
 | Hipertrofia     | 8–12 → 6–10            | 10–15                  | 3 → 1 | 2 min / 90 s                     | 8–10 → 12–20                 | 90 min            | 6                            |
 | Força           | 6–8 → 3–5              | 8–12 → 6–10            | 3 → 2 | 3 min / 2 min                    | 6–9 → 10–15                  | 90 min            | 5                            |
-| Emagrecimento   | 10–12 → 8–12           | 12–15                  | 3 → 2 | 75 s / 60 s                      | 6–10 → 10–14                 | 200 min           | 4                            |
-| Condicionamento | 12–15                  | 15–20                  | 3 → 2 | 45 s / 30 s                      | 6–10 → 10–14                 | 150 min           | 4                            |
+| Emagrecimento   | 10–12 → 8–12           | 12–15 → 10–15          | 3 → 2 | 75 s / 60 s                      | 6–10 → 10–14                 | 200 min           | 4                            |
+| Condicionamento | 12–15 → 10–15          | 15–20                  | 3 → 2 | 45 s / 30 s                      | 6–10 → 10–14                 | 150 min           | 4                            |
 | Funcional       | 8–12 → 6–10            | 10–15                  | 3 → 2 | 90 s / 60 s                      | 6–9 → 10–14                  | 150 min           | 4                            |
 | Saúde           | 10–15 → 8–12           | 12–15                  | 4 → 3 | 75 s / 60 s                      | 4–6 → 8–12                   | 150 min           | 3                            |
 | Autonomia       | 10–12 → 8–10           | 10–15                  | 4 → 3 | 90 s / 60 s                      | 4–6 → 6–10                   | 150 min           | 3                            |
@@ -105,13 +111,15 @@ Se o treino não cabe no tempo, o app corta nesta ordem: séries dos acessórios
 
 Com **45 minutos ou menos** ou **treinando em casa**, essa mesma musculação usa o **biset** (veja a seção 5): o descanso economizado vale mais 1 exercício por treino. Em hipertrofia e força, se for preciso, o aeróbio do fim do treino vai para os dias sem treino.
 
-| Duração   | Exercícios por treino, contando o core |
-| --------- | -------------------------------------- |
-| 30 min    | 4 (biset: 5)                           |
-| 45–50 min | 5 (força: 4; biset: mais 1)            |
-| 60 min    | 7 (força: 6)                           |
-| 75 min    | 8 (força: 7)                           |
-| 90 min    | 9                                      |
+| Duração   | Máximo de exercícios por treino, contando o core |
+| --------- | ------------------------------------------------ |
+| 30 min    | 4                                                |
+| 45–50 min | 5 (força: 4)                                     |
+| 60 min    | 7 (força: 6)                                     |
+| 75 min    | 8 (força: 7)                                     |
+| 90 min    | 9                                                |
+
+Com biset, o máximo sobe 1 em todas as linhas. Alguns treinos ficam com 1 ou 2 exercícios a menos, quando o tempo ou o volume da semana não permite mais.
 
 - **Academia completa:** todos os aparelhos.
 - **Casa com pouco material:** só entra o material marcado. Marque tudo o que tem.
@@ -121,8 +129,9 @@ Com **45 minutos ou menos** ou **treinando em casa**, essa mesma musculação us
 
 - **Método automático:** Condicionamento vira circuito, Funcional vira funcional, Autonomia vira "Força e equilíbrio" e os outros objetivos ficam no tradicional.
 - **Tradicional:** séries de cada exercício, com descanso entre elas.
-- **Biset (pares):** dois exercícios que não usam os mesmos músculos (empurrar com puxar, ou parte de cima com pernas) feitos um seguido do outro, marcados como A1 e A2. O descanso vem só depois do par. Os exercícios principais de quem treina para força ficam fora dos pares, com o descanso completo. No automático, entra com treinos de 45 minutos ou menos e em casa, só para adultos sem condição especial (nada para gestantes, pós-parto, idosos, adolescentes, risco de queda, liberação médica pendente ou pressão não controlada). Só as fichas novas usam o biset.
-- **Técnicas de intensidade (drop-set e rest-pause):** só na última série de um exercício acessório em máquina ou cabo, no máximo uma por treino, alternando as duas entre os treinos. Nunca em peso livre pesado (agachamento, terra, stiff e supino com barra) nem em core, equilíbrio, potência ou isometria. Valem só nas semanas de progressão e pico: nunca na 1ª semana, no deload, na adaptação anatômica nem na fase de potência. No automático, entram só em hipertrofia, para intermediários e avançados; com **Sim**, em qualquer objetivo. Ficam de fora iniciantes, idosos, adolescentes, gestantes, pós-parto, hipertensos, quem tem liberação médica pendente, os objetivos Saúde e Autonomia e o exercício que carrega uma região com dor. O biset e a técnica podem estar na mesma ficha, mas nunca no mesmo exercício.
+- **Biset (pares):** dois exercícios que não competem entre si (empurrar com puxar, ou parte de cima com pernas) feitos um seguido do outro, marcados como A1 e A2. O descanso vem só depois do par. Os exercícios principais de quem treina para força ficam fora dos pares, com o descanso completo. No automático, entra com treinos de 45 minutos ou menos ou em casa, só para adultos sem condição especial (nada para gestantes, pós-parto, idosos, adolescentes, risco de queda, liberação médica pendente ou pressão não controlada). Só as fichas novas usam o biset.
+- **Técnicas de intensidade (drop-set e rest-pause):** só na última série de um exercício acessório em máquina ou cabo, no máximo uma por treino, alternando as duas entre os treinos. Nunca em peso livre pesado (agachamento, terra, stiff e supino com barra) nem em core, equilíbrio, potência ou isometria. Valem só nas semanas de progressão e pico (no Bompa, nas fases de hipertrofia, força máxima e manutenção): nunca na 1ª semana, no deload, na adaptação anatômica nem na fase de potência. No automático, entram só em hipertrofia, para intermediários e avançados; com **Sim**, em qualquer objetivo. Ficam de fora iniciantes, idosos, adolescentes, gestantes, pós-parto, hipertensos, quem tem liberação médica pendente, os objetivos Saúde e Autonomia e o exercício que carrega uma região com dor. O biset e a técnica podem estar na mesma ficha, mas nunca no mesmo exercício.
+- **Cadência controlada ("desça em 3 s"):** só muda a velocidade da descida, nunca as séries, as repetições ou os exercícios. No automático, aparece em três casos: para iniciantes, nas primeiras semanas (até o primeiro pico ou deload); para quem tem dor de 1 a 6, nos exercícios que usam a região, no ciclo todo; e na adaptação anatômica (Bompa). Com **Sim**, vale para todos os exercícios de força aptos; com **Não**, nunca entra. Fica de fora da potência, do equilíbrio, da isometria, do core por tempo, do circuito, de carregar peso e das semanas com drop-set ou rest-pause naquele exercício. Na fase de força máxima, vira só "desça controlado".
 - **Circuito:** exercícios em sequência, com descanso no fim de cada volta.
 - **Funcional:** movimentos do dia a dia (agachar, puxar, uma perna só, carregar peso).
 - **HIIT automático:** entra em Emagrecimento, Condicionamento e Funcional. Marcado como **Sim**, entra em qualquer objetivo. Marcado como **Não**, nunca entra.
@@ -183,22 +192,22 @@ Para a sugestão funcionar, registre **a carga, as repetições e o RIR** de cad
 
 ## 9. Saúde e dores
 
-| O que foi marcado                         | O que acontece na ficha                                                                                                                   |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Dor no peito ou desmaio (triagem)         | A ficha fica bloqueada até a liberação médica                                                                                             |
-| Outra resposta "sim" na triagem           | Pede liberação médica; enquanto isso, treino mais leve (RIR 3 ou mais)                                                                    |
-| Pressão de 180/110 ou mais                | Bloqueia. A partir de 160/100, só com liberação. Com pressão alta: sem prender a respiração, sem cabeça abaixo do coração e RIR 2 ou mais |
-| Diabetes                                  | Aviso para medir a glicemia antes do treino e pelo menos 150 min de aeróbio na semana. Com insulina ou tipo 1, pede liberação             |
-| 60 anos ou mais                           | Até 3 dias de musculação, sem impacto, descanso maior e exercícios de equilíbrio                                                          |
-| Queda nos últimos 12 meses                | Vira iniciante; sem exercícios no chão e sem impacto; equilíbrio com apoio em todos os treinos                                            |
-| IMC de 30 ou mais                         | Aeróbio sem impacto. A partir de 35, também sem exercícios de deitar e levantar do chão                                                   |
-| Osteoporose                               | Sem flexão de tronco com carga, sem rotação forçada e sem movimentos bruscos                                                              |
-| Dor de 1 a 3                              | O treino segue, com o aviso "amplitude sem dor" nos exercícios que usam a região                                                          |
-| Dor de 4 a 6                              | Saem os exercícios que pesam muito na região                                                                                              |
-| Dor de 7 ou mais, ou dor recente          | Só exercícios leves para a região, e aviso para procurar médico ou fisioterapeuta. Nas pernas ou na lombar: sem HIIT, corrida e saltos    |
-| Gestação ou pós-parto                     | Repetições de 10 a 15 e sem fases. Pós-parto com menos de 6 semanas: só recuperação (respiração, assoalho pélvico e caminhada)            |
-| Exercícios que não pode ou não quer fazer | Os exercícios com esse nome saem da ficha. Escreva os nomes separados por vírgula                                                         |
-| Cirurgia ou lesão escrita no texto        | O app pede para marcar a região em "Dores e lesões". Só essa marcação adapta os exercícios                                                |
+| O que foi marcado                         | O que acontece na ficha                                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Dor no peito ou desmaio (triagem)         | A ficha fica bloqueada até a liberação médica                                                                                              |
+| Outra resposta "sim" na triagem           | Pede liberação médica; enquanto isso, treino mais leve (RIR 3 ou mais)                                                                     |
+| Pressão de 180/110 ou mais                | Bloqueia. A partir de 160/100, só com liberação. Com pressão alta: sem prender a respiração, sem cabeça abaixo do coração e RIR 2 ou mais  |
+| Diabetes                                  | Aviso para medir a glicemia antes do treino e pelo menos 150 min de aeróbio na semana. Com insulina ou tipo 1, pede liberação              |
+| 60 anos ou mais                           | Até 3 dias de musculação, sem impacto, descanso maior e exercícios de equilíbrio                                                           |
+| Queda nos últimos 12 meses                | Vira iniciante; sem exercícios no chão e sem impacto; equilíbrio com apoio em todos os treinos                                             |
+| IMC de 30 ou mais                         | Aeróbio sem impacto. A partir de 35, também sem exercícios de deitar e levantar do chão                                                    |
+| Osteoporose                               | Sem flexão de tronco com carga, sem rotação forçada e sem movimentos bruscos                                                               |
+| Dor de 1 a 3                              | O treino segue, com "desça em 3 s, sem dor" e, nos exercícios que pesam mais, o aviso "amplitude sem dor" nos exercícios que usam a região |
+| Dor de 4 a 6                              | Saem os exercícios que pesam muito na região; os que ficam levam "desça em 3 s, sem dor"                                                   |
+| Dor de 7 ou mais, ou dor recente          | Só exercícios leves para a região, e aviso para procurar médico ou fisioterapeuta. Nas pernas ou na lombar: sem HIIT, corrida e saltos     |
+| Gestação ou pós-parto                     | Repetições de 10 a 15 e sem fases. Pós-parto com menos de 6 semanas: só recuperação (respiração, assoalho pélvico e caminhada)             |
+| Exercícios que não pode ou não quer fazer | Os exercícios com esse nome saem da ficha. Escreva os nomes separados por vírgula                                                          |
+| Cirurgia ou lesão escrita no texto        | O app pede para marcar a região em "Dores e lesões". Só essa marcação adapta os exercícios                                                 |
 
 <!-- fim da página pública -->
 

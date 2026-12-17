@@ -294,6 +294,7 @@ function TreinoDoDiaAluno({
                       </span>
                       <span className="ap-al-ex__presc">
                         {e.circuito ? `${e.series} voltas × ${e.reps}` : `${e.series} × ${e.reps}`}
+                        {e.cadencia ? ` · ${e.cadencia}` : ''}
                         {e.par
                           ? ` · ${descansoDoPar(e.par, textoPausa(e.pausa))}`
                           : e.pausa

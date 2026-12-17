@@ -69,6 +69,11 @@ export interface Anamnese {
    * 'auto' (padrão): só hipertrofia, intermediário ou avançado. 'sim': qualquer objetivo, com as mesmas exclusões.
    */
   tecnicas?: 'auto' | 'sim' | 'nao';
+  /**
+   * Ápice: cadência controlada ("Desça em 3 s"). 'auto' (padrão): iniciantes no 1º bloco, dor de 1 a 6/10 na
+   * região do exercício e a adaptação anatômica. 'sim': todos os exercícios de força aptos. 'nao': nunca.
+   */
+  cadencia?: 'auto' | 'sim' | 'nao';
   hiit?: unknown;
   semanas?: number | string;
   inicio?: DataISO;
@@ -119,6 +124,16 @@ export interface Tecnica {
   quando: string;
 }
 
+export interface Cadencia {
+  /** "Desça em 3 s" ou "Desça em 3 s, sem dor". */
+  texto: string;
+  motivo: 'dor' | 'escolha' | 'iniciante' | 'adaptacao';
+  /** Semanas do ciclo em que vale; sem o campo, vale o ciclo todo. */
+  semanas?: number[];
+  /** Semanas de força máxima (Bompa) em que o texto vira "Desça controlado". */
+  fm?: number[];
+}
+
 export interface Item {
   id: string;
   nome: string;
@@ -146,8 +161,12 @@ export interface Item {
    * No 1, `pausa` é só a troca de aparelho (15 s); no 2, é o descanso depois do par.
    */
   par?: string;
+  /** Biset: a pausa do exercício fora do par (volta a valer se o par for desfeito). */
+  pausaSolo?: number;
   /** Ápice: técnica de intensidade da última série (só nas semanas de progressão e pico; ver tecnicaNaSemana). */
   tecnica?: Tecnica;
+  /** Ápice: cadência controlada (ver cadenciaNoDia). */
+  cadencia?: Cadencia;
   [campo: string]: unknown;
 }
 
@@ -486,6 +505,14 @@ export function analisar(anamnese: Anamnese): Contexto;
 export function treinoDoDia(plano: Plano, data: DataISO): TreinoDoDia | null;
 /** Ápice: a técnica de intensidade vale neste dia? (semanas de progressão e pico; nunca na 1ª, no deload, na AA nem na potência) */
 export function tecnicaNaSemana(dia: TreinoDoDia | null): boolean;
+/** Ápice: o texto da cadência do item no dia, ou null quando não vale. */
+export function cadenciaNoDia(item: Item, dia: TreinoDoDia | null): string | null;
+/** Ápice: recalcula técnicas e cadência para este aluno e desfaz o biset de quem não pode (muda o plano). */
+export function ajustarParaAluno(plano: Plano, ctx: Contexto): void;
+/** Ápice: exercício trocado pelo instrutor; passa o par, a técnica e a cadência que continuam valendo. */
+export function herdarExtras(novo: Item, antigo: Item, plano: Plano, ctx: Contexto): Item;
+/** Ápice: desfaz os pares sem parceiro ao lado (ou todos) e devolve a pausa normal (muda os itens). */
+export function soltarPares(itens: Item[], todos?: boolean): void;
 export const TECNICAS: Record<'drop' | 'restpause', { texto: string; como: string }>;
 export function sugestaoCarga(
   item: Pick<Item, 'reps'> & { nome?: string },
@@ -561,6 +588,10 @@ declare const PTP: {
   analisar: typeof analisar;
   treinoDoDia: typeof treinoDoDia;
   tecnicaNaSemana: typeof tecnicaNaSemana;
+  cadenciaNoDia: typeof cadenciaNoDia;
+  ajustarParaAluno: typeof ajustarParaAluno;
+  herdarExtras: typeof herdarExtras;
+  soltarPares: typeof soltarPares;
   TECNICAS: typeof TECNICAS;
   sugestaoCarga: typeof sugestaoCarga;
   [nome: string]: unknown;

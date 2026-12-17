@@ -89,6 +89,8 @@ test('Guia "Como o Ápice monta o seu treino"', async ({ page }) => {
     page.getByRole('heading', { name: 'Como o Ápice monta o seu treino' }),
   ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'O que é RIR?' })).toBeVisible();
+  for (const nome of [/desça em 3 s/, /drop-set e rest-pause/, /A1 e A2/])
+    await expect(page.getByRole('heading', { name: nome })).toBeVisible();
   await expect(page.getByText('Hipertrofia').first()).toBeVisible();
   // A nota para quem mantém a página fica fora do site.
   await expect(page.getByText('engine.js')).toHaveCount(0);

@@ -138,11 +138,49 @@ export function textoTecnica(it: { tecnica?: unknown }): string {
   return t.quando ? `${t.texto}, ${t.quando}` : t.texto;
 }
 
+/** "1–3, 5" a partir de [1, 2, 3, 5]. */
+export function faixasDeSemanas(ws: number[]): string {
+  const out: string[] = [];
+  for (let k = 0; k < ws.length; k++) {
+    let j = k;
+    while (j + 1 < ws.length && ws[j + 1] === ws[j] + 1) j++;
+    out.push(j > k ? `${ws[k]}–${ws[j]}` : String(ws[k]));
+    k = j;
+  }
+  return out.join(', ');
+}
+
+/** Cadência do item: "Desça em 3 s" ou "Desça em 3 s (sem. 1–2)". */
+export function textoCadencia(it: { cadencia?: unknown }): string {
+  const c = it.cadencia as { texto?: string; semanas?: number[] } | undefined;
+  if (!c?.texto) return '';
+  return c.texto + (c.semanas?.length ? ` (sem. ${faixasDeSemanas(c.semanas)})` : '');
+}
+
+/** Pausa curta para as colunas estreitas dos PDFs: "90 s", "vá ao A2" ou "90 s após o par". */
+export function pausaCurta(b: BlocoComPar, i: number): string {
+  if (b.tipo === 'circuito') return '';
+  const par = parNoBloco(b.itens, i);
+  const pausa = b.itens[i].pausa ? fmtPausa(b.itens[i].pausa) : '';
+  if (!par) return pausa;
+  return par.endsWith('1') ? `vá ao ${par[0]}2` : `${pausa} após o par`;
+}
+
+/** Séries × repetições com a cadência junto: "3 × 8–12 · Desça em 3 s". */
+export function prescComCadencia(it: {
+  series?: unknown;
+  reps?: unknown;
+  cadencia?: unknown;
+}): string {
+  const cad = textoCadencia(it);
+  return `${String(it.series)} × ${String(it.reps)}${cad ? ' · ' + cad : ''}`;
+}
+
 /** Linha de um exercício no texto (WhatsApp, imagem). */
 export function linhaItem(it: Item, i: number, b: Bloco): string {
   const pausa = textoPausaItem(b, i);
   const tecnica = textoTecnica(it);
-  return `${i + 1}. ${nomeComPar(b, i)} — ${it.series} × ${it.reps}${it.esforco ? ' · ' + it.esforco : ''}${pausa ? ' · ' + pausa : ''}${tecnica ? ' · 🔥 ' + tecnica : ''}${it.kg ? ' · ≈' + String(it.kg).replace('.', ',') + ' kg' : ''}${it.cuidado ? ' · ⚠️ ' + it.cuidado : ''}`;
+  return `${i + 1}. ${nomeComPar(b, i)} — ${prescComCadencia(it)}${it.esforco ? ' · ' + it.esforco : ''}${pausa ? ' · ' + pausa : ''}${tecnica ? ' · 🔥 ' + tecnica : ''}${it.kg ? ' · ≈' + String(it.kg).replace('.', ',') + ' kg' : ''}${it.cuidado ? ' · ⚠️ ' + it.cuidado : ''}`;
 }
 
 /** Quais orientações extras entram na ficha (padrão: todas). */

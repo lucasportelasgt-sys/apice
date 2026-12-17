@@ -1,6 +1,6 @@
 # Estado do projeto Ápice
 
-_Atualizado em 14/12/2026 (biset na Fase 5). Em 13/12/2026: Fase 4 (beta, segurança, termos, página de apresentação e planos) pronta; falta o Lucas ativar e chamar os alunos do beta._
+_Atualizado em 17/12/2026 (biset, técnicas de intensidade e cadência na Fase 5). Em 13/12/2026: Fase 4 (beta, segurança, termos, página de apresentação e planos) pronta; falta o Lucas ativar e chamar os alunos do beta._
 
 ## Resumo
 
@@ -52,9 +52,15 @@ A Fase 0 está pronta e publicada. **A Fase 1 está concluída e publicada** (18
 - [x] **Fotos de evolução**: no app do aluno (Evolução → Fotos) e na página do aluno no app do instrutor. Precisa da autorização marcada, fica numa pasta privada (só o aluno e o professor), tem comparação antes e depois e o aluno pode apagar. Migração aplicada em 14/12/2026. Falta levar o ponto 6 das notas da política de privacidade ao advogado.
 - [x] **Biset / supersérie (14/12/2026)**: novo método "Biset (pares)" na anamnese. No automático, entra sozinho com treinos de 45 min ou menos e em casa (só musculação tradicional de adultos sem condição especial). Os exercícios que não competem (empurrar com puxar, superior com inferior) saem em pares A1/A2, com descanso só depois do par; os principais de força ficam fora. O tempo economizado vira mais exercício. A ficha do instrutor, o treino do aluno, o treino em andamento, o PDF, o calendário, a imagem e o texto do WhatsApp mostram A1/A2 e o descanso do par. Só as fichas novas usam o biset.
   - Para testar: gere uma ficha de 45 min (ou escolha "Biset (pares)") e veja os pares na aba Treinos e no app do aluno.
-  - Fica para depois: cadência ("desça em 3 s").
 - [x] **Técnicas de intensidade (14/12/2026)**: campo "Técnicas de intensidade" na anamnese (Automático, Sim, Não). Drop-set e rest-pause só na última série de um acessório em máquina ou cabo, um por treino, alternando entre os treinos, só nas semanas de progressão e pico. No automático: hipertrofia, intermediário ou avançado. Ficam de fora iniciantes, idosos, adolescentes, gestantes, pós-parto, hipertensos, liberação pendente, Saúde, Autonomia e exercícios que carregam uma região com dor. Aparece na ficha, no treino do aluno (só nas semanas que valem), no treino em andamento, no PDF, no calendário, na imagem e no WhatsApp. Base científica com 5 referências novas, conferidas no PubMed. Só as fichas novas usam.
   - Para testar: gere uma ficha de hipertrofia para um aluno intermediário e veja "Última série: drop-set…" num exercício de máquina; no app do aluno, a técnica aparece a partir da semana 2.
+- [x] **Cadência (17/12/2026)**: campo "Cadência controlada" na anamnese (Automático, Sim, Não). Mostra "Desça em 3 s" junto de séries × repetições, sem mudar o treino: iniciantes nas primeiras semanas, dor de 1 a 6 na região do exercício e adaptação anatômica. Aparece na ficha, no treino do aluno, no treino em andamento, no PDF, no calendário, na imagem e no WhatsApp. Só as fichas novas usam.
+  - Para testar: gere uma ficha para um aluno iniciante e veja "Desça em 3 s" na 1ª semana.
+- [x] **Correções do biset e das técnicas (17/12/2026)**:
+  - ao usar um modelo de ficha, biset, drop-set e rest-pause passavam para alunos que deveriam ficar de fora (gestante, idoso, hipertenso). Agora a ficha é refeita conforme a anamnese de quem recebe. **Confira as fichas montadas com modelo entre 14 e 17/12/2026.**
+  - ao trocar ou apagar um exercício do par, o que sobrava ficava com 15 s de descanso. Agora volta ao descanso normal, e a troca por um exercício do mesmo grupo mantém o par.
+  - no PDF, o descanso do biset quebrava as palavras na coluna estreita; agora é curto ("vá ao A2", "2 min após o par").
+- [x] **Manual do aluno revisado (17/12/2026)**: conferido com o motor; nova pergunta "O que quer dizer 'desça em 3 s'?" e duas faixas de repetições corrigidas (Emagrecimento e Condicionamento, avançado).
 - Ficam para depois: conversa dentro do app e lojas de aplicativos.
 
 ## Fase 4: beta e preparo para vender (13/12/2026)

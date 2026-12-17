@@ -48,4 +48,36 @@ describe('modelos de ficha', () => {
     }
     expect(algumaTroca).toBe(true);
   });
+
+  it('biset, técnicas e cadência do modelo não passam para quem não pode', () => {
+    const base = {
+      ...formDeExemplo('ex1', '2027-01-04'),
+      objetivo: 'hipertrofia' as const,
+      experiencia: 'mais24' as const,
+      dias: 4,
+    };
+    const lista = (p: typeof academia.plano) =>
+      p.sessoes.flatMap((s) => s.blocos.flatMap((b) => b.itens));
+    const tec = gerar({ ...base, metodo: 'tradicional', cadencia: 'sim' }).plano;
+    const bi = gerar({ ...base, metodo: 'biset' }).plano;
+    expect(lista(tec).some((it) => it.tecnica)).toBe(true);
+    expect(lista(bi).some((it) => it.par)).toBe(true);
+    const alvos = [
+      { ...base, condicoes: { hipertensao: true } },
+      { ...base, nascimento: '1950-01-01' },
+      { ...base, sexo: 'F' as const, estado: 'gestante' as const, gestLiberada: true },
+    ];
+    alvos.forEach((a, i) => {
+      const alvo = gerar({ ...a, cadencia: 'nao' });
+      for (const pl of [tec, bi]) {
+        const r = aplicarModelo(alvo.plano, { nome: 'M', plano: planoDoModelo(pl) }, alvo.ctx);
+        for (const it of lista(r.plano)) {
+          expect(it.tecnica, `${i} ${it.id}`).toBeUndefined();
+          expect(it.cadencia, `${i} ${it.id}`).toBeUndefined();
+          if (i > 0) expect(it.par, `${i} ${it.id}`).toBeUndefined();
+          if (i > 0) expect(it.pausa, `${i} ${it.id}`).not.toBe(15);
+        }
+      }
+    });
+  });
 });
